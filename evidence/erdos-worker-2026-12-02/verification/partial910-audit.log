@@ -1,0 +1,27 @@
+../work/disp910.lean:26:4: warning: Try `simp at hm` instead of `simpa using hm`
+
+Note: This linter can be disabled with `set_option linter.unnecessarySimpa false`
+../work/disp910.lean:100:4: warning: try 'simp' instead of 'simpa'
+
+Note: This linter can be disabled with `set_option linter.unnecessarySimpa false`
+../work/disp910.lean:154:2: warning: Try this: 
+  letI̵
+
+The goal is a proposition, so `let` is preferred over `letI`.
+The difference between `let` and `letI` is that `letI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+../work/disp910.lean:155:2: warning: Try this: 
+  letI̵
+
+The goal is a proposition, so `let` is preferred over `letI`.
+The difference between `let` and `letI` is that `letI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+'_private._stdin.0.Dispersion910.side_connected' depends on axioms: [propext, Classical.choice, Quot.sound]
+'_private._stdin.0.Dispersion910.other_noncut' depends on axioms: [propext, Classical.choice, Quot.sound]
+'_private._stdin.0.Dispersion910.many_intermediate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'_private._stdin.0.Dispersion910.large_boundary' depends on axioms: [propext, Classical.choice, Quot.sound]
+'_private._stdin.0.Dispersion910.compact_interior_empty' depends on axioms: [propext, Classical.choice, Quot.sound]
