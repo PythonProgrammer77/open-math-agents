@@ -9,44 +9,20 @@ open Real
 namespace OMA.Mse1955917
 
 private lemma scalarShape (L : ℝ) (hL : 0 < L) :
-    (L - (1 - exp (-L))) / ((1 - exp (-L)) * L) ≤
-      1 / (1 + exp (-L) * L) := by
+    (L - (1 - exp (-L))) * (1 + exp (-L) * L) ≤ (1 - exp (-L)) * L := by
   let x := exp (-L)
-  change (L - (1 - x)) / ((1 - x) * L) ≤ 1 / (1 + x * L)
   have hx : 0 < x := exp_pos _
-  have hxlt : x < 1 := by
-    simpa only [x, exp_zero] using
-      Real.exp_lt_exp.mpr (show -L < 0 by linarith)
-  have hxexp : x * exp L = 1 := by
-    simp [x, ← exp_add]
-  have hlinear : 1 + L ≤ exp L := by
-    have h := add_one_le_exp L
-    linarith
-  have hreciprocal : x * (1 + L) ≤ 1 := by
-    calc
-      x * (1 + L) ≤ x * exp L := mul_le_mul_of_nonneg_left hlinear hx.le
-      _ = 1 := hxexp
-  have hquadratic : 1 ≤ (1 + L) * (1 - L / 2 + L ^ 2 / 6) := by
-    have ht : 0 ≤ (L - 1) ^ 2 + 2 := by
-      linarith [sq_nonneg (L - 1)]
-    nlinarith only [mul_nonneg hL.le ht]
-  have hshape : x ≤ 1 - L / 2 + L ^ 2 / 6 := by
-    apply (mul_le_mul_iff_right₀ (show 0 < 1 + L by linarith)).mp
-    simpa only [mul_comm] using hreciprocal.trans hquadratic
-  have hTaylor : 1 + L + L ^ 2 / 2 + L ^ 3 / 6 ≤ exp L := by
-    simpa [Finset.sum_range_succ, Nat.factorial] using sum_le_exp_of_nonneg hL.le 4
-  have hexp : 1 + L ^ 2 + L * x ≤ exp L := by
-    have hmul := mul_le_mul_of_nonneg_left hshape hL.le
-    nlinarith only [hTaylor, hmul]
-  have hproduct : x * (1 + L ^ 2 + L * x) ≤ 1 := by
-    calc
-      x * (1 + L ^ 2 + L * x) ≤ x * exp L :=
-        mul_le_mul_of_nonneg_left hexp hx.le
-      _ = 1 := hxexp
-  have hden : 0 < 1 + x * L := by
-    linarith [mul_nonneg hx.le hL.le]
-  refine (div_le_div_iff₀ (mul_pos (sub_pos.mpr hxlt) hL) hden).mpr ?_
-  nlinarith only [hproduct]
+  have cancel : x * exp L = 1 := by simp [x, ← exp_add]
+  have linear := mul_le_mul_of_nonneg_left (add_one_le_exp L) hx.le
+  have shape : x ≤ 1 - L / 2 + L^2 / 6 := by
+    apply (mul_le_mul_iff_left₀ (by positivity : 0 < L + 1)).mp
+    nlinarith only [linear, cancel, mul_nonneg hL.le (sq_nonneg (L-1)), hL.le]
+  have taylor := sum_le_exp_of_nonneg hL.le 4
+  norm_num [Finset.sum_range_succ, Nat.factorial] at taylor
+  have bound : 1 + L^2 + L*x ≤ exp L := by
+    nlinarith only [taylor, mul_le_mul_of_nonneg_left shape hL.le]
+  change (L - (1-x)) * (1+x*L) ≤ (1-x)*L
+  nlinarith only [mul_le_mul_of_nonneg_left bound hx.le, cancel]
 
 private lemma twiceMulLogLeSqSubOne (c : ℝ) (hc : 1 ≤ c) :
     2 * (c * log c) ≤ c ^ 2 - 1 := by
@@ -93,21 +69,12 @@ private lemma pairBound
       _ ≤ (c - 1) * (1 + x * L) :=
         mul_le_mul_of_nonneg_left (by linarith only [hclimit]) (sub_nonneg.mpr hc1.le)
     have hden : 0 < 1 + x * L := by linarith [mul_nonneg hx.le hL.le]
-    have hm : (L - (1 - x)) * (1 + x * L) ≤ (1 - x) * L := by
-      have hshape := scalarShape L hL
-      rw [hxL] at hshape
-      simpa only [one_mul] using
-        (div_le_div_iff₀ (mul_pos (sub_pos.mpr hsmall) hL) hden).mp hshape
+    have hm := scalarShape L hL
+    rw [hxL] at hm
     have hgap : t * (L - (1 - x)) ≤ (1 - x) * (c - 1) := by
       apply (mul_le_mul_iff_of_pos_right hden).mp
-      calc
-        (t * (L - (1 - x))) * (1 + x * L) =
-            t * ((L - (1 - x)) * (1 + x * L)) := by ring
-        _ ≤ t * ((1 - x) * L) := mul_le_mul_of_nonneg_left hm ht.le
-        _ = (1 - x) * (t * L) := by ring
-        _ ≤ (1 - x) * ((c - 1) * (1 + x * L)) :=
-          mul_le_mul_of_nonneg_left htbound (sub_nonneg.mpr hsmall.le)
-        _ = ((1 - x) * (c - 1)) * (1 + x * L) := by ring
+      nlinarith only [mul_le_mul_of_nonneg_left hm ht.le,
+        mul_le_mul_of_nonneg_left htbound (sub_nonneg.mpr hsmall.le)]
     dsimp [L] at hgap
     nlinarith only [hgap]
 

@@ -31,23 +31,21 @@ theorem OMA.solution : type_of% @OeisA206911.conjecture_1 := by
     have h := (div_le_iff₀ (by positivity : (0 : ℝ) < ↑(n + 1))).mp (upper hn (Nat.le_succ n))
     rw [Nat.cast_add_one, mul_add, div_mul_cancel₀ _ hn'.ne', mul_one] at h
     linarith
-  have low (k : ℕ) : (k : ℝ) + 1 ≤ E k := by
-    rw [← exp_log (by positivity : (0 : ℝ) < k + 1)]
-    exact exp_le_exp.mpr (by simpa only [Nat.cast_add_one] using log_add_one_le_harmonic k)
-  have hlo : E n + 1 ≤ E (n + 1) := by
-    have h := mul_le_mul (low n) (show ((n : ℝ) + 1)⁻¹ ≤ exp ((n + 1 : ℝ)⁻¹) - 1 by
-      linarith [add_one_le_exp ((n + 1 : ℝ)⁻¹)]) (by positivity) (by linarith [low n])
-    rw [mul_inv_cancel₀ (by positivity)] at h
-    have step : E (n + 1) = E n * exp ((n + 1 : ℝ)⁻¹) := by
-      simp [E, harmonic_succ, exp_add]
-    nlinarith only [h, step]
-  have fl : ⌊E n - 1⌋ + 1 ≤ ⌊E (n + 1) - 1⌋ :=
-    Int.le_floor.mpr (by push_cast; linarith [Int.floor_le (E n - 1)])
-  have fu : ⌊E (n + 1) - 1⌋ ≤ ⌊E n - 1⌋ + 2 :=
-    Int.floor_le_iff.mpr (by push_cast; linarith [Int.lt_floor_add_one (E n - 1)])
-  have fn (k : ℕ) : 0 ≤ ⌊E k - 1⌋ :=
-    Int.floor_nonneg.mpr (by linarith [low k, Nat.cast_nonneg (α := ℝ) k])
-  dsimp only [E] at fl fu fn
-  unfold diff a; push_cast
-  rw [Int.toNat_of_nonneg (fn (n + 1)), Int.toNat_of_nonneg (fn n)]
+  have lower {j k : ℕ} (h : j ≤ k) :
+      E j / (j + 1) ≤ E k / (k + 1) := by
+    simpa (disch := positivity) [E, eulerMascheroniSeq, exp_sub, exp_log] using
+      exp_le_exp.mpr (strictMono_eulerMascheroniSeq.monotone h)
+  have hlow : 1 ≤ E n / (n + 1) := by simpa [E] using lower (Nat.zero_le n)
+  have hlo := (le_div_iff₀ (by positivity)).mp (lower (Nat.le_succ n))
+  push_cast at hlo
+  rw [mul_add, div_mul_cancel₀ _ (by positivity), mul_one] at hlo
+  have fl := Int.floor_mono (show E n - 1 + 1 ≤ E (n+1) - 1 by linarith)
+  have fu := Int.floor_mono (show E (n+1) - 1 ≤ E n - 1 + (2 : ℤ) by push_cast; linarith)
+  rw [Int.floor_add_one] at fl
+  rw [Int.floor_add_intCast] at fu
+  have fn : 0 ≤ ⌊E n - 1⌋ := Int.floor_nonneg.mpr (by
+    have := (le_div_iff₀ (by positivity)).mp hlow
+    linarith)
+  unfold diff a
+  dsimp only [E] at *
   omega

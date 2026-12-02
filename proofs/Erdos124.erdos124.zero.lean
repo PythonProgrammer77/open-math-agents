@@ -36,67 +36,36 @@ theorem brown {α : Type*} [DecidableEq α] (w : α → ℕ) (s : Finset α) :
       omega
 
 theorem geo (e x X : ℕ) (he : 2 ≤ e) (hx : x < X) :
-    ((x : ℚ) - 1) ≤ ((e : ℚ) - 1) * ∑ j ∈ (range X).filter (fun j => e ^ j < x), ((e : ℚ) ^ j) := by
+    (x : ℚ) - 1 ≤ (∑ j ∈ (range X).filter (fun j => e ^ j < x), (e : ℚ) ^ j) * (e - 1) := by
   have hex : ∃ t, x ≤ e ^ t := ⟨x, (Nat.lt_pow_self (by omega)).le⟩
-  classical
-  set t := Nat.find hex with ht
-  have hfil : (range X).filter (fun j => e ^ j < x) = range t := by
+  have hpow := Nat.find_spec hex
+  have hfil : (range X).filter (fun j => e ^ j < x) = range (Nat.find hex) := by
     ext j
     simp only [mem_filter, mem_range]
     constructor
-    · rintro ⟨_, hj⟩
-      by_contra hc
-      have h1 : x ≤ e ^ t := Nat.find_spec hex
-      have h2 : e ^ t ≤ e ^ j := Nat.pow_le_pow_right (by omega) (by omega)
-      omega
+    · intro ⟨_, hj⟩
+      exact lt_of_not_ge (fun h => hj.not_ge (hpow.trans (Nat.pow_le_pow_right (by omega) h)))
     · intro hj
-      have h1 : ¬ x ≤ e ^ j := Nat.find_min hex hj
-      have h2 : j < e ^ j := Nat.lt_pow_self (by omega)
-      omega
-  rw [hfil]
-  have hg := geom_sum_mul (e : ℚ) t
-  have h1 : x ≤ e ^ t := Nat.find_spec hex
-  have h1' : (x : ℚ) ≤ (e : ℚ) ^ t := by exact_mod_cast h1
-  rw [mul_comm]
-  linarith
+      have hlt := lt_of_not_ge (Nat.find_min hex hj)
+      exact ⟨((Nat.lt_pow_self (by omega : 1 < e)).trans hlt).trans hx, hlt⟩
+  rw [hfil, geom_sum_mul]
+  exact sub_le_sub_right (by exact_mod_cast hpow) _
 
 theorem key (D : Finset ℕ) (hD : ∀ d ∈ D, 3 ≤ d) (hsum : 1 ≤ ∑ d ∈ D, (d - 1 : ℚ)⁻¹)
     (x X : ℕ) (hx1 : 1 ≤ x) (hx : x < X) :
     x ≤ 1 + ∑ b ∈ ((D ×ˢ range X).filter (fun p : ℕ × ℕ => p.1 ^ p.2 < X)).filter
       (fun b : ℕ × ℕ => b.1 ^ b.2 < x), b.1 ^ b.2 := by
-  rw [filter_filter]
-  have hcongr : ((D ×ˢ range X).filter (fun p : ℕ × ℕ => p.1 ^ p.2 < X ∧ p.1 ^ p.2 < x)) =
-      ((D ×ˢ range X).filter (fun p : ℕ × ℕ => p.1 ^ p.2 < x)) := by
-    apply filter_congr
-    intro p _
-    constructor
-    · exact fun h => h.2
-    · exact fun h => ⟨by omega, h⟩
-  rw [hcongr, sum_filter, sum_product]
-  simp_rw [← sum_filter]
-  have hQ : ((x : ℚ) - 1) ≤ ∑ e ∈ D, ∑ j ∈ (range X).filter (fun j => e ^ j < x), ((e : ℚ) ^ j) := by
-    calc ((x : ℚ) - 1) ≤ ((x : ℚ) - 1) * ∑ d ∈ D, (d - 1 : ℚ)⁻¹ := by
-          have : (0 : ℚ) ≤ (x : ℚ) - 1 := by
-            have : (1 : ℚ) ≤ x := by exact_mod_cast hx1
-            linarith
-          nlinarith
-      _ = ∑ e ∈ D, ((x : ℚ) - 1) * (e - 1 : ℚ)⁻¹ := by rw [mul_sum]
-      _ ≤ _ := by
-          apply sum_le_sum
-          intro e he
-          have he3 := hD e he
-          have hpos : (0 : ℚ) < (e : ℚ) - 1 := by
-            have : (3 : ℚ) ≤ e := by exact_mod_cast he3
-            linarith
-          have hg := geo e x X (by omega) hx
-          rw [← div_eq_mul_inv, div_le_iff₀ hpos]
-          linarith
-  have hcast : ((∑ e ∈ D, ∑ j ∈ (range X).filter (fun j => e ^ j < x), e ^ j : ℕ) : ℚ) =
-      ∑ e ∈ D, ∑ j ∈ (range X).filter (fun j => e ^ j < x), ((e : ℚ) ^ j) := by
-    push_cast; rfl
-  have : (x : ℚ) ≤ 1 + ((∑ e ∈ D, ∑ j ∈ (range X).filter (fun j => e ^ j < x), e ^ j : ℕ) : ℚ) := by
-    rw [hcast]; linarith
-  exact_mod_cast this
+  simp_rw [filter_filter, and_iff_right_of_imp (fun h => lt_trans h hx), sum_filter, sum_product,
+    ← sum_filter]
+  have h := mul_le_mul_of_nonneg_left hsum (sub_nonneg.mpr (by exact_mod_cast hx1) : 0 ≤ (x : ℚ) - 1)
+  rw [mul_one, mul_sum] at h
+  have bound := h.trans (sum_le_sum (g := fun e => ∑ j ∈ (range X).filter (fun j => e ^ j < x),
+      (e : ℚ) ^ j) (fun e he => by
+    have he' : 1 < e := by have := hD e he; omega
+    rw [← div_eq_mul_inv, div_le_iff₀ (sub_pos.mpr (by exact_mod_cast he'))]
+    exact geo e x X he' hx))
+  rw [sub_le_iff_le_add, add_comm] at bound
+  exact_mod_cast bound
 
 end OMA
 
@@ -104,24 +73,16 @@ theorem OMA.solution : type_of% @Erdos124.erdos124.zero := by
   intro D hD hsum
   refine Filter.Eventually.of_forall (fun n => ?_)
   classical
-  set X := n + 2 with hX
-  set s := (D ×ˢ range X).filter (fun p : ℕ × ℕ => p.1 ^ p.2 < X) with hs
-  have hcond : ∀ a ∈ s, (fun p : ℕ × ℕ => p.1 ^ p.2) a ≤
-      1 + ∑ b ∈ s.filter (fun b => (fun p : ℕ × ℕ => p.1 ^ p.2) b <
-        (fun p : ℕ × ℕ => p.1 ^ p.2) a), (fun p : ℕ × ℕ => p.1 ^ p.2) b := by
-    intro a ha
-    have ha' := (mem_filter.1 ha)
-    have hd := hD a.1 (mem_product.1 ha'.1).1
-    have h1 : 1 ≤ a.1 ^ a.2 := Nat.one_le_pow _ _ (by omega)
-    exact OMA.key D hD hsum (a.1 ^ a.2) X h1 ha'.2
-  have htot : n ≤ ∑ b ∈ s, (fun p : ℕ × ℕ => p.1 ^ p.2) b := by
-    have := OMA.key D hD hsum (n + 1) X (by omega) (by omega)
-    rw [← hs] at this
-    have hle : ∑ b ∈ s.filter (fun b : ℕ × ℕ => b.1 ^ b.2 < n + 1), b.1 ^ b.2 ≤
-        ∑ b ∈ s, b.1 ^ b.2 := sum_le_sum_of_subset (filter_subset _ _)
-    simp only
-    omega
-  obtain ⟨t, hts, htn⟩ := OMA.brown (fun p : ℕ × ℕ => p.1 ^ p.2) s hcond n htot
+  let w (p : ℕ × ℕ) := p.1 ^ p.2
+  let s := (D ×ˢ range (n + 2)).filter (fun p => w p < n + 2)
+  have bound (x : ℕ) (h : 1 ≤ x) (hx : x < n + 2) :
+      x ≤ 1 + ∑ p ∈ s.filter (fun p => w p < x), w p := OMA.key D hD hsum x _ h hx
+  have hcond (a) (ha : a ∈ s) := bound (w a) (by
+    have := hD a.1 (mem_product.1 (mem_filter.1 ha).1).1
+    exact Nat.one_le_pow _ _ (by omega)) (mem_filter.1 ha).2
+  have hn := bound (n + 1) (by omega) (by omega)
+  have hle := sum_le_sum_of_subset (f := w) (filter_subset (fun p => w p < n + 1) s)
+  obtain ⟨t, hts, htn⟩ := OMA.brown w s hcond n (by omega)
   rw [Set.mem_finsetSum]
   have hmaps : ∀ p ∈ t, p.1 ∈ D := fun p hp =>
     (mem_product.1 (mem_filter.1 (hts hp)).1).1

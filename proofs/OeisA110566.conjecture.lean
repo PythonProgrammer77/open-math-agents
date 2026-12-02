@@ -1,5 +1,8 @@
 import FormalConjectures.OEIS.«110566»
 import Mathlib.NumberTheory.Harmonic.Int
+import Mathlib.NumberTheory.Harmonic.Bounds
+import Mathlib.NumberTheory.Chebyshev
+import Mathlib.Algebra.GCDMonoid.FinsetLemmas
 
 /-! 81 never occurs in OEIS A110566 via 3-adic valuations of harmonic numbers. -/
 
@@ -39,29 +42,28 @@ private lemma bnd (n : ℕ) (hn : 27 ≤ n) : padicValRat 3 (harmonic n) + Nat.l
           (div_ne_zero q0 (by norm_num)) hz (by omega), hv]
     have := Nat.log_div_base 3 n; omega
 
-theorem OMA.disproof : ¬ (type_of% @OeisA110566.conjecture) := by
-  rintro all; obtain ⟨n, _, eq⟩ := all 81 (by decide)
-  have hlcm : ∀ m, let L := (Finset.Icc 1 m).lcm id
-      (harmonic m).den ∣ L ∧ L ≠ 0 ∧ padicValNat 3 L = Nat.log 3 m := fun m => by
-    induction m with
-    | zero => simp
-    | succ m ih =>
-      rcases ih with ⟨hd, hz, hv⟩
-      rw [← Finset.insert_Icc_right_eq_Icc_add_one (by omega), Finset.lcm_insert]
-      refine ⟨?_, Nat.lcm_ne_zero (Nat.succ_ne_zero m) hz, ?_⟩
-      · rw [harmonic_succ]
-        refine (Rat.add_den_dvd_lcm _ _).trans (Nat.lcm_dvd (hd.trans (Nat.dvd_lcm_right _ _)) ?_)
-        rw [Rat.den_inv_of_ne_zero (by positivity : ((m + 1 : ℕ) : ℚ) ≠ 0)]; exact Nat.dvd_lcm_left _ _
-      · have hp : Nat.Prime 3 := by decide
-        change padicValNat 3 (Nat.lcm (m + 1) _) = _
-        rw [← Nat.factorization_def _ hp, Nat.factorization_lcm (by omega) hz, Finsupp.sup_apply,
-          Nat.factorization_def _ hp, Nat.factorization_def _ hp, hv, max_comm]
-        exact Nat.max_log_padicValNat_succ_eq_log_succ m
-  obtain ⟨dvd, _, vL⟩ := hlcm n
-  have val := congrArg (padicValNat 3) eq
-  rw [OeisA110566.a, padicValNat.div_of_dvd dvd, vL, show padicValNat 3 81 = 4 by decide +kernel] at val
-  by_cases sm : n < 27
+/-- Every term has 3-adic valuation at most three. -/
+private theorem valuation_bound (n : ℕ) : padicValNat 3 (OeisA110566.a n) ≤ 3 := by
+  have dvd : (harmonic n).den ∣ Nat.lcmUpto n := by
+    rw [harmonic_eq_sum_Icc]
+    refine (Finset.Rat.den_sum_dvd_lcm_den _ _).trans (Finset.lcm_dvd fun i hi => ?_)
+    have hi0 : (i : ℚ) ≠ 0 := by exact_mod_cast (Nat.ne_of_gt (Finset.mem_Icc.mp hi).1)
+    rw [Rat.den_inv_of_ne_zero hi0]
+    exact Finset.dvd_lcm hi
+  change padicValNat 3 (Nat.lcmUpto n / (harmonic n).den) ≤ 3
+  rw [padicValNat.div_of_dvd dvd, ← Nat.factorization_def _ (by decide : Nat.Prime 3),
+    Nat.factorization_lcmUpto n (by decide)]
+  by_cases small : n < 27
   · have := Nat.log_mono_right (b := 3) (by omega : n ≤ 26)
     have : Nat.log 3 26 = 2 := by decide
     omega
-  · have h := bnd n (by omega); rw [padicValRat_def] at h; omega
+  · have h := bnd n (by omega)
+    rw [padicValRat_def] at h
+    omega
+
+theorem OMA.disproof : ¬ (type_of% @OeisA110566.conjecture) := by
+  rintro all
+  obtain ⟨n, _, eq⟩ := all 81 (by decide)
+  have h := valuation_bound n
+  rw [eq] at h
+  exact (by decide +kernel : ¬ padicValNat 3 81 ≤ 3) h

@@ -1,5 +1,7 @@
 import FormalConjectures.ErdosProblems.«506»
 
+/-! Segre’s two concentric squares determine just eighteen circle equations. -/
+
 open EuclideanGeometry
 
 namespace OMA.Segre
@@ -8,11 +10,6 @@ abbrev PP := EuclideanSpace ℝ (Fin 2)
 
 def x : Fin 8 → ℤ := ![-1, -1, 1, 1, -2, -2, 2, 2]
 def y : Fin 8 → ℤ := ![-1, 1, -1, 1, -2, 2, -2, 2]
-
-def den : Fin 18 → ℤ := ![1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2]
-def cu : Fin 18 → ℤ := ![-6, -3, -3, -2, 0, 0, 0, 0, 0, 0, 2, 3, 3, 6, -3, -3, 3, 3]
-def cv : Fin 18 → ℤ := ![0, -3, 3, 0, -6, -2, 0, 0, 2, 6, 0, -3, 3, 0, -3, 3, -3, 3]
-def cw : Fin 18 → ℤ := ![-4, 8, 8, 4, -4, 4, 2, 8, 4, -4, 4, 8, 8, -4, 4, 4, 4, 4]
 
 def q (i : Fin 8) : ℤ := x i ^ 2 + y i ^ 2
 
@@ -33,13 +30,18 @@ set_option maxHeartbeats 2000000 in
 theorem tb : ∀ i j k : Fin 8, i ≠ j → i ≠ k → j ≠ k →
     uN i j k ≠ 0 ∨ vN i j k ≠ 0 ∨ det i j k ≠ 0 := by decide
 
+abbrev Coeff := ℚ × ℚ × ℚ
+
+def coeff (i j k : Fin 8) : Coeff :=
+  ((uN i j k : ℚ) / det i j k, (vN i j k : ℚ) / det i j k, (wN i j k : ℚ) / det i j k)
+
+def candidates : Finset Coeff :=
+  (Finset.univ.filter (fun t : Fin 8 × Fin 8 × Fin 8 => det t.1 t.2.1 t.2.2 ≠ 0)).image
+    (fun t => coeff t.1 t.2.1 t.2.2)
+
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 4000000 in
-theorem tc : ∀ i j k : Fin 8, i ≠ j → i ≠ k → j ≠ k → det i j k ≠ 0 →
-    ∃ m : Fin 18, den m ≠ 0 ∧
-      uN i j k * den m = cu m * det i j k ∧
-      vN i j k * den m = cv m * det i j k ∧
-      wN i j k * den m = cw m * det i j k := by decide
+theorem count : candidates.card = 18 := by decide +kernel
 
 def point (i : Fin 8) : PP := !₂[(x i : ℝ), (y i : ℝ)]
 
@@ -96,16 +98,16 @@ theorem pnl : ¬ Collinear ℝ (pts : Set (PP)) := by
   · norm_num [h] at ha1
   · norm_num [h] at hb0
 
-noncomputable def cd (m : Fin 18) : Sphere (PP) :=
-  let u : ℝ := (cu m : ℝ) / (den m : ℝ)
-  let v : ℝ := (cv m : ℝ) / (den m : ℝ)
-  let w : ℝ := (cw m : ℝ) / (den m : ℝ)
+noncomputable def cd (c : Coeff) : Sphere PP :=
+  let u : ℝ := c.1
+  let v : ℝ := c.2.1
+  let w : ℝ := c.2.2
   ⟨!₂[u / 2, v / 2], Real.sqrt (w + (u / 2)^2 + (v / 2)^2)⟩
 
 theorem ct (s : Sphere (PP)) (i j k : Fin 8)
     (hij : i ≠ j) (hik : i ≠ k) (hjk : j ≠ k)
     (hi : point i ∈ s) (hj : point j ∈ s) (hk : point k ∈ s) :
-    s ∈ Set.range cd := by
+    s ∈ cd '' (candidates : Set Coeff) := by
   let U := 2 * s.center 0
   let V := 2 * s.center 1
   let W := s.radius ^ 2 - (s.center 0) ^ 2 - (s.center 1) ^ 2
@@ -124,35 +126,19 @@ theorem ct (s : Sphere (PP)) (i j k : Fin 8)
     ring
   have hd : det i j k ≠ 0 := by
     intro h
-    have hd' : (det i j k : ℝ) = 0 := by exact_mod_cast h
-    rw [hd', mul_zero] at hU hV
-    exact (tb i j k hij hik hjk).elim (fun hn => hn (by exact_mod_cast hU))
-      (fun h' => h'.elim (fun hn => hn (by exact_mod_cast hV)) (fun hn => hn h))
-  obtain ⟨m, hm, hu, hv, hw⟩ := tc i j k hij hik hjk hd
+    simp [h] at hU hV
+    rcases tb i j k hij hik hjk with hu | hv | hd <;> contradiction
+  refine ⟨coeff i j k, Finset.mem_image.mpr ⟨(i,j,k), Finset.mem_filter.mpr ⟨Finset.mem_univ _, hd⟩, rfl⟩, ?_⟩
   have hd' : (det i j k : ℝ) ≠ 0 := by exact_mod_cast hd
-  have hm' : (den m : ℝ) ≠ 0 := by exact_mod_cast hm
-  have cancel {a b z : ℝ} (h₁ : a = z * det i j k)
-      (h₂ : a * den m = b * det i j k) : b / den m = z := by
-    apply (div_eq_iff hm').2
-    apply mul_right_cancel₀ hd'
-    rw [← h₂, h₁]
-    ring
-  have hu' : (cu m : ℝ) / den m = U := cancel hU (by exact_mod_cast hu)
-  have hv' : (cv m : ℝ) / den m = V := cancel hV (by exact_mod_cast hv)
-  have hw' : (cw m : ℝ) / den m = W := cancel hW (by exact_mod_cast hw)
-  refine ⟨m, Sphere.ext ?_ ?_⟩
-  · dsimp [cd]
-    rw [hu', hv']
+  have eval (z : ℤ) (Z : ℝ) (hz : (z : ℝ) = Z * det i j k) :
+      (((z : ℚ) / det i j k : ℚ) : ℝ) = Z := by push_cast; exact (div_eq_iff hd').mpr hz
+  apply Sphere.ext
+  · dsimp [cd, coeff]
+    rw [eval _ _ hU, eval _ _ hV]
     ext a
-    fin_cases a
-    · change U / 2 = s.center 0
-      dsimp [U]
-      ring
-    · change V / 2 = s.center 1
-      dsimp [V]
-      ring
-  · dsimp [cd]
-    rw [hw', hu', hv']
+    fin_cases a <;> simp [U, V]
+  · dsimp [cd, coeff]
+    rw [eval _ _ hW, eval _ _ hU, eval _ _ hV]
     have heq : W + (U/2)^2 + (V/2)^2 = s.radius ^ 2 := by dsimp [U, V, W]; ring
     rw [heq, Real.sqrt_sq (mem_sphere.mp hi ▸ dist_nonneg)]
 
@@ -163,7 +149,7 @@ open OMA.Segre
 theorem OMA.solution : type_of% @Erdos506.erdos_506.variants.segre_n_eq_eight := by
   refine ⟨pts, by simp [pts], pnl, pnc, ?_⟩
   have hsub : {s : Sphere (PP) |
-      3 ≤ {p ∈ (pts : Set (PP)) | p ∈ s}.ncard} ⊆ Set.range cd := by
+      3 ≤ {p ∈ (pts : Set (PP)) | p ∈ s}.ncard} ⊆ cd '' (candidates : Set Coeff) := by
     intro s hs
     obtain ⟨a, b, c, ha, hb, hc, hab, hac, hbc⟩ :=
       (Set.two_lt_ncard_iff (pts.finite_toSet.sep _)).1 hs
@@ -173,6 +159,7 @@ theorem OMA.solution : type_of% @Erdos506.erdos_506.variants.segre_n_eq_eight :=
     exact ct s i j k (fun h => hab (congrArg point h))
       (fun h => hac (congrArg point h)) (fun h => hbc (congrArg point h)) ha.2 hb.2 hc.2
   unfold Erdos506.numCircles
-  have hrange : (Set.range cd).ncard ≤ 18 := by
-    simpa using Finite.card_range_le cd
-  exact lt_of_le_of_lt ((Set.ncard_le_ncard hsub).trans hrange) (by decide)
+  have hb := (Set.ncard_le_ncard hsub (candidates.finite_toSet.image cd)).trans
+    (Set.ncard_image_le candidates.finite_toSet)
+  rw [Set.ncard_coe_finset, count] at hb
+  exact lt_of_le_of_lt hb (by decide)

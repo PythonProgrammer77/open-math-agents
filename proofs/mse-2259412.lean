@@ -37,44 +37,45 @@ lemma bound_exists (M p : ℕ) (hp : p.Prime) (hpM : p ∣ M) :
     obtain ⟨V, hV⟩ := a_diff n0 d
     have h1 := (pow_dvd_pow p (by omega : n0 + 2 ≤ n0 + 1 + d + 2)).trans hcon
     rw [hV, Nat.dvd_add_right hdiv] at h1
-    have h6 := (Nat.Coprime.pow_left (n0 + 2) ((hp.coprime_iff_not_dvd).2 fun h3 =>
-      hp.one_lt.ne' (Nat.dvd_one.mp ((Nat.dvd_add_left
-        ((hpM.trans hM).mul_right V)).mp h3)))).dvd_of_dvd_mul_right h1
-    have := (hp.pow_dvd_iff_le_factorization (Nat.factorial_ne_zero _)).mp h6
+    have hc : (n0+2).Coprime (1+(n0+2)*V) := by simp
+    have hd := ((hc.of_dvd_left (hpM.trans hM)).pow_left (n0+2)).dvd_of_dvd_mul_right h1
+    have := (hp.pow_dvd_iff_le_factorization (Nat.factorial_ne_zero _)).mp hd
     have := Nat.factorization_factorial_le_div_pred hp (n0 + 1)
     have := Nat.div_le_self (n0 + 1) (p - 1)
     omega
   · exact ⟨0, fun n _ hM hcon => h ⟨n, hM, hcon⟩⟩
 
-theorem main_proof : {p : ℕ | p.Prime ∧ ∃ n : ℕ, 1 ≤ n ∧ p ∣ a n}.Infinite := by
-  intro hfin
-  have hPmem (p) : p ∈ hfin.toFinset ↔ (p.Prime ∧ ∃ n : ℕ, 1 ≤ n ∧ p ∣ a n) := by simp
-  generalize hfin.toFinset = P at hPmem
-  have hprime (p) (hp : p ∈ P) : p.Prime := ((hPmem p).mp hp).1
-  have hMpos : 0 < ∏ p ∈ P, p := Finset.prod_pos (fun p hp => (hprime p hp).pos)
-  choose! f hf using fun p hp => bound_exists _ p (hprime p hp) (Finset.dvd_prod_of_mem id hp)
-  obtain ⟨N0, hN0⟩ := Filter.eventually_atTop.mp (Nat.eventually_pow_lt_factorial_sub (∏ p ∈ P, p) 1)
-  have htM := Nat.le_mul_of_pos_right (P.sup f + N0 + 3) hMpos
-  obtain ⟨n, hn2, hnB, hnN, hn1⟩ : ∃ n : ℕ, n + 2 = (P.sup f + N0 + 3) * (∏ p ∈ P, p) ∧
-      P.sup f ≤ n ∧ N0 ≤ n + 1 ∧ 1 ≤ n := ⟨(P.sup f + N0 + 3) * (∏ p ∈ P, p) - 2, by omega, by omega, by omega, by omega⟩
-  have hdvd : a n ∣ ∏ p ∈ P, p ^ (n + 1) := by
-    refine (Nat.dvd_iff_prime_pow_dvd_dvd _ _).2 fun p k hp hpk => ?_
-    rcases k with _ | k
-    · simp
-    have hpP := (hPmem p).mpr ⟨hp, n, hn1, (dvd_pow_self p k.succ_ne_zero).trans hpk⟩
-    refine (pow_dvd_pow p ?_).trans (Finset.dvd_prod_of_mem (fun q => q ^ (n + 1)) hpP)
-    by_contra hcon
-    exact hf p hpP n ((Finset.le_sup hpP).trans hnB) (hn2 ▸ dvd_mul_left _ _)
-      ((pow_dvd_pow p (by omega)).trans hpk)
-  have hle := Nat.le_of_dvd (Finset.prod_pos (fun p hp => pow_pos (hprime p hp).pos _)) hdvd
-  rw [Finset.prod_pow] at hle
-  have := hN0 (n + 1) hnN
-  have := Finset.single_le_sum (f := Nat.factorial) (fun _ _ => Nat.zero_le _)
-    (Finset.mem_Icc.2 ⟨hn1, le_rfl⟩)
-  simp only [a] at *
-  simp at *
-  omega
-
 end MSE2259412
 
-theorem OMA.solution : type_of% @OMA.S_mse_2259412.main := MSE2259412.main_proof
+open MSE2259412 OMA.S_mse_2259412 Finset
+
+theorem OMA.solution : type_of% @OMA.S_mse_2259412.main := by
+  intro hfin
+  let P := hfin.toFinset
+  let M := ∏ p ∈ P, p
+  have prime (p) (hp : p ∈ P) := (hfin.mem_toFinset.mp hp).1
+  have hM : 0 < M := prod_pos fun p hp => (prime p hp).pos
+  have divisor (p) (hp : p ∈ P) : p ∣ M := dvd_prod_of_mem id hp
+  choose! f hf using fun p hp => bound_exists M p (prime p hp) (divisor p hp)
+  obtain ⟨B, hB⟩ := Filter.eventually_atTop.mp (Nat.eventually_pow_lt_factorial_sub M 1)
+  let n := (P.sup f + B + 3) * M - 2
+  have hlarge := Nat.le_mul_of_pos_right (P.sup f + B + 3) hM
+  have hn : n + 2 = (P.sup f + B + 3) * M := by dsimp [n]; omega
+  have hdvd : a n ∣ M ^ (n+1) := by
+    apply (Nat.dvd_iff_prime_pow_dvd_dvd _ _).mpr
+    intro p k hp hpk
+    cases k with
+    | zero => simp
+    | succ k =>
+      have hpP : p ∈ P := hfin.mem_toFinset.mpr
+        ⟨hp, n, by omega, (dvd_pow_self p k.succ_ne_zero).trans hpk⟩
+      refine (pow_dvd_pow p ?_).trans (pow_dvd_pow_of_dvd (divisor p hpP) _)
+      by_contra! hk
+      exact hf p hpP n ((le_sup hpP).trans (by omega)) (hn ▸ dvd_mul_left _ _)
+        ((pow_dvd_pow p (by omega)).trans hpk)
+  have := Nat.le_of_dvd (pow_pos hM _) hdvd
+  have := hB (n+1) (by omega)
+  have hfac : n.factorial ≤ a n := single_le_sum (fun _ _ => Nat.zero_le _)
+    (mem_Icc.mpr ⟨by omega, le_rfl⟩)
+  simp_all
+  omega
