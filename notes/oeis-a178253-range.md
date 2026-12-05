@@ -28,8 +28,12 @@ $$w(D(B-1)^q)\equiv w(D)+w(D-1)+w(DC-1)\pmod2.$$
 
 For $X>0$, decrementing $X$ changes its weight by $v_2(X)-1$. The two candidate parities therefore differ by $v_2(C)$ modulo two. Finally $C=2\binom{q-1}{q/2-1}$. Over the binary field, $(1+z)^q=1+z^q$. Dividing by $1+z$ shows that every coefficient of $(1+z)^{q-1}$ is one in that field. Thus $v_2(C)=1$, as needed.
 
+## Size of the constructed bases
+
+Choose the least admissible even $s$ and the least admissible $K$ for each $q$. Then $s=O(q\log q)$ and $K=O(q^2\log q)$. The largest exponent occurring in the sum defining $b$ is $E=K(q+1)^{q-2}$. Thus $E\le\log_2 b\le E+\log_2(qt)$. Taking logarithms gives $\log\log b=q\log q+O(\log q)$ along this family. In particular $e(b)\sim (\log\log b)/(\log\log\log b)$ for these choices as $q$ grows through the powers of two.
+
 ## Exact examples
 
-For $q=2$, take $t=17$ and $K=10$. The base $17(1+2^{10})=17425$ has successive weights $4,9$. For $q=4$, take $t=1023$ and $K=45$. The four successive weights of $1023(1+2^{45}+2^{225}+2^{1125})$ are $40,100,400,665$. Both were checked by powering the integers directly.
+For $q=2$, take $t=17$ and $K=10$. The base $17(1+2^{10})=17425$ has successive weights $4,9$. It has OEIS index 8713, and the published table lists $a(8713)=2$. [OEIS table](https://oeis.org/A178253/b178253.txt) For $q=4$, take $t=1023$ and $K=45$. The four successive weights of $1023(1+2^{45}+2^{225}+2^{1125})$ are $40,100,400,665$. Both were checked by powering the integers directly.
 
 For $q=8$, taking the smallest admissible even $s$, selecting the successful sign and then taking the smallest admissible $K$ gives weights $192,864,5760,15510,57024,125036,329472,618245$. These were checked by enumerating every multinomial block.
