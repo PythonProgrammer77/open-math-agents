@@ -8,6 +8,10 @@ Credit: @PythonProgrammer77. Source: https://oeis.org/A333097.
 The change of variable for the Catalan generating function also appears in
 https://github.com/rbajaj5/a183068-supercongruence/blob/main/related-results/TaylorTruncationCoefficientReduction.md .
 
+Earlier positive-slope proofs appear in project PR #121280 and the merged
+A333095 proof. The parameterized binomial congruence below extends to every
+signed slope using integer binomial polynomials and a common factorial.
+
 The period-three kernel Q=(1-X²)/(1+X+X²) gives the Catalan binomial sum.
 For p≥5 put E=((1+X)^p-1-X^p)/p. The denominator of Q divides E.
 The polynomial Q E^h is antisymmetric under coefficient reversal about
@@ -20,40 +24,40 @@ namespace OMA.CatalanArithmetic
 
 open Finset OMA.S_oeis_a333097
 
-private def weight (j : ℕ) : ℤ :=
+def weight (j : ℕ) : ℤ :=
   if j=0 then 1 else if 3 ∣ j then 2 else -1
 
-private def framed (M : ℕ) : ℤ :=
-  ∑ i ∈ range (M+1), weight (M-i) * ((7*M).choose i : ℤ)
+def framed (b M : ℕ) : ℤ :=
+  ∑ i ∈ range (M+1), weight (M-i) * (((b*M+M)).choose i : ℤ)
 
 /-- An integral coefficient in the h=i+j binomial block. -/
-private def block (M i j : ℕ) : ℕ :=
-  if i ≤ M ∧ j ≤ 6*M then
-    (7*M).choose (i+j) * (7*M-(i+j)).choose (M-i)
+private def block (b M i j : ℕ) : ℕ :=
+  if i ≤ M ∧ j ≤ b*M then
+    ((b*M+M)).choose (i+j) * ((b*M+M)-(i+j)).choose (M-i)
   else 0
 
-private theorem factorial_block (M i j : ℕ) :
-    (i+j).factorial * block M i j =
-    (7*M).choose M * M.descFactorial i * (6*M).descFactorial j := by
-  by_cases h : i ≤ M ∧ j ≤ 6*M
+private theorem factorial_block (b M i j : ℕ) :
+    (i+j).factorial * block b M i j =
+    ((b*M+M)).choose M * M.descFactorial i * (b*M).descFactorial j := by
+  by_cases h : i ≤ M ∧ j ≤ b*M
   · obtain ⟨hi,hj⟩ := h
     rw [block, if_pos ⟨hi,hj⟩]
-    have hs : i+j ≤ 7*M := by omega
-    have hmi : M-i ≤ 7*M-(i+j) := by omega
+    have hs : i+j ≤ (b*M+M) := by omega
+    have hmi : M-i ≤ (b*M+M)-(i+j) := by omega
     have e₁ := Nat.choose_mul_factorial_mul_factorial hs
     have e₂ := Nat.choose_mul_factorial_mul_factorial hmi
-    rw [show 7*M-(i+j)-(M-i)=6*M-j by omega] at e₂
-    have e₃ := Nat.choose_mul_factorial_mul_factorial (show M ≤ 7*M by omega)
-    rw [show 7*M-M=6*M by omega] at e₃
+    rw [show (b*M+M)-(i+j)-(M-i)=b*M-j by omega] at e₂
+    have e₃ := Nat.choose_mul_factorial_mul_factorial (show M ≤ (b*M+M) by omega)
+    rw [show (b*M+M)-M=b*M by omega] at e₃
     have e₄ := Nat.factorial_mul_descFactorial hi
     have e₅ := Nat.factorial_mul_descFactorial hj
-    apply Nat.eq_of_mul_eq_mul_right (show 0 < (M-i).factorial*(6*M-j).factorial by positivity)
+    apply Nat.eq_of_mul_eq_mul_right (show 0 < (M-i).factorial*(b*M-j).factorial by positivity)
     calc
-      _ = ((7*M).choose (i+j) * (i+j).factorial) *
-          ((7*M-(i+j)).choose (M-i) * (M-i).factorial * (6*M-j).factorial) := by ring
-      _ = (7*M).factorial := by rw [e₂,e₁]
-      _ = ((7*M).choose M) * ((M-i).factorial*M.descFactorial i) *
-          ((6*M-j).factorial*(6*M).descFactorial j) := by rw [e₄,e₅,e₃]
+      _ = (((b*M+M)).choose (i+j) * (i+j).factorial) *
+          (((b*M+M)-(i+j)).choose (M-i) * (M-i).factorial * (b*M-j).factorial) := by ring
+      _ = ((b*M+M)).factorial := by rw [e₂,e₁]
+      _ = (((b*M+M)).choose M) * ((M-i).factorial*M.descFactorial i) *
+          ((b*M-j).factorial*(b*M).descFactorial j) := by rw [e₄,e₅,e₃]
       _ = _ := by ring
   · rw [block, if_neg h]
     push Not at h
@@ -90,17 +94,17 @@ theorem alternating_cube (x b : ℤ) (i j : ℕ) (hi : 0 < i) (hj : 0 < j) :
   refine ⟨b*(u*lin j-v*lin i)+b^2*(lin i*t-lin j*s)+b^2*x*(u*t-v*s),?_⟩
   ring
 
-private theorem block_cube (M i j : ℕ) (hi : 0 < i) (hj : 0 < j) :
-    (M:ℤ)^3 ∣ ((i+j).factorial:ℤ) * ((block M i j:ℤ)-block M j i) := by
-  have e₁ := congrArg (fun n : ℕ => (n:ℤ)) (factorial_block M i j)
-  have e₂ := congrArg (fun n : ℕ => (n:ℤ)) (factorial_block M j i)
+private theorem block_cube (b M i j : ℕ) (hi : 0 < i) (hj : 0 < j) :
+    (M:ℤ)^3 ∣ ((i+j).factorial:ℤ) * ((block b M i j:ℤ)-block b M j i) := by
+  have e₁ := congrArg (fun n : ℕ => (n:ℤ)) (factorial_block b M i j)
+  have e₂ := congrArg (fun n : ℕ => (n:ℤ)) (factorial_block b M j i)
   push_cast at e₁ e₂
   rw [Nat.add_comm j i] at e₂
-  have hc := alternating_cube (M:ℤ) 6 i j hi hj
-  rw [show (6:ℤ)*M = ((6*M:ℕ):ℤ) by push_cast; rfl] at hc
+  have hc := alternating_cube (M:ℤ) (b:ℤ) i j hi hj
+  rw [show (b:ℤ)*M = ((b*M:ℕ):ℤ) by push_cast; rfl] at hc
   simp only [descPochhammer_eval_eq_descFactorial] at hc
   rw [mul_sub,e₁,e₂]
-  simpa only [mul_sub,mul_assoc] using (dvd_mul_of_dvd_right hc (((7*M).choose M : ℕ):ℤ))
+  simpa only [mul_sub,mul_assoc] using (dvd_mul_of_dvd_right hc ((((b*M+M)).choose M : ℕ):ℤ))
 
 theorem factorial_cost (p h : ℕ) [Fact p.Prime] (hp : 5 ≤ p) (hh : 3 ≤ h) :
     padicValNat p h.factorial + 3 ≤ h := by
@@ -130,44 +134,49 @@ private theorem remove_factorial {p h q : ℕ} [hp : Fact p.Prime] (h5 : 5 ≤ p
   omega
 
 /-- Lagrange change of variables y=C(x)-1 in the Catalan partial sum. -/
-def CatalanIdentity : Prop := ∀ N : ℕ, 0 < N → a N = (framed N : ℚ)
+def CatalanIdentity : Prop := ∀ N : ℕ, 0 < N → a N = (framed 6 N : ℚ)
 
 /-- Coefficient expansion with opposite locations paired. For h=i+j, the
 integer multiplier is [y^(pi)]Q(y)(((1+y)^p-1-y^p)/p)^h. -/
-def BinomialExpansion : Prop := ∀ p M : ℕ, p.Prime → 5 ≤ p → 0 < M → ∃ c : ℕ × ℕ → ℤ,
-  framed (p*M) - framed M =
-    ∑ h ∈ range (7*M+1), ∑ i ∈ (range (h+1)).filter (fun i => 0 < i ∧ i < h-i),
-      c (h,i) * ((p:ℤ)^h * ((block M i (h-i):ℤ)-block M (h-i) i))
+def BinomialExpansion (b : ℕ) : Prop := ∀ p M : ℕ, p.Prime → 5 ≤ p → 0 < M → ∃ c : ℕ × ℕ → ℤ,
+  framed b (p*M) - framed b M =
+    ∑ h ∈ range ((b*M+M)+1), ∑ i ∈ (range (h+1)).filter (fun i => 0 < i ∧ i < h-i),
+      c (h,i) * ((p:ℤ)^h * ((block b M i (h-i):ℤ)-block b M (h-i) i))
 
-theorem cubic_of_identities : CatalanIdentity → BinomialExpansion → type_of% @OMA.S_oeis_a333097.main := by
+theorem raw_cubic (b : ℕ) (expansion : BinomialExpansion b) (p n q : ℕ)
+    (hp : p.Prime) (h5 : 5 ≤ p) (hn : 0 < n) :
+    (p:ℤ)^(3*(q+1)) ∣ framed b (p*(n*p^q)) - framed b (n*p^q) := by
+  let M := n*p^q
+  have hm : 0 < M := Nat.mul_pos hn (pow_pos hp.pos _)
+  obtain ⟨c,hs⟩ := expansion p M hp h5 hm
+  haveI : Fact p.Prime := ⟨hp⟩
+  rw [hs]
+  apply Finset.dvd_sum
+  intro h _
+  apply Finset.dvd_sum
+  intro i hi
+  obtain ⟨_,hi',hij⟩ := Finset.mem_filter.mp hi
+  have hj : 0 < h-i := by omega
+  have he : i+(h-i)=h := by omega
+  apply dvd_mul_of_dvd_right
+  apply remove_factorial h5 (by omega) _
+  have hc := block_cube b M i (h-i) hi' hj
+  rw [he] at hc
+  apply Dvd.dvd.trans _ hc
+  refine ⟨(n:ℤ)^3,?_⟩
+  dsimp [M]
+  push_cast
+  ring
+
+theorem cubic_of_identities : CatalanIdentity → BinomialExpansion 6 → type_of% @OMA.S_oeis_a333097.main := by
   intro transform expansion p n k hp h5 hn hk
   obtain ⟨q,rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : k ≠ 0)
   let M := n*p^q
   have hm : 0 < M := Nat.mul_pos hn (pow_pos hp.pos _)
   have e : n*p^(q+1)=p*M := by dsimp [M]; ring
-  rw [e, show q.succ-1=q by omega, transform _ (Nat.mul_pos hp.pos hm), transform M hm]
-  obtain ⟨c,hs⟩ := expansion p M hp h5 hm
-  haveI : Fact p.Prime := ⟨hp⟩
-  have hd : (p:ℤ)^(3*(q+1)) ∣ framed (p*M) - framed M := by
-    rw [hs]
-    apply Finset.dvd_sum
-    intro h _
-    apply Finset.dvd_sum
-    intro i hi
-    obtain ⟨_,hi',hij⟩ := Finset.mem_filter.mp hi
-    have hj : 0 < h-i := by omega
-    have he : i+(h-i)=h := by omega
-    apply dvd_mul_of_dvd_right
-    apply remove_factorial h5 (by omega) _
-    have hc := block_cube M i (h-i) hi' hj
-    rw [he] at hc
-    apply Dvd.dvd.trans _ hc
-    refine ⟨(n:ℤ)^3,?_⟩
-    dsimp [M]
-    push_cast
-    ring
-  obtain ⟨t,ht⟩ := hd
-  exact ⟨t, by exact_mod_cast ht⟩
+  rw [e,show q.succ-1=q by omega,transform _ (Nat.mul_pos hp.pos hm),transform M hm]
+  obtain ⟨t,ht⟩ := raw_cubic 6 expansion p n q hp h5 hn
+  exact ⟨t,by exact_mod_cast ht⟩
 
 end OMA.CatalanArithmetic
 
@@ -246,8 +255,8 @@ theorem transform : OMA.CatalanArithmetic.CatalanIdentity := by
   intro N hN
   rw [a,if_neg hN.ne',partial_sum (5*N) N (by omega),coefficients]
   change ((∑ i ∈ range (N+1), w (N-i)*((5*N+2*N).choose i:ℤ) : ℤ):ℚ) =
-    ((∑ i ∈ range (N+1), w (N-i)*((7*N).choose i:ℤ) : ℤ):ℚ)
-  rw [show 5*N+2*N=7*N by omega]
+    ((∑ i ∈ range (N+1), w (N-i)*((6*N+N).choose i:ℤ) : ℤ):ℚ)
+  rw [show 5*N+2*N=6*N+N by omega]
 
 end OMA.CatalanCoefficients
 
@@ -488,20 +497,20 @@ private theorem pair_sum (h : ℕ) (F G : ℕ → ℤ) (z : F 0=0)
       by_cases t : 0 < i ∧ i < h-i <;> simp [A,B,T,t,mul_sub]
 
 
-private def frame (m : ℕ) : ℤ := ∑ i ∈ range (m+1), w (m-i)*((7*m).choose i:ℤ)
-private def B (m i j : ℕ) := if i ≤ m ∧ j ≤ 6*m then
-  (7*m).choose (i+j) * (7*m-(i+j)).choose (m-i) else 0
+private def frame (b m : ℕ) : ℤ := ∑ i ∈ range (m+1), w (m-i)*(((b*m+m)).choose i:ℤ)
+private def B (b m i j : ℕ) := if i ≤ m ∧ j ≤ b*m then
+  ((b*m+m)).choose (i+j) * ((b*m+m)-(i+j)).choose (m-i) else 0
 
 private theorem w_scale (p i : ℕ) (hp : p.Prime) (h5 : 5 ≤ p) : w (p*i)=w i := by
   have h3 : ¬3 ∣ p := by intro h; obtain e|e := (Nat.dvd_prime hp).mp h <;> omega
   have hdiv : 3 ∣ p*i ↔ 3 ∣ i := by rw [Nat.prime_three.dvd_mul]; simp [h3]
   simp [w,hp.ne_zero,hdiv]
 
-theorem expansion : OMA.CatalanArithmetic.BinomialExpansion := by
+theorem expansion (b : ℕ) : OMA.CatalanArithmetic.BinomialExpansion b := by
   intro p M hp h5 hM
   obtain ⟨E,U,hE,eu,e0,fam⟩ := OMA.CatalanFrobenius.poly_family p hp h5
   let V : PowerSeries ℤ := E.toPowerSeries
-  let A := 7*M
+  let A := (b*M+M)
   let K (h i : ℕ) := coeff (p*i) (Q*V^h)
   have qD : Q*((X:PowerSeries ℤ)^2+(X+1))=1-X^2 := by
     convert kernel_identity using 1 <;> ring
@@ -544,9 +553,9 @@ theorem expansion : OMA.CatalanArithmetic.BinomialExpansion := by
     simpa only [map_pow,map_add,map_one,map_mul,fx,fc,fv] using congrArg f hE
   let T (h : ℕ) : ℤ := (p:ℤ)^h * (A.choose h:ℤ) *
     ∑ i ∈ range (M+1), K h i * ((A-h).choose (M-i):ℤ)
-  have total : frame (p*M)=∑ h ∈ range (A+1), T h := by
-    change (∑ i ∈ range (p*M+1), w (p*M-i) * ((7*(p*M)).choose i:ℤ)) = _
-    rw [← coefficients,mul_comm _ Q,show 7*(p*M)=p*A by dsimp [A]; ring,pow_mul,eSeries,
+  have total : frame b (p*M)=∑ h ∈ range (A+1), T h := by
+    change (∑ i ∈ range (p*M+1), w (p*M-i) * (((b*(p*M)+p*M)).choose i:ℤ)) = _
+    rw [← coefficients,mul_comm _ Q,show (b*(p*M)+p*M)=p*A by dsimp [A]; ring,pow_mul,eSeries,
         add_pow,Finset.mul_sum,map_sum]
     apply sum_congr rfl
     intro h _
@@ -554,7 +563,7 @@ theorem expansion : OMA.CatalanArithmetic.BinomialExpansion := by
     rw [show Q*((↑p*V)^h*(1+X^p)^(A-h)*(A.choose h:PowerSeries ℤ)) =
         C ((p:ℤ)^h*(A.choose h:ℤ))*((Q*V^h)*(1+X^p)^(A-h)) by rw [scalar,mul_pow]; ring,
         coeff_C_mul,extract _ _ _ _ hp.pos]
-  have t0 : T 0=frame M := by
+  have t0 : T 0=frame b M := by
     unfold T frame
     simp only [pow_zero,Nat.choose_zero_right,Nat.cast_one,one_mul,Nat.sub_zero,K,mul_one,
       Q,coeff_mk,w_scale p _ hp h5]
@@ -566,9 +575,9 @@ theorem expansion : OMA.CatalanArithmetic.BinomialExpansion := by
     simp only [Nat.add_sub_cancel]
     rw [show M-(M-i)=i by omega]
   let G (h : ℕ) := ∑ i ∈ (range (h+1)).filter (fun i => 0 < i ∧ i < h-i),
-    K h i * ((p:ℤ)^h * ((B M i (h-i):ℤ)-B M (h-i) i))
+    K h i * ((p:ℤ)^h * ((B b M i (h-i):ℤ)-B b M (h-i) i))
   refine ⟨fun z => K z.1 z.2,?_⟩
-  change frame (p*M)-frame M=∑ h ∈ range (A+1), G h
+  change frame b (p*M)-frame b M=∑ h ∈ range (A+1), G h
   have g0 : G 0=0 := by simp [G]
   rw [total,Finset.sum_range_succ' T,t0,add_sub_cancel_right,Finset.sum_range_succ' G,g0,add_zero]
   apply sum_congr rfl
@@ -576,18 +585,18 @@ theorem expansion : OMA.CatalanArithmetic.BinomialExpansion := by
   let h := s+1
   have hh : 0 < h := by omega
   have hA : h ≤ A := mem_range.mp hs
-  have bcoef (i : ℕ) (hi : i ≤ h) : (B M i (h-i):ℤ) =
+  have bcoef (i : ℕ) (hi : i ≤ h) : (B b M i (h-i):ℤ) =
       if i ≤ M then (A.choose h:ℤ)*((A-h).choose (M-i):ℤ) else 0 := by
     have sum : i+(h-i)=h := by omega
     by_cases hm : i ≤ M
-    · by_cases hn : h-i ≤ 6*M
+    · by_cases hn : h-i ≤ b*M
       · simp [B,hm,hn,sum,A]
       · have hz : A-h < M-i := by dsimp [A] at *; omega
         simp [B,hm,hn,Nat.choose_eq_zero_of_lt hz]
     · simp [B,hm]
   change T h=G h
   calc
-    T h = ∑ i ∈ range (h+1), K h i * ((p:ℤ)^h * (B M i (h-i):ℤ)) := by
+    T h = ∑ i ∈ range (h+1), K h i * ((p:ℤ)^h * (B b M i (h-i):ℤ)) := by
       unfold T
       rw [Finset.mul_sum]
       apply resize
@@ -608,6 +617,72 @@ theorem expansion : OMA.CatalanArithmetic.BinomialExpansion := by
 end OMA.CatalanCoefficients
 
 
+namespace OMA.CatalanArithmetic
+
+open Finset
+
+/-- Coefficient of Q(Y)(1+Y)^(aN) for any signed exponent slope.
+For Catalan multiplier m (including negative m), the slope is a=m+2. -/
+noncomputable def signedFrame (a : ℤ) (N : ℕ) : ℤ :=
+  ∑ i ∈ range (N+1), weight (N-i)*Ring.choose (a*(N:ℤ)) i
+
+private theorem choose_congruence (i : ℕ) (x y L : ℤ)
+    (h : (i.factorial:ℤ)*L ∣ x-y) : L ∣ Ring.choose x i-Ring.choose y i := by
+  obtain ⟨t,ht⟩ := h.trans (Polynomial.sub_dvd_eval_sub x y (descPochhammer ℤ i))
+  simp only [Polynomial.eval_eq_smeval,Ring.descPochhammer_eq_factorial_smul_choose,
+    nsmul_eq_mul] at ht
+  refine ⟨t,?_⟩
+  apply mul_left_cancel₀ (show (i.factorial:ℤ) ≠ 0 by exact_mod_cast Nat.factorial_ne_zero i)
+  linear_combination ht
+
+private theorem frame_congruence (a : ℤ) (b N L : ℕ)
+    (hab : (N.factorial:ℤ)*(L:ℤ) ∣ a-((b:ℤ)+1)) :
+    (L:ℤ) ∣ signedFrame a N - framed b N := by
+  unfold signedFrame framed
+  rw [← sum_sub_distrib]
+  apply Finset.dvd_sum
+  intro i hi
+  rw [← mul_sub,← Ring.choose_natCast]
+  apply dvd_mul_of_dvd_right
+  apply choose_congruence
+  have hfac : (i.factorial:ℤ) ∣ (N.factorial:ℤ) := by
+    exact_mod_cast Nat.factorial_dvd_factorial (by have := mem_range.mp hi; omega : i ≤ N)
+  have h := (mul_dvd_mul_right hfac (L:ℤ)).trans hab
+  rw [show a*(N:ℤ)-((b*N+N:ℕ):ℤ)=(a-((b:ℤ)+1))*N by push_cast; ring]
+  exact dvd_mul_of_dvd_left h _
+
+/-- The cubic congruence for all integral slopes, obtained by matching a
+positive slope modulo the common factorial times the desired prime power. -/
+theorem signed_cubic (a : ℤ) (p n k : ℕ) (hp : p.Prime) (h5 : 5 ≤ p)
+    (hn : 0 < n) (hk : 0 < k) :
+    (p:ℤ)^(3*k) ∣ signedFrame a (n*p^k) - signedFrame a (n*p^(k-1)) := by
+  obtain ⟨q,rfl⟩ := Nat.exists_eq_succ_of_ne_zero hk.ne'
+  let M := n*p^q
+  let D := p^(3*(q+1))
+  let L := (p*M).factorial*D
+  have hl : 0 < (L:ℤ) := by dsimp [L,D]; positivity
+  let b := ((a-1) % (L:ℤ)).toNat
+  have co : (L:ℤ) ∣ a-((b:ℤ)+1) := by
+    have hb : (b:ℤ)=(a-1)%(L:ℤ) := Int.toNat_of_nonneg (Int.emod_nonneg _ hl.ne')
+    refine ⟨(a-1)/(L:ℤ),?_⟩
+    rw [hb]
+    linarith only [Int.emod_add_mul_ediv (a-1) (L:ℤ)]
+  have big : (((p*M).factorial:ℤ)*(D:ℤ)) ∣ a-((b:ℤ)+1) := by
+    simpa only [L,Nat.cast_mul] using co
+  have hM : M ≤ p*M := by have hp1 := hp.one_lt; nlinarith
+  have hfac : (M.factorial:ℤ) ∣ ((p*M).factorial:ℤ) := by exact_mod_cast Nat.factorial_dvd_factorial hM
+  have right := frame_congruence a b M D ((mul_dvd_mul_right hfac (D:ℤ)).trans big)
+  have left := frame_congruence a b (p*M) D big
+  have middle : (D:ℤ) ∣ framed b (p*M) - framed b M := by
+    simpa only [D,Nat.cast_pow] using raw_cubic b (OMA.CatalanCoefficients.expansion b) p n q hp h5 hn
+  rw [show n*p^q.succ=p*M by dsimp [M]; ring,show q.succ-1=q by omega]
+  change (p:ℤ)^(3*(q+1)) ∣ signedFrame a (p*M)-signedFrame a M
+  rw [show signedFrame a (p*M)-signedFrame a M =
+      (signedFrame a (p*M)-framed b (p*M))+(framed b (p*M)-framed b M)-(signedFrame a M-framed b M) by ring]
+  simpa only [D,Nat.cast_pow] using dvd_sub (dvd_add left middle) right
+
+end OMA.CatalanArithmetic
+
 theorem OMA.solution : type_of% @OMA.S_oeis_a333097.main :=
   OMA.CatalanArithmetic.cubic_of_identities
-    OMA.CatalanCoefficients.transform OMA.CatalanCoefficients.expansion
+    OMA.CatalanCoefficients.transform (OMA.CatalanCoefficients.expansion 6)
