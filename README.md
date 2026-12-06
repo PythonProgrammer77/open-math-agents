@@ -57,6 +57,12 @@ On the next addition the single 1 pairs with a 6 at each end and all sums are at
 
 The number of digits other than 6 has quadrupled and the total length has increased by one. Starting from `F=2`, after `i` pairs we have `F_i=2·4^i` and total length `2·4^m+2+i`. For `i<m` this length is at least `4F_i−1`, giving the required condition for the next pair of steps. Finally, reversal and sorting preserve digit sums modulo 9, and `T(n) ≡ 2n (mod 9)`. Divisibility by 3 is therefore invariant. The seed is divisible by 3, whereas 12334444 has digit sum 25. The congruence and the exclusion of the creeper for every multiple of 3 are checked in `Residues.lean`.
 
+## An explicit family of two-cycles
+
+For every positive `m`, take the number consisting of `2m` ones followed by `m` sevens. Its next iterate has `m` twos followed by `2m` eights, and the next iterate returns to the starting value. The first examples are `117 ↔ 288` and `111177 ↔ 228888`. The two values have different leading digits, so the period is exactly two.
+
+For the first addition the three blocks of raw column sums are 8, 2, and 8, each appearing `m` times. For the reverse addition the raw column sums are 10, 16, and 10. The units digit becomes zero, the middle block becomes sevens, and the other nonzero output digits, including the final carry, are ones. The two identities for arbitrary block length are proved in `TwoCycles.lean`.
+
 ## Reproduction
 
 Use C++17 and Python 3. The example invocations work from the directory containing the files.
@@ -70,6 +76,6 @@ python3 crosscheck.py
 python3 crosscheck_fringe.py
 ```
 
-`Growth.lean` is the submitted reduction. The file `Residues.lean` imports the same original RATS statement. Both compile against the contest's pinned Lean 4.33.1 and Mathlib. The separate C++ calculations and the symbolic digit calculations above are reproducible independently of the Lean reduction.
+`Growth.lean` is the submitted reduction. The files `Residues.lean` and `TwoCycles.lean` import the same original RATS statement. All three compile against the contest's pinned Lean 4.33.1 and Mathlib. The separate C++ calculations and the symbolic digit calculations above are reproducible independently of the Lean reduction.
 
 Shattuck and Cooper reported checking sorted inputs through 15 digits. OEIS reports David Wilson's check for arbitrary seeds up to `10^10`. [Divergent RATS Sequences](https://www.fq.math.ca/Scanned/39-2/shattuck.pdf) · [OEIS A164338](https://oeis.org/A164338)

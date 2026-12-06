@@ -1,0 +1,5 @@
+'OMA.R_oeis_a164338_R3.two_step_digit_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OMA.R_oeis_a164338_R3.main' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RATSEvidence.iterate_mod' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RATSEvidence.multiple_of_three_excludes_creeper' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RATSTwoCycles.explicit_cycle' depends on axioms: [propext, Classical.choice, Quot.sound]
