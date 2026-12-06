@@ -1,0 +1,13 @@
+{
+  "positions_checked": 100000000,
+  "certified_hexadecimal_places": 100000016,
+  "arb_precision_bits": 400000144,
+  "python_flint": "0.9.0",
+  "hex_prefix_including_integer": "3243f6a8885a308d313198a2e03707344",
+  "sha256_of_lowercase_hex_including_integer": "81f0f774147693f55cc3bb2cc6c3a182f41ece173c78ad7c30a9f8fab9b8f682",
+  "explicit_windows_checked": 1721,
+  "minimum_position": 1,
+  "minimum_lower_numerator": 4897286948394143025,
+  "minimum_upper_numerator": 4897286948394143026,
+  "denominator": 18446744073709551616
+}
