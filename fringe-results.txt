@@ -1,0 +1,4 @@
+positive_cycle period=2 drift=1
+  core=6 other_digits=557777 next_length_delta=1
+  core=3 other_digits=124444 next_length_delta=0
+fringe_bound=24 vertices=94664700 exit_edges=67680981 positive_cycles=1 zero_cycles=0 negative_cycles=1
