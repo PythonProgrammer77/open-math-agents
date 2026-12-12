@@ -1,0 +1,10 @@
+{
+  "published_terms": 127,
+  "four_step_tests": 117,
+  "coefficient_tests": 127,
+  "printed_range_exceptions": [
+    10
+  ],
+  "a10": 101110011,
+  "incorrect_recurrence_rhs": 100110011
+}
