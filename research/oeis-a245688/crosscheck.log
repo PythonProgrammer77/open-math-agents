@@ -1,0 +1,2 @@
+pair survivors 119 max index 241 brute-force control triples through 120 58 {'lucas': 117, 'exception': 2, 'not_square': 0, 'new': 0}
+gap survivors 2 max index 27 brute-force control triples through 120 2 {'lucas': 0, 'exception': 2, 'not_square': 0, 'new': 0}

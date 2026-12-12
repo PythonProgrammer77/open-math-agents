@@ -1,0 +1,18 @@
+'FibonacciNorm.cross_small' depends on axioms: [propext, Quot.sound]
+'FibonacciNorm.twist_small' depends on axioms: [propext, Quot.sound]
+'FibonacciNorm.dot_large' depends on axioms: [propext, Quot.sound]
+'FibonacciNorm.twist_large' depends on axioms: [propext, Quot.sound]
+'FibonacciNorm.opposite_pair' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FibonacciNorm.same_pair' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FibonacciNorm.norm_z' depends on axioms: [propext, Quot.sound]
+'FibonacciNorm.gauss_prime' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FibonacciNorm.peel' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FibonacciNorm.two_prime_factors' depends on axioms: [propext, Classical.choice, Quot.sound]
+FibonacciNorm.lean:401:74: warning: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+'FibonacciNorm.all_two_largest_prime' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FibonacciNorm.largest_index_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FibonacciNorm.fibonacci_root_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FibonacciNorm.two_simple_factors' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FibonacciNorm.all_two_largest_simple' depends on axioms: [propext, Classical.choice, Quot.sound]
