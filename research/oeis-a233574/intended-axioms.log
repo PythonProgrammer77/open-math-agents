@@ -1,0 +1,6 @@
+'Zhou.intended' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Zhou.cross_witness' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Zhou.program_all' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Zhou.program_zero' depends on axioms: [propext, Quot.sound]
+'Zhou.strict_positive' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Zhou.represent' depends on axioms: [propext, Classical.choice, Quot.sound]
