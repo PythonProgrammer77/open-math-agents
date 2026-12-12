@@ -2,7 +2,7 @@
 from pathlib import Path
 import itertools,json,re,collections,sys
 d=Path(__file__).resolve().parent
-src=(d/'phase-native-draft.txt').read_text()
+src=(d/'phase-statements.txt').read_text()
 data=json.loads((d/'certificates.json').read_text());out=['import Moving','namespace Rule137'];nsteps=0
 def name(t,x,j):return f'v{t+3}{abs(x)}_{j+6}'
 def fold(op,args):
