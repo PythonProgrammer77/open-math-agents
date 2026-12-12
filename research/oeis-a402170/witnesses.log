@@ -1,0 +1,8 @@
+16 all matched
+K 32 holes 3 first 20 ordered_pairs 9 witnesses 18 unique_witness_pairs 2 donating_cells 18 maximum_cell_coverage 1 necessary_height 50 hard_pair 20,30 first_row_necessary_height 50
+K 64 holes 9 first 38 ordered_pairs 81 witnesses 257 unique_witness_pairs 4 donating_cells 249 maximum_cell_coverage 2 necessary_height 97 hard_pair 47,62 first_row_necessary_height 70
+K 100 holes 16 first 53 ordered_pairs 256 witnesses 885 unique_witness_pairs 38 donating_cells 823 maximum_cell_coverage 2 necessary_height 745 hard_pair 86,90 first_row_necessary_height 111
+K 128 holes 25 first 53 ordered_pairs 625 witnesses 2418 unique_witness_pairs 48 donating_cells 2090 maximum_cell_coverage 4 necessary_height 1119 hard_pair 97,114 first_row_necessary_height 189
+K 256 holes 59 first 109 ordered_pairs 3481 witnesses 17053 unique_witness_pairs 99 donating_cells 13570 maximum_cell_coverage 5 necessary_height 4411 hard_pair 231,255 first_row_necessary_height 716
+K 400 holes 117 first 130 ordered_pairs 13689 witnesses 74433 unique_witness_pairs 275 donating_cells 48751 maximum_cell_coverage 12 necessary_height 10678 hard_pair 372,372 first_row_necessary_height 1962
+K 600 holes 202 first 130 ordered_pairs 40804 witnesses 246469 unique_witness_pairs 523 donating_cells 136088 maximum_cell_coverage 15 necessary_height 21037 hard_pair 500,547 first_row_necessary_height 4777

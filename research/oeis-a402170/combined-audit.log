@@ -1,0 +1,5 @@
+'RectMatch.symmetric' depends on axioms: [propext, Quot.sound]
+'RectMatch.match_edges' depends on axioms: [propext, Quot.sound]
+'RectMatch.pair_witness' depends on axioms: [propext, Quot.sound]
+'RectMatch.capacity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RectMatch.hole_cover' depends on axioms: [propext, Classical.choice, Quot.sound]
