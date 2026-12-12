@@ -1,0 +1,7 @@
+'ZeroGaps.intended' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ZeroGaps.frequency' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ZeroGaps.position_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ZeroGaps.blocks_accurate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ZeroGaps.approx_pre' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ZeroGaps.a_succ' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ZeroGaps.error_control' depends on axioms: [propext, Classical.choice, Quot.sound]
