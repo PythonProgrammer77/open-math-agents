@@ -1,0 +1,9 @@
+{"period": 1, "counts": {"states": 1, "words": 1}, "maximum_slope": 1, "maximizer": [1], "seconds": 0.0}
+{"period": 2, "counts": {"states": 2, "words": 1}, "maximum_slope": 1, "maximizer": [1, 1], "seconds": 0.0}
+{"period": 3, "counts": {"states": 11, "words": 4, "integral determinant": 1}, "maximum_slope": 3, "maximizer": [1, 3, 2], "seconds": 0.0}
+{"period": 4, "counts": {"states": 71, "words": 11}, "maximum_slope": 7, "maximizer": [3, 7, 5, 4], "seconds": 0.0}
+{"period": 5, "counts": {"states": 863, "words": 23}, "maximum_slope": 19, "maximizer": [3, 19, 11, 5, 16], "seconds": 0.001}
+{"period": 6, "counts": {"states": 13415, "words": 115, "integral determinant": 2}, "maximum_slope": 57, "maximizer": [9, 46, 11, 57, 17, 37], "seconds": 0.018}
+{"period": 7, "counts": {"states": 295050, "words": 566, "integral determinant": 1}, "maximum_slope": 253, "maximizer": [9, 253, 131, 96, 227, 17, 244], "seconds": 0.337}
+{"period": 8, "counts": {"states": 8047263, "words": 1896, "integral determinant": 2}, "maximum_slope": 1971, "maximizer": [21, 1307, 664, 1971, 527, 1249, 37, 1286], "seconds": 7.527}
+{"period": 9, "counts": {"states": 293363683, "words": 10303, "integral determinant": 2}, "maximum_slope": 32387, "maximizer": [105, 32387, 8123, 20255, 28378, 3741, 32119, 163, 32282], "seconds": 243.95}
