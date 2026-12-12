@@ -1,0 +1,16 @@
+Cycle.lean:90:27: warning: Variable name `ht` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _ht
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+'FiveMinusThree.affine' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FiveMinusThree.linear_min' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FiveMinusThree.ceiling' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FiveMinusThree.computable_ceiling' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FiveMinusThree.successor_not_five' depends on axioms: [propext, Classical.choice, Quot.sound]
+Block.lean:21:58: warning: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+'FiveMinusThree.block_lift' depends on axioms: [propext, Quot.sound]
+'FiveMinusThree.no_skipped_minimum' depends on axioms: [propext, Quot.sound]
