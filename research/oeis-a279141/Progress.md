@@ -26,3 +26,11 @@ c++ -O3 -std=c++17 check_axis.cpp -o /tmp/a279141-check-axis
 /tmp/a279141-check-axis 8192
 python3 check_dyadic.py 2048
 ```
+
+## Verified range of the two hypotheses
+
+Both pair hypotheses now have a Lean proof for **every** pair index `j` whenever `t ≥ 24` and the front depth `d = t − (4j+2)` is between 14 and 255 inclusive. The proof follows the singleton seed on a moving triangular region, proves the bit computation agrees with the original five-cell rule at every stage, and checks a cycle beginning at stage 259 with period 256. This covers infinitely many positions and stages. [Lean proof](PairFront.lean)
+
+At greater depths, pair synchrony remains open. Assuming synchrony, the phase hypothesis is equivalent to a spatial condition. Whenever the representative `(4j+2, 0)` is dark in the stated domain, the neighbor `(4j+3, 1)` must be lit exactly when `j` is even. For odd `j`, the resulting two-stage update is the XOR of the preceding two values. For even `j`, the value alternates. The verified front supplies the initial phases for every index. A proof of the spatial condition at all required depths remains open. [Equivalence and axiom audit](PairFront.lean)
+
+With the pinned project, run `lake build Rule137` and `lake env lean PairFront.lean` to check the file.
