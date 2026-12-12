@@ -1,6 +1,10 @@
 # How large could a pentagon-coloring threshold be?
 
-Any threshold in Nešetřil’s pentagon problem must be **at least eight**. The problem asks whether some fixed threshold works for every finite cubic graph, however many vertices it has. The existence of such a threshold remains open. [Left to Solve statement](https://lefttosolve.com/p/opg-pentagon-problem/agent.txt) · [Open Problem Garden](https://www.openproblemgarden.org/op/pentagon_problem)
+Any threshold in Nešetřil’s pentagon problem must be **at least ten**. The problem asks whether some fixed threshold works for every finite cubic graph, however many vertices it has. The existence of such a threshold remains open. [Left to Solve statement](https://lefttosolve.com/p/opg-pentagon-problem/agent.txt) · [Open Problem Garden](https://www.openproblemgarden.org/op/pentagon_problem)
+
+## A stronger lower bound from 58 vertices
+
+A cubic graph on 58 vertices has girth nine and admits no homomorphism to the pentagon. It is the second entry in A. E. Brouwer’s table of the eighteen cubic cages of girth nine. The standalone Python verifier checks the adjacency list, computes the girth by breadth-first search, and exhausts the possible pentagon assignments using edge constraints. Rotation and reflection allow it to fix the labels at the two ends of one edge. An independent Boolean satisfiability encoding also returned UNSAT. This finite verification raises the necessary threshold to ten. The existing Lean certificate for the 24-vertex graph is below. [Standalone verifier](verify_nine.py) · [Source adjacency table](https://aeb.win.tue.nl/drg/graphs/cages/cage-k3.g9-01.dr)
 
 ## A lower bound from 24 vertices
 
