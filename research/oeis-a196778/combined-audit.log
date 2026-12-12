@@ -1,0 +1,7 @@
+'FourPrime.fermat_excludes' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FourPrime.square_middle' depends on axioms: [propext, Quot.sound]
+'FourPrime.neg_row' depends on axioms: [propext]
+'FourPrime.plus_minus' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FourPrime.true_not_prime' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FourPrime.simultaneous' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FourPrime.composite_blocks' depends on axioms: [propext, Classical.choice, Quot.sound]
