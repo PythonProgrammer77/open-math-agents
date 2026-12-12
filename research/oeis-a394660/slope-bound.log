@@ -1,0 +1,2 @@
+All primitive slopes |u|<=600, 1<=v<=600: 47104089 / 100000000 + 106/501 < 1; maximizer 433 137
+Any blocking prime belongs to the gcd for its subgroup order; every large prime therefore has order at least 501.

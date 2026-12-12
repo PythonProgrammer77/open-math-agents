@@ -1,0 +1,17 @@
+60 primes 6 gross 13/20 overlap_at_least 1/10 fraction_uncovered_at_least 9/20
+120 primes 8 gross 41/60 overlap_at_least 257/2400 fraction_uncovered_at_least 339/800
+180 primes 10 gross 23/30 overlap_at_least 269/2160 fraction_uncovered_at_least 773/2160
+240 primes 10 gross 23/30 overlap_at_least 1817/14400 fraction_uncovered_at_least 5177/14400
+360 primes 12 gross 4/5 overlap_at_least 2843/21600 fraction_uncovered_at_least 7163/21600
+420 primes 11 gross 313/420 overlap_at_least 199/1680 fraction_uncovered_at_least 209/560
+504 primes 11 gross 173/252 overlap_at_least 601/6048 fraction_uncovered_at_least 2497/6048
+720 primes 15 gross 641/720 overlap_at_least 243/1600 fraction_uncovered_at_least 3767/14400
+840 primes 15 gross 331/420 overlap_at_least 307/2400 fraction_uncovered_at_least 1903/5600
+1260 primes 18 gross 157/180 overlap_at_least 2201/15120 fraction_uncovered_at_least 4133/15120
+1680 primes 21 gross 743/840 overlap_at_least 631/4200 fraction_uncovered_at_least 93/350
+2520 primes 23 gross 2311/2520 overlap_at_least 23491/151200 fraction_uncovered_at_least 36031/151200
+5040 primes 31 gross 143/140 overlap_at_least 4511/25200 fraction_uncovered_at_least 3971/25200
+10080 primes 33 gross 743/720 overlap_at_least 109849/604800 fraction_uncovered_at_least 90529/604800
+27720 primes 42 gross 7321/6930 overlap_at_least 104537/554400 fraction_uncovered_at_least 24419/184800
+55440 incomplete factorization
+83160 incomplete factorization

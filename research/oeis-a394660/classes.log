@@ -1,0 +1,6 @@
+bits 34 shifts 406 modulus 9699690 eligible [145, 145, 145, 145, 146, 146]
+bits 39 shifts 527 modulus 223092870 eligible [171, 172, 172, 172, 173, 173]
+bits 44 shifts 664 modulus 223092870 eligible [220, 220, 220, 221, 221, 222]
+bits 48 shifts 785 modulus 6469693230 eligible [251, 251, 252, 252, 252, 252]
+bits 53 shifts 950 modulus 6469693230 eligible [308, 309, 310, 310, 311, 311]
+bits 60 shifts 1208 modulus 200560490130 eligible [381, 381, 381, 381, 382, 382]
