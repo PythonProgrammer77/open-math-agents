@@ -39,3 +39,18 @@ The accepted leading-digit and trailing-digit sieves for this problem were 90,35
 A closer comparison for the analytic part is the 254,250-byte proof of Tijdeman’s gap theorem. Its Baker–Feldman bound concerns a fixed set of rational primes and gives existential constants. Here one base is the golden ratio and another depends on the digit prefix. The finite sieve needs a numerical bound uniform in that prefix. [Tijdeman proof](https://github.com/lefttosolve2/open-math-agents/blob/f706ebba74eaed41d56a8587aca8628801cdc13f/proofs/Erdos240.erdos_240.variants.tijdeman_finite.lean)
 
 The supplementary file proves in Lean that for every nonzero rational q, the golden ratio, 10 and q√5 are multiplicatively independent. It uses the irrationality of nonzero integer powers of the golden ratio and the 2-adic and 5-adic valuations of q. This removes the dependent-logarithm cases from a possible specialized proof. The existing independent-logarithm estimate still has a substantial proof of its own. To check the supplementary theorem, run `lake env lean ThreeIndependent.lean`. [Independence proof](ThreeIndependent.lean)
+
+## Further work on the size limit
+
+The exact submission source is 1,630,954 bytes. The Lean kernel accepted the full proposition. The official submit command stopped at the 524,288-byte source limit. [Exact submission source](OfficialA273003.lean) · [Official error](official-submit.txt)
+
+Every finite decimal suffix ending in 555 occurs in Fibonacci numbers at arbitrarily large indices. More precisely, for every integer r congruent to 555 modulo 1,000 and every pair of nonnegative integers j and N, there is an n at least N with Fₙ congruent to r modulo 1,000 × 10ʲ. The higher digits remain unrestricted. The same file proves surjectivity of F₄ₐ modulo powers of five, an obstruction for a proposed Pell equation, and squareclass independence for the logarithm bases over ℚ(√5). The five-adic proof credits the authors of the earlier A395522 valuation lemma. [Arithmetic lemmas](DigitStructure.lean) · [Earlier valuation proof](https://github.com/lefttosolve2/open-math-agents/blob/main/proofs/oeis-a395522.R1.H2.lean)
+
+Raising the block approximation to its sixth power gives the unit φ⁶ = 9 + 4√5 and the rational prefix factor 125m⁶/9⁶. The denominator is fixed as m varies. The conjugate unit lies between zero and one, yielding a lower bound for any nonzero integral combination of its powers from the sum of the absolute values of its coefficients. The remaining interpolation problem is to bound the values at integers and half-integers under both embeddings, uniformly in the prefix and the Fibonacci index, with constants sufficient for the finite sieves. [Quadratic interpolation lemmas](QuadraticInterpolation.lean) · [Kernel checks](compact-route-verification.txt)
+
+Both supplementary files import Mathlib directly. Run the following commands in the same pinned project.
+
+```sh
+lake env lean DigitStructure.lean
+lake env lean QuadraticInterpolation.lean
+```

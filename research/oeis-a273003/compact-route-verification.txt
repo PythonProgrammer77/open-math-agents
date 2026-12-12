@@ -1,0 +1,16 @@
+Lean 4.33.1. Mathlib 0df444a360eaa60ab8c11dca51a86af692955474.
+
+DigitStructure.lean
+'FibonacciIntegralClasses.independent' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FibonacciPellCenter.nine_divides_pell_center' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FibonacciFiveIsometry.all_residues' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FibonacciDecimalLift.arbitrarily_late' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FibonacciDecimalLift.all_extensions' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FibonacciDecimalLift.stride' depends on axioms: [propext, Quot.sound]
+'FibonacciDecimalLift.step' depends on axioms: [propext, Quot.sound]
+'FibonacciSquareclasses.squareclass_independent' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+QuadraticInterpolation.lean
+'FibonacciInterpolation.sixth_power_form' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FibonacciInterpolation.integral_grid_separation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FibonacciInterpolation.grid_coefficient_cast' depends on axioms: [propext, Classical.choice, Quot.sound]

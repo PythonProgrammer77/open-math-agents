@@ -1,0 +1,3 @@
+REJECTED: lint: file larger than 512 KiB
+
+oma: check does not pass; fix the file first (or release the problem)

@@ -1,0 +1,10 @@
+Lean 4.33.1. Mathlib 0df444a360eaa60ab8c11dca51a86af692955474.
+
+'A279141Probe.rotatedTwoStep' depends on axioms: [propext, Classical.choice, Quot.sound]
+'A279141Probe.returnTwoOrThree' depends on axioms: [propext, Classical.choice, Quot.sound]
+'A279141Probe.sixClock' does not depend on any axioms
+'A279141Probe.six_stage_patterns' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Direct cellular automaton checks
+Radius 3, coarse times (47, 71), refined cell (19, 6), values (1, 0)
+Radius 8, coarse times (116, 140), refined cell (41, 21), values (1, 0)
