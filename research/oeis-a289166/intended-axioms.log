@@ -1,0 +1,7 @@
+'ZeroPeak.intended' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ZeroPeak.frequency' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ZeroPeak.sharp_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ZeroPeak.extrema' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ZeroPeak.prefix_weight' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ZeroPeak.strict_after_two' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ZeroPeak.all_seventh' does not depend on any axioms
