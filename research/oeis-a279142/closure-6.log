@@ -1,0 +1,12 @@
+phase 0 sample affine dimension 10 relations 172 fixed bits 128 other independent relations 44
+phase 1 sample affine dimension 12 relations 170 fixed bits 130 other independent relations 40
+phase 2 sample affine dimension 12 relations 170 fixed bits 126 other independent relations 44
+phase 3 sample affine dimension 10 relations 172 fixed bits 129 other independent relations 43
+phase 4 sample affine dimension 9 relations 173 fixed bits 129 other independent relations 44
+phase 5 sample affine dimension 11 relations 171 fixed bits 128 other independent relations 43
+round 1 dimensions [24, 28, 23, 26, 21, 27] gate on odd times fixed [True, True, True] sec 0.01
+round 2 dimensions [34, 33, 32, 31, 30, 31] gate on odd times fixed [True, True, True] sec 0.01
+round 3 dimensions [38, 51, 39, 47, 35, 46] gate on odd times fixed [True, True, True] sec 0.01
+round 4 dimensions [59, 54, 64, 53, 61, 51] gate on odd times fixed [True, True, True] sec 0.01
+round 5 dimensions [65, 75, 66, 76, 66, 78] gate on odd times fixed [True, True, True] sec 0.02
+round 6 dimensions [90, 79, 85, 77, 83, 81] gate on odd times fixed [False, False, True] sec 0.02

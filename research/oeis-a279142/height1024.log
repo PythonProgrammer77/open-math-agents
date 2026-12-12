@@ -1,0 +1,24 @@
+wall 3 normalized endpoint lit stages 0 corner history differences [0, 0, 1018, 1018]
+offset -1 f periodic after (0, 2); offset -1 h periodic after (0, 4); 
+offset 0 f periodic after (4, 6); offset 0 h periodic after (4, 12); 
+wall 7 normalized endpoint lit stages 0 corner history differences [0, 0, 1010, 1010]
+offset -1 f periodic after (0, 2); offset -1 h periodic after (0, 4); 
+offset 0 f periodic after (4, 6); offset 0 h periodic after (4, 12); 
+wall 15 normalized endpoint lit stages 0 corner history differences [0, 0, 994, 994]
+offset -1 f periodic after (0, 2); offset -1 h periodic after (0, 4); 
+offset 0 f periodic after (4, 6); offset 0 h periodic after (4, 12); 
+wall 31 normalized endpoint lit stages 0 corner history differences [0, 0, 962, 962]
+offset -1 f periodic after (0, 2); offset -1 h periodic after (0, 4); 
+offset 0 f periodic after (4, 6); offset 0 h periodic after (4, 12); 
+wall 63 normalized endpoint lit stages 0 corner history differences [0, 0, 898, 898]
+offset -1 f periodic after (0, 2); offset -1 h periodic after (0, 4); 
+offset 0 f periodic after (4, 6); offset 0 h periodic after (4, 12); 
+wall 127 normalized endpoint lit stages 0 corner history differences [0, 0, 770, 770]
+offset -1 f periodic after (0, 2); offset -1 h periodic after (0, 4); 
+offset 0 f periodic after (4, 6); offset 0 h periodic after (4, 12); 
+wall 255 normalized endpoint lit stages 0 corner history differences [0, 0, 514, 514]
+offset -1 f periodic after (0, 2); offset -1 h periodic after (0, 4); 
+offset 0 f periodic after (4, 6); offset 0 h periodic after (4, 12); 
+E universal across 6 scales 149 of 169 tip row [-6, -5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5, 6]
+F universal across 6 scales 163 of 169 tip row [-6, -5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5, 6]
+H universal across 6 scales 163 of 169 tip row [-6, -5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5, 6]
