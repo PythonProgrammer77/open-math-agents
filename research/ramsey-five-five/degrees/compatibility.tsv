@@ -1,0 +1,14 @@
+color_of_pair	left_root	right_root	host_order	status	condition	evidence
+red	24	24	43	forbidden	common_red_neighbors<=11	Angeltveit–McKay 2018, Sections 2 and 6
+red	24	24	>=39	conditionally_forbidden	all_codegrees	rStation 31 and 33, including upstream gluing reduction premise
+blue	18	18	43	conditionally_forbidden	all_codegrees	complement of degree-24 preprint
+red	23_with_101_or_102_triangles	24	all	forbidden	all_types	mixed-verification.txt: 26,537,163 alignments
+red	23_with_103_triangles	24	>=36	forbidden	all_types	equality census and independently verified single-exterior refutations
+red	23_with_103_triangles	24	35	attained	marked_donor_pair_in_equality103-pairs.tsv	1165 marked donor pairs admitting 1365 alignments; graph6 positive witnesses
+red	23_with_103_triangles	24	<=34	forbidden	all_types	all admissible alignments have 12 common neighbors and union order 35
+blue	19_with_<=103_blue_triangles	18	43	forbidden	all_types	color complement of the 36-and-up result
+red	24_catalog_259331	neighbor_multiset	43	requires	host_neighbor_deficit_from_24>=29	weighted-result.md
+red	24_catalog_161943	neighbor_multiset	43	requires	host_neighbor_deficit_from_24>=28	complete24.md
+red	24_catalog_214411_or_214503	neighbor_multiset	43	requires	host_neighbor_deficit_from_24>=26	complete24.md
+red	24_catalog_326186	neighbor_multiset	43	requires	host_neighbor_deficit_from_24>=30	complete24.md
+either	all_other_types	all_other_types	43	undetermined	apply_indexed_smaller_Ramsey_bounds_and_other_published_rules	an unlisted entry conveys no feasibility or impossibility claim

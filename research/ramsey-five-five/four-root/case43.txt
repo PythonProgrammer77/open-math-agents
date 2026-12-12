@@ -1,0 +1,3 @@
+source row 43 red degree 22 t [1, 2, 3, 4] codegrees [11, 11, 9, 10, 9, 8]
+unrestricted binary matrices 2048 catalog-compatible 1484 catalog+weight 6 catalog+blue-free 1444 all constraints 0
+best independent-link upper bound 1873/40040 best blue-free compatible score 10237/240240 threshold 3/67

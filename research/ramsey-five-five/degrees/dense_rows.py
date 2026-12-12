@@ -52,6 +52,7 @@ def main():
     parser.add_argument("catalog",type=Path)
     parser.add_argument("certificates",type=Path)
     parser.add_argument("checks",type=Path)
+    parser.add_argument("--size-profile",type=Path)
     args=parser.parse_args()
     signed={}
     for line in args.certificates.read_text().splitlines():
@@ -65,12 +66,20 @@ def main():
         key,e,tri,minimum,margin,bound=map(int,line.split())
         check[key]=(e,tri,margin,bound)
     assert signed.keys()==check.keys() and len(signed)==1027
+    size_floor={}
+    if args.size_profile:
+        for line in args.size_profile.read_text().splitlines():
+            key,e,tri,minimum,*columns=map(int,line.split())
+            assert len(columns)==25 and check[key][:2]==(e,tri)
+            size_floor[key]=minimum
+        assert size_floor.keys()==check.keys()
     class_minima=defaultdict(list)
     improvements=[]
     with Path("dense-link-rows.tsv").open("w") as out:
         writer=csv.writer(out,delimiter="\t",lineterminator="\n")
         writer.writerow(["catalog_id","triangles_at_root","full_neighbors",
-                         "min_total_neighbor_deficit","price_margin",
+                         "min_total_neighbor_deficit","old_price_floor","size_dp_floor",
+                         "mixed_weighted_floor","price_margin",
                          "eligible_local_vertices_zero_based",
                          "descending_weights_of_nonfull_slots"])
         for key,record in enumerate(args.catalog.read_bytes().splitlines(),1):
@@ -84,17 +93,18 @@ def main():
             weights=[-w for w in signed[key]]
             for full in range(len(eligible)+1):
                 scores=maximum_assignment(weights,eligible,full)
-                floor=minimum_deficit(scores,margin)
-                assert floor is not None
+                price_floor=minimum_deficit(scores,margin)
+                assert price_floor is not None
                 extra=0
                 if key==259331:
                     assert full==0
                     extra=29
-                floor=max(floor,extra)
+                floor=max(price_floor,extra,size_floor.get(key,0))
                 base=max(old_bound,24-full)
                 if floor>base:
                     improvements.append((key,e,full,base,floor))
-                writer.writerow([key,e,full,floor,margin,",".join(map(str,eligible)),
+                writer.writerow([key,e,full,floor,price_floor,size_floor.get(key,0),
+                                 extra,margin,",".join(map(str,eligible)),
                                  ",".join(map(str,scores))])
                 class_minima[e,full].append(floor)
     print("triangles_at_root full_neighbors rows min_deficit max_deficit")

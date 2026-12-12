@@ -1,0 +1,1 @@
+examined labeled role tuples for sorted t: 1322025, score denominator 5354228880

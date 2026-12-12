@@ -1,8 +1,8 @@
 # A sharp triangle bound for adjacent vertices of degrees 23 and 24
 
-**Theorem.** In a graph with no clique or independent set of size five, a vertex of degree 23 adjacent to a vertex of degree 24 lies in at least **103 triangles**. A graph on 35 vertices attains 103. The lower bound applies in particular to a hypothetical graph on 43 vertices, where attainment remains open. The computational lower bound uses the published complete graph catalogs. [Angeltveit and McKay, Appendix A, Table 1](https://arxiv.org/pdf/2409.15709#page=13) · [McKay’s catalog files](https://users.cecs.anu.edu.au/~bdm/data/ramsey.html)
+**Theorem.** In a graph with no clique or independent set of size five, a vertex of degree 23 adjacent to a vertex of degree 24 lies in at least **103 triangles**. A graph on 35 vertices attains 103. The complete equality classification shows that every attaining graph has exactly 35 vertices. A hypothetical graph on 43 vertices therefore obeys the stronger lower bound of 104. [Equality classification](mixed-equality.md) The computational lower bound uses the published complete graph catalogs. [Angeltveit and McKay, Appendix A, Table 1](https://arxiv.org/pdf/2409.15709#page=13) · [McKay’s catalog files](https://users.cecs.anu.edu.au/~bdm/data/ramsey.html)
 
-At order 43, color complementation also gives a restriction on a nonadjacent pair of degrees 19 and 18. The 23 nonneighbors of the degree-19 endpoint span at most \(\binom{23}{2}-103=150\) edges.
+At order 43, color complementation also gives a restriction on a nonadjacent pair of degrees 19 and 18. The 23 nonneighbors of the degree-19 endpoint span at most \(\binom{23}{2}-104=149\) edges.
 
 ## The two neighborhoods
 

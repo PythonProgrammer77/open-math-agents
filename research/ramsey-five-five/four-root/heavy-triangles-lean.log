@@ -1,0 +1,3 @@
+'RamseyHeavyQuartetTriangles.mixed_centers' does not depend on any axioms
+'RamseyHeavyQuartetTriangles.local_square' does not depend on any axioms
+'RamseyHeavyQuartetTriangles.signed_identity' depends on axioms: [propext, Classical.choice, Quot.sound]

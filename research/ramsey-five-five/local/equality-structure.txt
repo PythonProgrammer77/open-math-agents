@@ -1,0 +1,6 @@
+checked positive donor pairs 1165 alignments 1365
+rooted H23 types 28 distinct graphs 28
+one-based common-link catalog IDs (positive donor pairs) [(4, 885), (7, 124), (9, 156)]
+triangles through the full-degree root (positive donor pairs) [(119, 10), (120, 49), (121, 186), (122, 323), (123, 298), (124, 172), (125, 62), (126, 34), (127, 24), (128, 7)]
+exclusive shore edge-count pairs [(16, 21), (16, 22), (16, 23), (16, 24), (16, 25), (16, 26), (16, 27), (17, 21), (17, 22), (17, 23), (17, 24), (17, 25), (17, 26), (17, 27)]
+link and full-root triangle pairs [(4, 119), (4, 120), (4, 121), (4, 122), (4, 123), (4, 124), (4, 125), (4, 126), (7, 120), (7, 121), (7, 122), (7, 123), (7, 124), (7, 125), (7, 126), (9, 120), (9, 121), (9, 122), (9, 123), (9, 124), (9, 125), (9, 126), (9, 127), (9, 128)]

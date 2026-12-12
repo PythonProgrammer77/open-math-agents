@@ -1,0 +1,2 @@
+control_red model degree range 19 22 five-sets 850668 clauses 19451 changed free edges 0 sha256 2b7395f350b2146ba820151bf5bfa3fe6dea28bf973cfdfb87ea000108a0b99c
+control_blue model degree range 19 22 five-sets 850668 clauses 25543 changed free edges 0 sha256 87c466340c1c8843ea5ee3ad5b0fa22e1db44c0b7a3c6dea0fe819689976fe8b

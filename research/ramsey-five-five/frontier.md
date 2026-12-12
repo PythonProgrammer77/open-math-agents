@@ -2,6 +2,12 @@
 
 Research ledger, 12 December 2026. Here a good graph has no five-clique in either color. The complement of a good graph is good. The question at order 43 is whether any such graph exists. The published numerical interval is **43 through 46**. An order-43 construction would raise the lower bound to 44. Excluding order 43 would prove equality with 43 by Exoo's order-42 construction. [Exoo](https://doi.org/10.1002/jgt.3190130113) · [Angeltveit and McKay, published upper bound](https://doi.org/10.1002/jgt.70029) · [Radziszowski's April 2026 survey](https://www.cs.rit.edu/~spr/ElJC/ejcram18.pdf)
 
+## An exhaustive root for the remaining search
+
+Every possible 43-vertex counterexample contains a monochromatic four-clique of positive reciprocal score. Its four vertex degrees, six edge codegrees and four triangle codegrees determine all 15 exterior populations. A symmetry-reduced census gives 8,511,630 population tables after the full-degree triangle catalog and the degree-sensitive score test, or 7,778,445 with the additional preprint premise. The regular 20/22 orientations begin with 2,095 and 11,772. A feasible integer point and a colored 12-vertex part isolate the gap at simultaneous completion of the exterior. [Full theorem, model, certificates and remaining cases](four-root/README.md)
+
+The degree-23 endpoint of a 23/24 edge has at least **104 triangles** from order 36. Every equality case at the former threshold of 103 has exactly 35 vertices. One of the 1,365 admissible link alignments must occur, and every one fails an exterior extension, including when all crossing edges can change. A checked 36-vertex example attains 104. [Classification](local/equality-structure.md) · [Sharp example at 36](local/mixed-104-witness.md) · [Live research PR](https://github.com/AlecKriebel/Math/pull/1452)
+
 ## Constraints from the primary literature
 
 * Each vertex degree is in 18 through 24. Its red neighborhood and the blue neighborhood in the complement are both (4,5) graphs. An edge has at most 13 common neighbors in its own color. For adjacent roots of the same color, their common neighborhood in that color is a (3,5) graph. A mixed red-blue neighborhood has at most 17 vertices by R(4,4)=18. These are simultaneous requirements in the same graph. [Small Ramsey numbers](https://www.cs.rit.edu/~spr/ElJC/ejcram18.pdf)

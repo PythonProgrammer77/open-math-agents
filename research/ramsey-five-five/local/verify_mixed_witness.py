@@ -23,10 +23,15 @@ def decode(line):
 
 def main():
     rows = decode(Path(sys.argv[1]).read_text().strip())
-    u, v = 23, 22
+    if len(sys.argv) == 2:
+        u, v, expected = 23, 22, 103
+    elif len(sys.argv) == 5:
+        u, v, expected = map(int, sys.argv[2:])
+    else:
+        raise SystemExit("usage: verify_mixed_witness.py graph.g6 [root23 root24 triangle-count]")
     assert v in rows[u] and len(rows[u]) == 23 and len(rows[v]) == 24
     triangles = sum(b in rows[a] for a, b in combinations(rows[u], 2))
-    assert triangles == 103
+    assert triangles == expected
     checked = 0
     for subset in combinations(range(len(rows)), 5):
         colors = [b in rows[a] for a, b in combinations(subset, 2)]

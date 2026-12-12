@@ -1,0 +1,8 @@
+'RamseyHeavyQuartetBounds.terms_upper' does not depend on any axioms
+'RamseyHeavyQuartetBounds.coarse_slope' does not depend on any axioms
+'RamseyHeavyQuartetBounds.uncovered' does not depend on any axioms
+'RamseyHeavyQuartetBounds.lcm_divisible' does not depend on any axioms
+'RamseyHeavyQuartetBounds.signed_margin' depends on axioms: [propext, Quot.sound]
+'RamseyHeavyQuartetBounds.incident_codegrees' depends on axioms: [propext, Quot.sound]
+'RamseyHeavyQuartetBounds.quartet_codegrees' depends on axioms: [propext, Quot.sound]
+'RamseyHeavyQuartetBounds.count_from_upper' depends on axioms: [propext, Quot.sound]
