@@ -1,0 +1,172 @@
+{
+ "7": [
+  {
+   "r": 1,
+   "defect_v": 5,
+   "defect_increment_v": 5,
+   "unit_moment_v": 1
+  },
+  {
+   "r": 2,
+   "defect_v": 5,
+   "defect_increment_v": 9,
+   "unit_moment_v": 1
+  },
+  {
+   "r": 3,
+   "defect_v": 5,
+   "defect_increment_v": 12,
+   "unit_moment_v": 1
+  },
+  {
+   "r": 4,
+   "defect_v": 5,
+   "defect_increment_v": 15,
+   "unit_moment_v": 1
+  },
+  {
+   "r": 5,
+   "defect_v": 5,
+   "defect_increment_v": 18,
+   "unit_moment_v": 1
+  },
+  {
+   "r": 6,
+   "defect_v": 5,
+   "defect_increment_v": 21,
+   "unit_moment_v": 1
+  }
+ ],
+ "11": [
+  {
+   "r": 1,
+   "defect_v": 5,
+   "defect_increment_v": 5,
+   "unit_moment_v": 1
+  },
+  {
+   "r": 2,
+   "defect_v": 5,
+   "defect_increment_v": 9,
+   "unit_moment_v": 1
+  },
+  {
+   "r": 3,
+   "defect_v": 5,
+   "defect_increment_v": 12,
+   "unit_moment_v": 1
+  },
+  {
+   "r": 4,
+   "defect_v": 5,
+   "defect_increment_v": 15,
+   "unit_moment_v": 1
+  }
+ ],
+ "13": [
+  {
+   "r": 1,
+   "defect_v": 5,
+   "defect_increment_v": 5,
+   "unit_moment_v": 1
+  },
+  {
+   "r": 2,
+   "defect_v": 5,
+   "defect_increment_v": 9,
+   "unit_moment_v": 1
+  },
+  {
+   "r": 3,
+   "defect_v": 5,
+   "defect_increment_v": 12,
+   "unit_moment_v": 1
+  },
+  {
+   "r": 4,
+   "defect_v": 5,
+   "defect_increment_v": 15,
+   "unit_moment_v": 1
+  }
+ ],
+ "17": [
+  {
+   "r": 1,
+   "defect_v": 5,
+   "defect_increment_v": 5,
+   "unit_moment_v": 1
+  },
+  {
+   "r": 2,
+   "defect_v": 5,
+   "defect_increment_v": 9,
+   "unit_moment_v": 1
+  },
+  {
+   "r": 3,
+   "defect_v": 5,
+   "defect_increment_v": 12,
+   "unit_moment_v": 1
+  }
+ ],
+ "19": [
+  {
+   "r": 1,
+   "defect_v": 5,
+   "defect_increment_v": 5,
+   "unit_moment_v": 1
+  },
+  {
+   "r": 2,
+   "defect_v": 5,
+   "defect_increment_v": 9,
+   "unit_moment_v": 1
+  },
+  {
+   "r": 3,
+   "defect_v": 5,
+   "defect_increment_v": 12,
+   "unit_moment_v": 1
+  }
+ ],
+ "23": [
+  {
+   "r": 1,
+   "defect_v": 5,
+   "defect_increment_v": 5,
+   "unit_moment_v": 1
+  },
+  {
+   "r": 2,
+   "defect_v": 5,
+   "defect_increment_v": 9,
+   "unit_moment_v": 1
+  },
+  {
+   "r": 3,
+   "defect_v": 5,
+   "defect_increment_v": 12,
+   "unit_moment_v": 1
+  }
+ ],
+ "29": [
+  {
+   "r": 1,
+   "defect_v": 5,
+   "defect_increment_v": 5,
+   "unit_moment_v": 1
+  },
+  {
+   "r": 2,
+   "defect_v": 5,
+   "defect_increment_v": 9,
+   "unit_moment_v": 1
+  },
+  {
+   "r": 3,
+   "defect_v": 5,
+   "defect_increment_v": 12,
+   "unit_moment_v": 1
+  }
+ ]
+}

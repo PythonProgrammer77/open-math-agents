@@ -1,0 +1,146 @@
+{
+ "1,2": {
+  "residues": [
+   7
+  ],
+  "termwise": [
+   true
+  ],
+  "total_numerator": 7
+ },
+ "1,4": {
+  "residues": [
+   28
+  ],
+  "termwise": [
+   true
+  ],
+  "total_numerator": 28
+ },
+ "1,6": {
+  "residues": [
+   42
+  ],
+  "termwise": [
+   true
+  ],
+  "total_numerator": 42
+ },
+ "2,2": {
+  "residues": [
+   26,
+   161
+  ],
+  "termwise": [
+   false,
+   false
+  ],
+  "total_numerator": 0
+ },
+ "2,4": {
+  "residues": [
+   11,
+   315
+  ],
+  "termwise": [
+   false,
+   false
+  ],
+  "total_numerator": 49
+ },
+ "2,6": {
+  "residues": [
+   34,
+   154
+  ],
+  "termwise": [
+   false,
+   false
+  ],
+  "total_numerator": 49
+ },
+ "3,2": {
+  "residues": [
+   26,
+   107,
+   721
+  ],
+  "termwise": [
+   false,
+   false,
+   false
+  ],
+  "total_numerator": 343
+ },
+ "3,4": {
+  "residues": [
+   11,
+   73,
+   322
+  ],
+  "termwise": [
+   false,
+   false,
+   false
+  ],
+  "total_numerator": 1372
+ },
+ "3,6": {
+  "residues": [
+   34,
+   36,
+   140
+  ],
+  "termwise": [
+   false,
+   false,
+   false
+  ],
+  "total_numerator": 2058
+ },
+ "4,2": {
+  "residues": [
+   26,
+   107,
+   2063,
+   5012
+  ],
+  "termwise": [
+   false,
+   false,
+   false,
+   false
+  ],
+  "total_numerator": 0
+ },
+ "4,4": {
+  "residues": [
+   11,
+   73,
+   2202,
+   13251
+  ],
+  "termwise": [
+   false,
+   false,
+   false,
+   false
+  ],
+  "total_numerator": 2401
+ },
+ "4,6": {
+  "residues": [
+   34,
+   36,
+   755,
+   497
+  ],
+  "termwise": [
+   false,
+   false,
+   false,
+   false
+  ],
+  "total_numerator": 2401
+ }
+}

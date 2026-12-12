@@ -1,0 +1,223 @@
+{
+ "7": [
+  {
+   "j": 2,
+   "l": 1,
+   "one_step": 2,
+   "need": 2,
+   "stable": [
+    3,
+    99,
+    99
+   ]
+  },
+  {
+   "j": 2,
+   "l": 2,
+   "one_step": 3,
+   "need": 3,
+   "stable": [
+    3,
+    99
+   ]
+  },
+  {
+   "j": 2,
+   "l": 3,
+   "one_step": 4,
+   "need": 4,
+   "stable": [
+    3
+   ]
+  },
+  {
+   "j": 2,
+   "l": 4,
+   "one_step": 6,
+   "need": 5,
+   "stable": []
+  },
+  {
+   "j": 4,
+   "l": 1,
+   "one_step": 2,
+   "need": 2,
+   "stable": [
+    99,
+    99,
+    99
+   ]
+  },
+  {
+   "j": 4,
+   "l": 2,
+   "one_step": 3,
+   "need": 3,
+   "stable": [
+    3,
+    99
+   ]
+  },
+  {
+   "j": 4,
+   "l": 3,
+   "one_step": 4,
+   "need": 4,
+   "stable": [
+    3
+   ]
+  },
+  {
+   "j": 4,
+   "l": 4,
+   "one_step": 5,
+   "need": 5,
+   "stable": []
+  },
+  {
+   "j": 6,
+   "l": 1,
+   "one_step": 2,
+   "need": 2,
+   "stable": [
+    3,
+    99,
+    99
+   ]
+  },
+  {
+   "j": 6,
+   "l": 2,
+   "one_step": 3,
+   "need": 3,
+   "stable": [
+    3,
+    99
+   ]
+  },
+  {
+   "j": 6,
+   "l": 3,
+   "one_step": 4,
+   "need": 4,
+   "stable": [
+    3
+   ]
+  },
+  {
+   "j": 6,
+   "l": 4,
+   "one_step": 5,
+   "need": 5,
+   "stable": []
+  }
+ ],
+ "11": [
+  {
+   "j": 2,
+   "l": 1,
+   "one_step": 2,
+   "need": 2,
+   "stable": [
+    3,
+    99
+   ]
+  },
+  {
+   "j": 2,
+   "l": 2,
+   "one_step": 3,
+   "need": 3,
+   "stable": [
+    3
+   ]
+  },
+  {
+   "j": 2,
+   "l": 3,
+   "one_step": 4,
+   "need": 4,
+   "stable": []
+  },
+  {
+   "j": 4,
+   "l": 1,
+   "one_step": 2,
+   "need": 2,
+   "stable": [
+    3,
+    99
+   ]
+  },
+  {
+   "j": 4,
+   "l": 2,
+   "one_step": 3,
+   "need": 3,
+   "stable": [
+    3
+   ]
+  },
+  {
+   "j": 4,
+   "l": 3,
+   "one_step": 4,
+   "need": 4,
+   "stable": []
+  }
+ ],
+ "13": [
+  {
+   "j": 2,
+   "l": 1,
+   "one_step": 2,
+   "need": 2,
+   "stable": [
+    99,
+    99
+   ]
+  },
+  {
+   "j": 2,
+   "l": 2,
+   "one_step": 4,
+   "need": 3,
+   "stable": [
+    3
+   ]
+  },
+  {
+   "j": 2,
+   "l": 3,
+   "one_step": 4,
+   "need": 4,
+   "stable": []
+  },
+  {
+   "j": 4,
+   "l": 1,
+   "one_step": 3,
+   "need": 2,
+   "stable": [
+    3,
+    99
+   ]
+  },
+  {
+   "j": 4,
+   "l": 2,
+   "one_step": 3,
+   "need": 3,
+   "stable": [
+    3
+   ]
+  },
+  {
+   "j": 4,
+   "l": 3,
+   "one_step": 4,
+   "need": 4,
+   "stable": []
+  }
+ ]
+}

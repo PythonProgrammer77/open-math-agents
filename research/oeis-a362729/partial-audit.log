@@ -1,0 +1,36 @@
+Partial.lean:398:4: warning: Unused tactic linter: `push_cast` does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+Partial.lean:1116:80: warning: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+Partial.lean:1127:36: warning: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+Partial.lean:1368:36: warning: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+Partial.lean:1392:2: warning: Try this: 
+  letI̵
+
+The goal is a proposition, so `let` is preferred over `letI`.
+The difference between `let` and `letI` is that `letI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+Partial.lean:1421:2: warning: Try this: 
+  letI̵
+
+The goal is a proposition, so `let` is preferred over `letI`.
+The difference between `let` and `letI` is that `letI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+'BalaOddLog.coeff_sq_odd' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BalaOddLog.core_product_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BalaOddLog.coefficient_iff_interior' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BalaOddLog.odd_leaf' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BalaOddLog.true_leaf_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BalaOddLog.true_odd_leaf' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BalaOddLog.centered_layer' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BalaUnitProducts.full_unit_product' depends on axioms: [propext, Classical.choice, Quot.sound]
