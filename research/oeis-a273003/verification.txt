@@ -2,9 +2,9 @@ Lean (version 4.33.1, x86_64-unknown-linux-gnu, commit 819816b2e0a3bf405af45ae5c
 Mathlib commit 0df444a360eaa60ab8c11dca51a86af692955474
 
 A273003.lean
-SHA-256 73a884d11b07727b1a5d62f7770dbf223b6003bb88c8c62b94570f0958403f9a
-Uncompressed size 2414352 bytes
-XZ size 424148 bytes
+SHA-256 27664f15d14ef3a6f991aefcf30cff07f6aa9836047d031f1d712f7be70135d5
+Uncompressed size 1631404 bytes
+XZ size 292984 bytes
 
 'OMA.solution' depends on axioms: [propext, Classical.choice, Quot.sound]
 
@@ -12,5 +12,9 @@ Explicit statement
 IsGreatest {x : ℕ | ∃ n : ℕ, Nat.fib n = x ∧ OMA.S_oeis_a273003.IsDescendingDigits x} 987
 
 Left to Solve root submission form
-2413902 bytes
+1630954 bytes
 Local static verdict: lint: file larger than 512 KiB
+
+ThreeIndependent.lean
+SHA-256 3d3b231029f5e1bd2c78534c0e37aa818b5706dc6a38d283fe326a9d6d919f9a
+'FibonacciIndependence.multiplicatively_independent' depends on axioms: [propext, Classical.choice, Quot.sound]
