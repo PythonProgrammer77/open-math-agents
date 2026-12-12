@@ -1,0 +1,2 @@
+'RamseyHeavyQuartetMultiplicity.load_total' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RamseyHeavyQuartetMultiplicity.positive_count' depends on axioms: [propext, Classical.choice, Quot.sound]

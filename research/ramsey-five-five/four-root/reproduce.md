@@ -1,0 +1,39 @@
+# Reproducing the four-clique frontier
+
+Use Python 3 and a C++20 compiler. The core census and the independent eliminations use integer and rational arithmetic. Generate the files below in this directory. The path `catalogs` should contain McKay's files `r35_6.g6` through `r35_13.g6`. Download `r45_24.g6` separately for the full-degree root. The catalog counts and hashes are in `catalog-check.txt`. The complete order-24 catalog has SHA-256 `83ca4028f206b2fa4315ef219b8c2c57c7835209673dd8183d8fb4353bd4fdd0`. [Ramsey catalogs](https://users.cecs.anu.edu.au/~bdm/data/ramsey.html)
+
+```sh
+mkdir -p catalogs
+for n in 6 7 8 9 10 11 12 13; do
+  curl -fsSLo "catalogs/r35_$n.g6" "https://users.cecs.anu.edu.au/~bdm/data/r35_$n.g6"
+done
+curl -fsSLO https://users.cecs.anu.edu.au/~bdm/data/r45_24.g6
+python3 link_roles.py catalogs link-roles.tsv > reproduced-catalog-check.txt
+python3 link_blocks.py catalogs > link-blocks.tsv
+c++ -O3 -std=c++20 four_root_h24.cpp -o full24
+./full24 r45_24.g6 > four-root-h24.tsv
+c++ -O3 -std=c++20 populations.cpp -o populations
+./populations link-roles.tsv regular.tsv example-rows.txt frames.tsv > reproduced-counts.tsv
+c++ -O3 -std=c++20 recount.cpp -o recount
+./recount link-roles.tsv four-root-h24.tsv > reproduced-audit.tsv
+python3 unfixed.py
+c++ -O3 -std=c++20 block_propagate.cpp -o propagate
+./propagate link-blocks.tsv regular.tsv > propagation.tsv
+python3 replay_exclusions.py > reproduced-exclusions.txt
+```
+
+The independent shared-matrix calculation and its 98 proofs are described in the [matrix census](triple-result.md). To verify the two-cell projections, provide the CaDiCaL and drat-trim executables. The 36- and 42-vertex controls are separate from the order-43 calculations. For an example of the full graph encoding, build `root_sat.cpp` and run `./root_sat pilot_a.in pilot-a.cnf`. A regular degree in the first line constrains every vertex. A negative degree uses the general good-coloring mode. Within-cell ordering uses symmetries of the originally prescribed graph.
+
+To recreate the single-cell catalog stage, put `graph2.g6` through `graph9.g6` in a directory named `small`. These are the complete graph6 collections for each order. The cell profiler checks their published record counts. The integer-model generator uses HiGHS through `highspy`. Every displayed feasible integer witness can be verified with Python's standard library. [Small-graph catalogs](https://users.cecs.anu.edu.au/~bdm/data/graphs.html)
+
+```sh
+c++ -O3 -std=c++20 cell_extensions.cpp -o cell_extensions
+./cell_extensions small > cell-profiles.tsv
+./propagate link-blocks.tsv regular.tsv cell-profiles.tsv > cell-propagation.tsv
+python3 combined.py
+python3 check_cells.py regular20-pilot.json regular20-blocks.json regular20-cells.json
+python3 aggregate.py 20,20,20,20 2,3,3,4 9,10,9,10,10,9 candidate.json --regular 20 --cell-rows
+python3 pair_projection.py regular20-cells.json replay-pairs /path/to/cadical /path/to/drat-trim
+```
+
+For Lean 4.33.1 and its matching mathlib, build `Capacity.lean` first and include its directory in `LEAN_PATH` when checking `RootPopulations.lean` and `SignedCells.lean`. The additional HeavyQuartet modules have their own imports. The graph bridge and its numerical lemmas expose their finite incidence hypotheses directly.

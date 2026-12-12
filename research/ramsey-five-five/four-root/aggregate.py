@@ -49,7 +49,7 @@ def turan(n,r):
     if r<=1:return 0
     return comb(n,2)-sum(comb((n+j)//(r-1),2) for j in range(r-1))
 
-def spec(degrees,t,c,regular,cell_rows=False):
+def spec(degrees,t,c,regular,cell_rows=False,forbidden=()):
     x=table(degrees,t,c)
     pairs=[(p,q) for p,q in combinations_with_replacement(CELLS,2)
            if x[p]*x[q] and (p!=q or x[p]>=2)]
@@ -109,6 +109,7 @@ def spec(degrees,t,c,regular,cell_rows=False):
         row(f"packing-{p}-{q}",{key:1},minred,possible(p,q)-minblue)
         U={p,q};n=x[p]+x[q]
         row(f"two-classes-{p}-{q}",induced(U),comb(n,2)-turan(n,5-int((p|q)!=15)),turan(n,5-(p&q).bit_count()))
+    cell_options={}
     if cell_rows:
         signatures=[tuple(map(int,line.split())) for line in
             Path(__file__).with_name("cell-profiles.tsv").read_text().splitlines()[1:]]
@@ -116,6 +117,7 @@ def spec(degrees,t,c,regular,cell_rows=False):
             if not 0<x[p]<=9:continue
             selected=[h for h in signatures if h[0]==x[p] and h[1]+p.bit_count()<=4]
             patterns=[addvar(f"cell_{p}_{index}",1) for index,_ in enumerate(selected)]
+            cell_options[p]=list(zip(patterns,selected))
             row(f"one-cell-{p}",{k:1 for k in patterns},1,1)
             key=edge.get((p,p))
             internal={k:-h[3] for k,h in zip(patterns,selected)}
@@ -130,6 +132,29 @@ def spec(degrees,t,c,regular,cell_rows=False):
                 low[name]=high[name]=1
                 row(f"row-catalog-low-{p}-{q}",low,0,None)
                 row(f"row-catalog-high-{p}-{q}",high,None,0)
+    # A checked nonrealizable two-cell triple cuts every population with the
+    # same cell sizes, within-cell counts, and root intersection geometry.
+    def relation(p,q):
+        return p.bit_count(),q.bit_count(),(p&q).bit_count(),int((p|q)!=15)
+    seen=set()
+    for original in forbidden:
+        a,b,n,m,ep,cross,eq=original
+        for u,v,nu,nv,e1,e2 in ((a,b,n,m,ep,eq),(b,a,m,n,eq,ep)):
+            for p in cell_options:
+                for q in cell_options:
+                    if p>=q or (x[p],x[q])!=(nu,nv) or relation(p,q)!=relation(u,v):continue
+                    mark=(p,q,e1,cross,e2)
+                    if mark in seen:continue
+                    seen.add(mark)
+                    choices=[k for k,h in cell_options[p] if h[3]==e1]
+                    choices.extend(k for k,h in cell_options[q] if h[3]==e2)
+                    direction=addvar("cut_"+"_".join(map(str,mark)),1)
+                    M=nu*nv+1
+                    # When both edge totals match, exactly one side of the gap is chosen.
+                    left={k:M for k in choices};left[edge[p,q]]=1;left[direction]=M
+                    right={k:-M for k in choices};right[edge[p,q]]=1;right[direction]=M
+                    row("no-pair-upper-"+str(mark),left,None,cross-1+3*M)
+                    row("no-pair-lower-"+str(mark),right,cross+1-2*M,None)
     S=43 if regular else sum((d-21)**2 for d in degrees)
     S+=int(S%2==0)
     row("unavoidable-score",weight,F(6)-F(34314,5719+S))
@@ -178,9 +203,9 @@ def verify(variables,rows,witness):
         value=sum(v*witness[k] for k,v in co.items())
         assert (lo is None or lo<=value) and (hi is None or value<=hi),(label,value,lo,hi)
 
-def run(degrees,t,c,regular,output,seconds,relax,cell_rows):
+def run(degrees,t,c,regular,output,seconds,relax,cell_rows,forbidden=()):
     import highspy as hs
-    x,variables,rows=spec(degrees,t,c,regular,cell_rows)
+    x,variables,rows=spec(degrees,t,c,regular,cell_rows,forbidden)
     h=hs.Highs();h.setOptionValue("output_flag",False);h.setOptionValue("threads",1)
     h.setOptionValue("time_limit",seconds)
     kind=hs.HighsVarType.kContinuous if relax else hs.HighsVarType.kInteger
@@ -194,7 +219,7 @@ def run(degrees,t,c,regular,output,seconds,relax,cell_rows):
             if hi is not None:h.addConstr(expr<=float(hi))
     h.run()
     status=h.modelStatusToString(h.getModelStatus())
-    info=dict(degrees=degrees,t=t,c=c,regular=regular,populations=x,status=status,relax=relax,cell_rows=cell_rows)
+    info=dict(degrees=degrees,t=t,c=c,regular=regular,populations=x,status=status,relax=relax,cell_rows=cell_rows,pair_cuts=list(forbidden))
     if h.getModelStatus()==hs.HighsModelStatus.kOptimal and not relax:
         witness={k:round(h.val(val)) for k,val in xs.items()}
         verify(variables,rows,witness)
@@ -211,8 +236,9 @@ if __name__=="__main__":
     parser.add_argument("--seconds",type=float,default=25)
     parser.add_argument("--relax",action="store_true")
     parser.add_argument("--cell-rows",action="store_true")
+    parser.add_argument("--cuts",help="JSON list of independently refuted local triples")
     z=parser.parse_args()
     deg,t,c=([int(x) for x in s.split(",")] for s in (z.degrees,z.t,z.c))
     assert len(deg)==len(t)==4 and len(c)==6 and all(18<=d<=24 for d in deg)
     assert not z.regular or deg==[z.regular]*4
-    run(deg,t,c,z.regular,z.output,z.seconds,z.relax,z.cell_rows)
+    run(deg,t,c,z.regular,z.output,z.seconds,z.relax,z.cell_rows,json.loads(Path(z.cuts).read_text()) if z.cuts else [])

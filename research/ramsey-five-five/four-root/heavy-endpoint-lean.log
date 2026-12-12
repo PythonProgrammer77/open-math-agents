@@ -1,0 +1,6 @@
+'RamseyHeavyQuartetEndpoint.local_endpoint' does not depend on any axioms
+'RamseyHeavyQuartetEndpoint.local_agreements' does not depend on any axioms
+'RamseyHeavyQuartetEndpoint.t_one' depends on axioms: [propext, Quot.sound]
+'RamseyHeavyQuartetEndpoint.t_minus_two' depends on axioms: [propext, Quot.sound]
+'RamseyHeavyQuartetEndpoint.uncovered_one' depends on axioms: [propext, Quot.sound]
+'RamseyHeavyQuartetEndpoint.uncovered_minus_two' depends on axioms: [propext, Quot.sound]

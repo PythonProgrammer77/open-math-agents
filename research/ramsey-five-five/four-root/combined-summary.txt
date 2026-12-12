@@ -1,0 +1,3 @@
+degree propagation_only matrix_only both unresolved total
+20 0 15 0 2080 2095
+22 17 66 17 11672 11772

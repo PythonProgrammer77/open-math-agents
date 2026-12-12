@@ -184,6 +184,10 @@ int main(int argc,char** argv) {
     if(consistent)for(int a=4;a<n;){
         int b=a+1;while(b<n&&mask[b]==mask[a])++b;
         for(int j=a+1;j<b;j++){
+            // A swap used for symmetry breaking must also preserve any optional preset edges.
+            bool preset_twins=true;
+            for(int i=0;i<n;i++)if(i!=j && i!=j-1 && known[j-1][i]!=known[j][i]){preset_twins=false;break;}
+            if(!preset_twins)continue;
             std::vector<int> left,right;
             for(int i=4;i<a;i++){left.push_back(var(i,j-1));right.push_back(var(i,j));}
             w.lex(left,right);
