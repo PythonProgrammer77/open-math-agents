@@ -1,0 +1,16 @@
+Lean (version 4.33.1, x86_64-unknown-linux-gnu, commit 819816b2e0a3bf405af45ae5c7af2491d8f5bee6, Release)
+Mathlib commit 0df444a360eaa60ab8c11dca51a86af692955474
+
+A273003.lean
+SHA-256 73a884d11b07727b1a5d62f7770dbf223b6003bb88c8c62b94570f0958403f9a
+Uncompressed size 2414352 bytes
+XZ size 424148 bytes
+
+'OMA.solution' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Explicit statement
+IsGreatest {x : ℕ | ∃ n : ℕ, Nat.fib n = x ∧ OMA.S_oeis_a273003.IsDescendingDigits x} 987
+
+Left to Solve root submission form
+2413902 bytes
+Local static verdict: lint: file larger than 512 KiB

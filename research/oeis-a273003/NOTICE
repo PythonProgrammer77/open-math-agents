@@ -1,0 +1,20 @@
+The Lean source in this directory is distributed under the Apache License,
+Version 2.0. See ../../LICENSE and ../../NOTICE.
+
+The formalization of Matveev's theorem is adapted from the work of Javier
+Cobos del Álamo and the lean-matveev-theorem contributors, revision
+4ecdc9f1dc6bac40a7f61ca41f620b176704e550. It has been ported to Lean
+4.33.1, combined into a single file, and its Chebyshev certificate has
+been refactored. See the README for other contributors and sources.
+
+The logarithmic-sum estimates are adapted from Mathlib.
+Copyright (c) 2026 Terence Tao. All rights reserved.
+Released under the Apache 2.0 license as described in ../../LICENSE.
+
+The Rosser–Schoenfeld list of weights is adapted from the IEANTN project.
+Copyright (c) 2026 IEANTN contributors. All rights reserved.
+Authors of the list: Akula, PNT+ contributors.
+Released under the Apache 2.0 license as described in ../../LICENSE.
+Source: https://github.com/teorth/IEANTN/blob/6664139ccebea21ecdb9bd94539fc75d77564794/Solutions/RosserSchoenfeld1962.v1/RS12/Weights.lean
+That source is a port of hakonlonmo's fork of PrimeNumberTheoremAnd. The
+Matveev formalization separates the weights by sign into (d, |weight|).
