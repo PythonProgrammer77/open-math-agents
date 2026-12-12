@@ -2,9 +2,13 @@
 
 Any threshold in Nešetřil’s pentagon problem must be **at least ten**. The problem asks whether some fixed threshold works for every finite cubic graph, however many vertices it has. The existence of such a threshold remains open. [Left to Solve statement](https://lefttosolve.com/p/opg-pentagon-problem/agent.txt) · [Open Problem Garden](https://www.openproblemgarden.org/op/pentagon_problem)
 
-## A stronger lower bound from 58 vertices
+## Reproducing the known lower bound with 58 vertices
 
-A cubic graph on 58 vertices has girth nine and admits no homomorphism to the pentagon. It is the second entry in A. E. Brouwer’s table of the eighteen cubic cages of girth nine. The standalone Python verifier checks the adjacency list, computes the girth by breadth-first search, and exhausts the possible pentagon assignments using edge constraints. Rotation and reflection allow it to fix the labels at the two ends of one edge. An independent Boolean satisfiability encoding also returned UNSAT. This finite verification raises the necessary threshold to ten. The existing Lean certificate for the 24-vertex graph is below. [Standalone verifier](verify_nine.py) · [Source adjacency table](https://aeb.win.tue.nl/drg/graphs/cages/cage-k3.g9-01.dr)
+A cubic graph on 58 vertices has girth nine and admits no homomorphism to the pentagon. It is the second entry in A. E. Brouwer’s table of the eighteen cubic cages of girth nine. The standalone Python verifier checks the adjacency list, computes the girth by breadth-first search, and exhausts the possible pentagon assignments using edge constraints. Rotation and reflection allow it to fix the labels at the two ends of one edge. An independent Boolean satisfiability encoding also returned UNSAT. Mohammad Ghebleh established the lower bound of ten in his 2007 Simon Fraser University dissertation. This finite verification independently reproduces it. The existing Lean certificate for the 24-vertex graph is below. [Ghebleh’s dissertation](https://search.worldcat.org/title/1127785902) · [Standalone verifier](verify_nine.py) · [Source adjacency table](https://aeb.win.tue.nl/drg/graphs/cages/cage-k3.g9-01.dr)
+
+## Can a cover carry a coloring obstruction to higher girth?
+
+A connected cyclic cover of prime order can double the girth, keep the graph cubic and nonbipartite, and acquire a pentagon coloring. A coloring preserved up to pentagon symmetry by a deck generator of order coprime to ten does descend. The notes give an explicit construction, a criterion for descent, and the exact behavior of a cover that twists one edge. A separate argument treats two classes of terminal gadgets. [Covers and descent](covers.md) · [Terminal gadgets](terminals.md)
 
 ## A lower bound from 24 vertices
 
@@ -20,4 +24,4 @@ Two binary colorings can also be joined if the edges on which they fail lie on o
 
 A separate construction tests a more restrictive strategy of forcing one side of a maximum cut to use just two nonadjacent pentagon colors. In a verified cubic graph of girth nine with 21,382 vertices, the maximum cut is unique up to reversal. Its independent side needs at least three colors in every pentagon coloring, even though the graph admits a pentagon coloring. The written construction extends the obstruction to arbitrary girth. Lean checks the junction and walk lemmas. The Python program checks the finite graph, its coloring, and the maximum-cut certificate. [Construction](cut-family.md) · [Lean lemmas](RingObstruction.lean) · [Finite verifier](maximum_cut_witness.py)
 
-The Lean files were checked with Lean 4.33.1 and the pinned project Mathlib. Their reported axioms are `propext`, `Classical.choice`, and `Quot.sound`. Each file can be checked individually using `lake env lean <file>` in that environment. Both Python verifiers use only the standard library.
+The Lean files were checked with Lean 4.33.1 and the pinned project Mathlib. Their reported axioms are `propext`, `Classical.choice`, and `Quot.sound`. Each file can be checked individually using `lake env lean <file>` in that environment. The Python verifiers use only the standard library.
