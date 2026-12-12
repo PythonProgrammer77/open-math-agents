@@ -1,0 +1,12 @@
+holdout misses {-5: 3} visits by x 132106
+-5 pair masks {3: 59, 12: 9, 1: 22, 15: 54} uncertain shifted 122
+-4 pair masks {1: 31, 3: 77, 12: 36} uncertain shifted 113
+-3 pair masks {12: 30, 1: 44, 3: 52, 14: 6, 7: 6, 15: 6} uncertain shifted 100
+-2 pair masks {1: 43, 12: 34, 3: 51, 4: 10, 8: 4, 2: 2} uncertain shifted 85
+-1 pair masks {3: 42, 1: 58, 12: 34, 8: 4, 4: 4, 2: 2} uncertain shifted 76
+0 pair masks {1: 62, 3: 31, 12: 34, 4: 10, 8: 4, 2: 3} uncertain shifted 65
+1 pair masks {12: 33, 1: 79, 3: 23, 8: 9} uncertain shifted 56
+2 pair masks {1: 86, 2: 3, 4: 12, 8: 24, 3: 7, 12: 12} uncertain shifted 19
+3 pair masks {12: 12, 1: 90, 8: 18, 3: 6, 9: 18} uncertain shifted 36
+4 pair masks {1: 108, 8: 36} uncertain shifted 0
+5 pair masks {1: 81, 8: 9, 9: 54} uncertain shifted 54

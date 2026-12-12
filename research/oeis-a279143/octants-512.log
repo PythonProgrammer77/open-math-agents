@@ -1,0 +1,8 @@
+depth 1 prefix side 256 types 48 old observed 2 old types splitting 2
+depth 2 prefix side 128 types 12421 old observed 48 old types splitting 47
+depth 3 prefix side 64 types 5631 old observed 3715 old types splitting 851
+depth 4 prefix side 32 types 1425 old observed 1271 old types splitting 78
+depth 5 prefix side 16 types 364 old observed 321 old types splitting 29
+depth 6 prefix side 8 types 75 old observed 75 old types splitting 0
+depth 7 prefix side 4 types 19 old observed 19 old types splitting 0
+depth 8 prefix side 2 types 6 old observed 6 old types splitting 0
