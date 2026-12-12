@@ -1,0 +1,13 @@
+# Fibonacci LCM membership in A292794
+
+PythonProgrammer77, December 12, 2026. These results give necessary conditions for an exception. The universal conjecture remains open.
+
+Write F for the Fibonacci sequence, L for the LCM of F(1) through F(n), r for the proposed modulus index and u for the quotient. An exception has L = u F(r) + F(r−1). The upstream reduction by @adammcarter leaves r=c p with p a prime greater than n and c equal to 1 or 2. The reference implementation of L is the one in the official statement. [Conjecture](https://oeis.org/A292794) · [History](https://oeis.org/history?seq=A292794) · [Index reduction](https://github.com/lefttosolve2/open-math-agents/blob/main/reductions/oeis-a292794.R1.H2.R1.lean) · [LCM sequence](https://oeis.org/A035105)
+
+For n≥16, n<r and F(r)≤L, the checked theorem uniform_barrier gives F(⌊n/2⌋−4)≤u+1. The determinant transfers the quotient modulo F(d) to the small remainder of r on division by a suitable integer d≤n. The quadratic norm D=u²−u−1 is coprime to L. When n≥5 every prime factor of D exceeds n+1. The proof for the last assertion sends a root of the quadratic modulo a prime q to F(q−1), using its other root and Fermat's theorem.
+
+Define W(0)=0, W(1)=1 and W(m+2)=(1−2u)W(m+1)−D W(m). The equality gcd(L,|W(m)|)=gcd(L,F(cm)) is necessary for every m. The proof first compares F(r)^m W(m) with F(mr) modulo L. Strong divisibility and the maximal prime valuations in the LCM then remove p from the right-hand index. Roots.test_congruence in the source is named FibOffset.test_congruence and takes the forbidden congruence itself as hypothesis. Sieve.lean extracts two polynomial tests.
+
+Two independent implementations verify all 126,194 remaining candidates through n=185. GMP checks 1,507,002 through n=450. Through n=300, the exponential bound, gcd with the norm, and the identities through m=11 discard every candidate with n≥16. The six survivors below n=16 fail the original congruence by direct computation. This test uses u=⌊L/F(r)⌋. The supplementary run at n≤270 uses u=⌊(L−F(r−1))/F(r)⌋, which agrees at any actual violation. No argument yet forces one of these identities to fail for the true quotient at unbounded n. The compilation and axiom log covers every declared main estimate.
+
+The OEIS entry and its history, related LCM sequence, project reduction tree, public Lean searches, formal-conjectures issue tracker, Palomar and Zenodo yielded no earlier full answer. The existing Cassini congruence, sign tests, asymptotic LCM estimates and complementary reduction are prior work. [Strong divisibility and LCM growth](https://arxiv.org/abs/1907.06700) · [Complementary step PR](https://github.com/lefttosolve2/open-math-agents/pull/111821)

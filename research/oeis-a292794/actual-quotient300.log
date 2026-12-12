@@ -1,0 +1,65 @@
+new longest prefix n 4 r 5 through 2
+new longest prefix n 4 r 5 through 3
+new longest prefix n 4 r 5 through 4
+new longest prefix n 4 r 5 through 5
+new longest prefix n 4 r 5 through 6
+new longest prefix n 4 r 5 through 7
+new longest prefix n 4 r 5 through 8
+new longest prefix n 4 r 5 through 9
+new longest prefix n 4 r 5 through 10
+new longest prefix n 4 r 5 through 11
+new longest prefix n 4 r 5 through 12
+new longest prefix n 4 r 5 through 13
+new longest prefix n 4 r 5 through 14
+new longest prefix n 4 r 5 through 15
+new longest prefix n 4 r 5 through 16
+new longest prefix n 4 r 5 through 17
+new longest prefix n 4 r 5 through 18
+new longest prefix n 4 r 5 through 19
+new longest prefix n 4 r 5 through 20
+new longest prefix n 4 r 5 through 21
+new longest prefix n 4 r 5 through 22
+new longest prefix n 4 r 5 through 23
+new longest prefix n 4 r 5 through 24
+new longest prefix n 4 r 5 through 25
+new longest prefix n 4 r 5 through 26
+new longest prefix n 4 r 5 through 27
+new longest prefix n 4 r 5 through 28
+new longest prefix n 4 r 5 through 29
+new longest prefix n 4 r 5 through 30
+new longest prefix n 4 r 5 through 31
+new longest prefix n 4 r 5 through 32
+new longest prefix n 4 r 5 through 33
+new longest prefix n 4 r 5 through 34
+new longest prefix n 4 r 5 through 35
+new longest prefix n 4 r 5 through 36
+new longest prefix n 4 r 5 through 37
+new longest prefix n 4 r 5 through 38
+new longest prefix n 4 r 5 through 39
+survivor n 4 r 5 u 1
+new longest prefix n 4 r 5 through 40
+survivor n 6 r 7 u 9
+survivor n 6 r 11 u 1
+survivor n 10 r 31 u 1
+survivor n 11 r 41 u 1
+survivor n 15 r 71 u 1
+through n 15 raw 98 permitted by norm 67 and through indices 2..16 21 11 9 8 7 6 6 6 6 6 6 6 6 6 6
+through n 30 raw 778 permitted by norm 378 and through indices 2..16 98 40 19 14 9 7 7 6 6 6 6 6 6 6 6
+through n 45 raw 2459 permitted by norm 1069 and through indices 2..16 268 84 28 17 9 7 7 6 6 6 6 6 6 6 6
+through n 60 raw 5506 permitted by norm 2250 and through indices 2..16 539 134 41 22 11 7 7 6 6 6 6 6 6 6 6
+through n 75 raw 10267 permitted by norm 4032 and through indices 2..16 912 204 58 28 12 8 7 6 6 6 6 6 6 6 6
+through n 90 raw 17035 permitted by norm 6474 and through indices 2..16 1397 311 82 31 13 8 7 6 6 6 6 6 6 6 6
+through n 105 raw 26147 permitted by norm 9646 and through indices 2..16 2007 433 109 38 14 8 7 6 6 6 6 6 6 6 6
+through n 120 raw 37868 permitted by norm 13633 and through indices 2..16 2699 565 135 47 16 9 8 6 6 6 6 6 6 6 6
+through n 135 raw 52532 permitted by norm 18464 and through indices 2..16 3560 729 176 53 16 9 8 6 6 6 6 6 6 6 6
+through n 150 raw 70403 permitted by norm 24269 and through indices 2..16 4616 941 226 64 18 9 8 6 6 6 6 6 6 6 6
+through n 165 raw 91781 permitted by norm 31236 and through indices 2..16 5850 1198 299 82 19 9 8 6 6 6 6 6 6 6 6
+through n 180 raw 116911 permitted by norm 39408 and through indices 2..16 7239 1449 354 94 20 9 8 6 6 6 6 6 6 6 6
+through n 195 raw 146076 permitted by norm 48687 and through indices 2..16 8842 1744 420 109 24 10 8 6 6 6 6 6 6 6 6
+through n 210 raw 179511 permitted by norm 59185 and through indices 2..16 10580 2045 485 130 25 11 9 6 6 6 6 6 6 6 6
+through n 225 raw 217530 permitted by norm 71106 and through indices 2..16 12572 2419 566 146 27 11 9 6 6 6 6 6 6 6 6
+through n 240 raw 260376 permitted by norm 84378 and through indices 2..16 14812 2826 646 164 30 12 10 7 7 6 6 6 6 6 6
+through n 255 raw 308312 permitted by norm 99109 and through indices 2..16 17219 3239 721 183 34 12 10 7 7 6 6 6 6 6 6
+through n 270 raw 361565 permitted by norm 115283 and through indices 2..16 19890 3687 831 206 42 13 11 7 7 6 6 6 6 6 6
+through n 285 raw 420430 permitted by norm 133083 and through indices 2..16 22738 4150 925 231 47 13 11 7 7 6 6 6 6 6 6
+through n 300 raw 485101 permitted by norm 152362 and through indices 2..16 25827 4700 1029 259 49 14 11 7 7 6 6 6 6 6 6

@@ -1,0 +1,6 @@
+through n 20 rough candidates 235 offset exclusions sampled cumulatively [8, 16, 26, 31, 32, 32] surviving sample []
+through n 40 rough candidates 1765 offset exclusions sampled cumulatively [20, 47, 71, 118, 153, 154] surviving sample []
+through n 80 rough candidates 12275 offset exclusions sampled cumulatively [36, 93, 147, 266, 420, 564] surviving sample [(80, 194, 1204, 1229)]
+through n 120 rough candidates 37868 offset exclusions sampled cumulatively [58, 160, 259, 478, 807, 1244] surviving sample [(120, 1114, 2256, 2271)]
+through n 185 rough candidates 126194 offset exclusions sampled cumulatively [98, 251, 427, 788, 1376, 2297] surviving sample [(185, 4793, 3633, 3950)]
+Limits 185 10482 checked rough candidates 126194 representative of untreated range [(80, 101, 1295, 1293)]

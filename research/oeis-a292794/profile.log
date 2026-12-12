@@ -1,0 +1,5 @@
+n 20 [raw, norm, then orbit gcd through each index] [32, 14, 2, 2, 2, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0] through 31 0 example passing at least 4 (103, 4)
+n 40 [raw, norm, then orbit gcd through each index] [122, 56, 10, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0] through 31 0 example passing at least 4 None
+n 80 [raw, norm, then orbit gcd through each index] [418, 161, 44, 7, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0] through 31 0 example passing at least 4 (1006, 4)
+n 120 [raw, norm, then orbit gcd through each index] [864, 302, 58, 15, 2, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0] through 31 0 example passing at least 4 (4129, 5)
+n 185 [raw, norm, then orbit gcd through each index] [1895, 612, 120, 18, 5, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0] through 31 0 example passing at least 4 (10453, 4)
