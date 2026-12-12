@@ -1,0 +1,5 @@
+catalog 161943 edges 128 local deficit >= 28
+catalog 214411 edges 130 local deficit >= 26
+catalog 214503 edges 130 local deficit >= 26
+catalog 326186 edges 132 local deficit >= 30
+Verified all 1027 dense catalog types; 4 exceed deficit 24.

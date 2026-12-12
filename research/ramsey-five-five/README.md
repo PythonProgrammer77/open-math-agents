@@ -1,5 +1,7 @@
 # Two partial results on the Ramsey number R(5,5)
 
+The [dated research frontier](frontier.md) records prior work, proof dependencies, and subsequent results. The [mixed-degree theorem](local/mixed-degree.md) gives a sharp 103-triangle threshold. The [weighted deficit](local/weighted-result.md) combines catalog data with the 2018 gluing restrictions.
+
 The exact target asks for the smallest number of vertices that forces a five-clique or an independent set of five. The published range is 43 through 46. The results here narrow a regular case and exclude a family of possible constructions. [Left to Solve target](https://lefttosolve.com/p/RamseyNumbers.ramsey_number_five_five) · [Angeltveit and McKay](https://arxiv.org/abs/2409.15709)
 
 ## An 84-triangle neighborhood is impossible in an 18-regular counterexample

@@ -1,0 +1,20 @@
+triangles_at_root full_neighbors rows min_deficit max_deficit
+128 0 843 24 29
+128 1 125 23 23
+128 2 93 22 22
+128 3 44 21 21
+128 4 15 20 20
+129 0 147 24 24
+129 1 9 23 23
+129 2 9 22 22
+129 3 8 21 21
+129 4 4 20 20
+130 0 32 24 24
+130 1 1 23 23
+130 2 1 22 22
+130 3 1 21 21
+130 4 1 20 20
+131 0 3 24 24
+132 0 2 24 24
+stronger than separate baseline and old certificate 1
+259331 128 0 24 29

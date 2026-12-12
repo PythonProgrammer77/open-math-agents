@@ -1,0 +1,1 @@
+Donors 328, deleted 3, windows 3765440, constant only 3761218, overlap >=37 3764057, additional five-set exclusions 1383, unresolved 0, minimum parity-only overlap 20
