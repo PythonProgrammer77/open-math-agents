@@ -1,0 +1,20 @@
+lambda 10 lookahead 6 survivors 16 branches {(3, 4, 852): 8, (3, 774, 2): 8}
+depth 7 states 63 branches {(3, 4, 852): 33, (3, 774, 2): 30}
+depth 8 states 65 branches {(3, 4, 852): 37, (3, 774, 2): 28}
+depth 9 states 63 branches {(3, 4, 852): 37, (3, 774, 2): 26}
+depth 10 states 64 branches {(3, 4, 852): 42, (3, 774, 2): 22}
+depth 11 states 103 branches {(3, 4, 852): 55, (3, 774, 2): 48}
+depth 12 states 391 branches {(3, 4, 852): 203, (3, 774, 2): 188}
+depth 13 states 1537 branches {(3, 4, 852): 801, (3, 774, 2): 736}
+depth 14 states 1539 branches {(3, 4, 852): 799, (3, 774, 2): 740}
+depth 15 states 1544 branches {(3, 4, 852): 812, (3, 774, 2): 732}
+depth 16 states 1596 branches {(3, 4, 852): 847, (3, 774, 2): 749}
+depth 17 states 2099 branches {(3, 4, 852): 1111, (3, 774, 2): 988}
+depth 18 states 7950 branches {(3, 4, 852): 4194, (3, 774, 2): 3756}
+depth 19 states 23843 branches {(3, 4, 852): 12507, (3, 774, 2): 11336}
+depth 20 states 23874 branches {(3, 4, 852): 12466, (3, 774, 2): 11408}
+depth 21 states 24031 branches {(3, 4, 852): 12762, (3, 774, 2): 11269}
+depth 22 states 25227 branches {(3, 4, 852): 13696, (3, 774, 2): 11531}
+depth 23 states 34539 branches {(3, 4, 852): 18173, (3, 774, 2): 16366}
+depth 24 states 130615 branches {(3, 4, 852): 68597, (3, 774, 2): 62018}
+depth 25 states 437557 branches {(3, 4, 852): 229610, (3, 774, 2): 207947}

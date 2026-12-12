@@ -1,0 +1,39 @@
+RepdigitPolynomials.lean:47:102: warning: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+'Repdigit.transported_pair' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Repdigit.transport' depends on axioms: [propext, Classical.choice, Quot.sound]
+RepdigitPolynomials.lean:58:16: warning: Unused tactic linter: `push_cast` does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+RepdigitPolynomials.lean:66:60: warning: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+RepdigitPolynomials.lean:73:33: warning: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+'Repdigit.quotient_nonnegative' depends on axioms: [propext, Classical.choice, Quot.sound]
+RepdigitPolynomials.lean:137:87: warning: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+RepdigitPolynomials.lean:137:87: warning: Unused tactic linter: `ring` does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+RepdigitPolynomials.lean:193:108: warning: This simp argument is unused:
+  Int.cast_ofNat
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [rat, Polynomial.map_mul, Polynomial.map_sub, Polynomial.map_C, Polynomial.map_X,
+    Polynomial.map_one]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+'Repdigit.both_roots' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Repdigit.kernel_factor' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Repdigit.actual_nonnegative_factor' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Repdigit.query_base' depends on axioms: [propext, Classical.choice, Quot.sound]
+RepdigitPolynomials.lean:348:52: warning: Unused tactic linter: `push_cast` does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+'Repdigit.minus_order' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Repdigit.block_modulus' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Repdigit.balanced_length' depends on axioms: [propext, Classical.choice, Quot.sound]
