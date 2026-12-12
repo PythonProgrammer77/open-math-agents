@@ -1,0 +1,7 @@
+width 1 candidate 19 recurrent 18 edge 36 SCC 1 largest 18
+width 2 candidate 342 recurrent 314 edge 625 SCC 2 largest 311
+width 3 candidate 5966 recurrent 4194 edge 8388 SCC 1 largest 4194
+width 4 candidate 79686 recurrent 47980 edge 95960 SCC 1 largest 47980
+width 5 candidate 911620 recurrent 497295 edge 994500 SCC 1 largest 497295
+width 6 candidate 9448605 recurrent 4955949 edge 9899465 SCC 1 largest 4955949
+candidate cap 11000000 at width 7

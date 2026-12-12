@@ -1,0 +1,42 @@
+Columns.lean:45:4: warning: This simp argument is unused:
+  List.append_assoc
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [left, List.reverse_append, List.reverse_cons, List.reverse_nil, List.nil_append, List.cons_append,
+    narrow, carry, List.length_append, List.length_cons, List.length_nil, List.take_take,
+    Nat.min_eq_left (by omega : s.length ≤ s.length + (0 + 1)), List.append_nil]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+Columns.lean:45:23: warning: This simp argument is unused:
+  List.append_nil
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [left, List.reverse_append, List.reverse_cons, List.reverse_nil, List.nil_append, List.cons_append,
+    narrow, carry, List.length_append, List.length_cons, List.length_nil, List.take_take,
+    Nat.min_eq_left (by omega : s.length ≤ s.length + (0 + 1)), List.append_assoc]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+'DecimalBoundary.left_project' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DecimalBoundary.right_project' depends on axioms: [propext]
+'DecimalBoundary.numeric_narrow' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DecimalBoundary.recurrent_project' does not depend on any axioms
+
+Physical.lean:52:71: warning: This simp argument is unused:
+  List.append_nil
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [normalized, narrow_append, carry_append, narrow, carry, finalCarry] at *
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+Physical.lean:50:30: warning: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+Physical.lean:54:23: warning: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+'DecimalBoundary.actual_digits' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+'DecimalBoundary.actual_edge' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+'DecimalBoundary.actual_overlap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DecimalBoundary.short_scan' depends on axioms: [propext, Classical.choice, Quot.sound]

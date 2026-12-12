@@ -1,0 +1,175 @@
+0 width 3 candidate 209 recurrent 0 edge 0 SCC 0 largest 0
+1 width 1 candidate 19 recurrent 0 edge 0 SCC 0 largest 0
+2 width 5 candidate 133 recurrent 0 edge 0 SCC 0 largest 0
+3 width 3 candidate 684 recurrent 0 edge 0 SCC 0 largest 0
+4 width 3 candidate 114 recurrent 0 edge 0 SCC 0 largest 0
+5 width 3 candidate 190 recurrent 0 edge 0 SCC 0 largest 0
+6 width 4 candidate 171 recurrent 0 edge 0 SCC 0 largest 0
+7 width 8 candidate 152 recurrent 0 edge 0 SCC 0 largest 0
+8 width 6 candidate 152 recurrent 0 edge 0 SCC 0 largest 0
+9 width 9 candidate 1197 recurrent 0 edge 0 SCC 0 largest 0
+01 width 4 candidate 133 recurrent 0 edge 0 SCC 0 largest 0
+02 width 8 candidate 1311 recurrent 0 edge 0 SCC 0 largest 0
+03 width 8 candidate 1102 recurrent 0 edge 0 SCC 0 largest 0
+04 width 11 candidate 513 recurrent 0 edge 0 SCC 0 largest 0
+05 width 6 candidate 2869 recurrent 0 edge 0 SCC 0 largest 0
+06 width 6 candidate 13034 recurrent 0 edge 0 SCC 0 largest 0
+07 width 8 candidate 152 recurrent 0 edge 0 SCC 0 largest 0
+08 width 9 candidate 133 recurrent 0 edge 0 SCC 0 largest 0
+09 width 9 candidate 7771 recurrent 0 edge 0 SCC 0 largest 0
+12 width 5 candidate 1140 recurrent 0 edge 0 SCC 0 largest 0
+13 width 7 candidate 608 recurrent 0 edge 0 SCC 0 largest 0
+14 width 6 candidate 722 recurrent 0 edge 0 SCC 0 largest 0
+15 width 5 candidate 361 recurrent 0 edge 0 SCC 0 largest 0
+16 width 5 candidate 893 recurrent 0 edge 0 SCC 0 largest 0
+17 width 8 candidate 152 recurrent 0 edge 0 SCC 0 largest 0
+18 width 7 candidate 475 recurrent 0 edge 0 SCC 0 largest 0
+19 width 9 candidate 4275 recurrent 0 edge 0 SCC 0 largest 0
+23 width 6 candidate 133 recurrent 0 edge 0 SCC 0 largest 0
+24 width 12 candidate 247 recurrent 0 edge 0 SCC 0 largest 0
+25 width 7 candidate 3154 recurrent 0 edge 0 SCC 0 largest 0
+26 width 8 candidate 665 recurrent 0 edge 0 SCC 0 largest 0
+27 width 8 candidate 152 recurrent 0 edge 0 SCC 0 largest 0
+28 width 9 candidate 152 recurrent 0 edge 0 SCC 0 largest 0
+29 width 10 candidate 323 recurrent 0 edge 0 SCC 0 largest 0
+34 width 8 candidate 152 recurrent 0 edge 0 SCC 0 largest 0
+35 width 7 candidate 494 recurrent 0 edge 0 SCC 0 largest 0
+36 width 8 candidate 2793 recurrent 0 edge 0 SCC 0 largest 0
+37 width 9 candidate 285 recurrent 0 edge 0 SCC 0 largest 0
+38 width 8 candidate 1558 recurrent 0 edge 0 SCC 0 largest 0
+39 width 9 candidate 3534 recurrent 0 edge 0 SCC 0 largest 0
+45 width 4 candidate 3287 recurrent 0 edge 0 SCC 0 largest 0
+46 width 10 candidate 152 recurrent 0 edge 0 SCC 0 largest 0
+47 width 8 candidate 152 recurrent 0 edge 0 SCC 0 largest 0
+48 width 9 candidate 437 recurrent 0 edge 0 SCC 0 largest 0
+49 width 10 candidate 323 recurrent 0 edge 0 SCC 0 largest 0
+56 width 4 candidate 9310 recurrent 0 edge 0 SCC 0 largest 0
+57 width 8 candidate 152 recurrent 0 edge 0 SCC 0 largest 0
+58 width 7 candidate 760 recurrent 0 edge 0 SCC 0 largest 0
+59 width 9 candidate 1292 recurrent 0 edge 0 SCC 0 largest 0
+67 width 8 candidate 380 recurrent 0 edge 0 SCC 0 largest 0
+68 width 9 candidate 361 recurrent 0 edge 0 SCC 0 largest 0
+69 width 9 candidate 4465 recurrent 0 edge 0 SCC 0 largest 0
+78 width 8 candidate 152 recurrent 0 edge 0 SCC 0 largest 0
+79 width 12 candidate 4712 recurrent 0 edge 0 SCC 0 largest 0
+89 width 9 candidate 3515 recurrent 0 edge 0 SCC 0 largest 0
+012 width 8 candidate 2052 recurrent 0 edge 0 SCC 0 largest 0
+013 width 8 candidate 1102 recurrent 0 edge 0 SCC 0 largest 0
+014 width 11 candidate 570 recurrent 0 edge 0 SCC 0 largest 0
+015 width 7 candidate 3515 recurrent 0 edge 0 SCC 0 largest 0
+016 width 6 candidate 205732 recurrent 0 edge 0 SCC 0 largest 0
+017 width 8 candidate 456 recurrent 0 edge 0 SCC 0 largest 0
+018 width 9 candidate 133 recurrent 0 edge 0 SCC 0 largest 0
+019 width 9 candidate 8531 recurrent 0 edge 0 SCC 0 largest 0
+023 candidate cap 1500000 at width 6
+024 candidate cap 1500000 at width 6
+025 candidate cap 1500000 at width 6
+026 candidate cap 1500000 at width 6
+027 candidate cap 1500000 at width 6
+028 candidate cap 1500000 at width 6
+029 candidate cap 1500000 at width 6
+034 candidate cap 1500000 at width 6
+035 candidate cap 1500000 at width 6
+036 candidate cap 1500000 at width 6
+037 candidate cap 1500000 at width 6
+038 candidate cap 1500000 at width 6
+039 candidate cap 1500000 at width 6
+045 candidate cap 1500000 at width 6
+046 candidate cap 1500000 at width 6
+047 candidate cap 1500000 at width 6
+048 candidate cap 1500000 at width 6
+049 width 12 candidate 152 recurrent 0 edge 0 SCC 0 largest 0
+056 width 7 candidate 523241 recurrent 0 edge 0 SCC 0 largest 0
+057 candidate cap 1500000 at width 6
+058 candidate cap 1500000 at width 6
+059 width 11 candidate 665 recurrent 0 edge 0 SCC 0 largest 0
+067 width 9 candidate 399 recurrent 0 edge 0 SCC 0 largest 0
+068 candidate cap 1500000 at width 6
+069 width 9 candidate 11058 recurrent 0 edge 0 SCC 0 largest 0
+078 candidate cap 1500000 at width 6
+079 width 12 candidate 5909 recurrent 0 edge 0 SCC 0 largest 0
+089 width 9 candidate 13585 recurrent 0 edge 0 SCC 0 largest 0
+123 width 9 candidate 456 recurrent 0 edge 0 SCC 0 largest 0
+124 candidate cap 1500000 at width 6
+125 width 10 candidate 209 recurrent 0 edge 0 SCC 0 largest 0
+126 width 9 candidate 209 recurrent 0 edge 0 SCC 0 largest 0
+127 width 9 candidate 1349 recurrent 0 edge 0 SCC 0 largest 0
+128 width 9 candidate 4598 recurrent 0 edge 0 SCC 0 largest 0
+129 width 10 candidate 5567 recurrent 0 edge 0 SCC 0 largest 0
+134 width 11 candidate 456 recurrent 0 edge 0 SCC 0 largest 0
+135 width 9 candidate 779 recurrent 0 edge 0 SCC 0 largest 0
+136 candidate cap 1500000 at width 6
+137 width 9 candidate 1045 recurrent 0 edge 0 SCC 0 largest 0
+138 width 10 candidate 1178 recurrent 0 edge 0 SCC 0 largest 0
+139 width 9 candidate 10583 recurrent 0 edge 0 SCC 0 largest 0
+145 width 8 candidate 5339 recurrent 0 edge 0 SCC 0 largest 0
+146 candidate cap 1500000 at width 6
+147 candidate cap 1500000 at width 6
+148 candidate cap 1500000 at width 6
+149 width 12 candidate 285 recurrent 0 edge 0 SCC 0 largest 0
+156 width 7 candidate 1387 recurrent 0 edge 0 SCC 0 largest 0
+157 width 8 candidate 2204 recurrent 0 edge 0 SCC 0 largest 0
+158 width 9 candidate 228 recurrent 0 edge 0 SCC 0 largest 0
+159 width 10 candidate 874 recurrent 0 edge 0 SCC 0 largest 0
+167 width 8 candidate 969 recurrent 0 edge 0 SCC 0 largest 0
+168 width 9 candidate 361 recurrent 0 edge 0 SCC 0 largest 0
+169 width 9 candidate 5263 recurrent 0 edge 0 SCC 0 largest 0
+178 width 8 candidate 3439 recurrent 0 edge 0 SCC 0 largest 0
+179 width 12 candidate 4997 recurrent 0 edge 0 SCC 0 largest 0
+189 width 9 candidate 10051 recurrent 0 edge 0 SCC 0 largest 0
+234 width 12 candidate 247 recurrent 0 edge 0 SCC 0 largest 0
+235 candidate cap 1500000 at width 7
+236 candidate cap 1500000 at width 6
+237 width 9 candidate 494 recurrent 0 edge 0 SCC 0 largest 0
+238 candidate cap 1500000 at width 6
+239 width 10 candidate 893 recurrent 0 edge 0 SCC 0 largest 0
+245 candidate cap 1500000 at width 6
+246 candidate cap 1500000 at width 6
+247 candidate cap 1500000 at width 6
+248 candidate cap 1500000 at width 6
+249 candidate cap 1500000 at width 6
+256 candidate cap 1500000 at width 6
+257 candidate cap 1500000 at width 6
+258 candidate cap 1500000 at width 6
+259 candidate cap 1500000 at width 6
+267 width 10 candidate 665 recurrent 0 edge 0 SCC 0 largest 0
+268 candidate cap 1500000 at width 6
+269 candidate cap 1500000 at width 6
+278 candidate cap 1500000 at width 6
+279 candidate cap 1500000 at width 6
+289 width 10 candidate 1045 recurrent 0 edge 0 SCC 0 largest 0
+345 width 11 candidate 399 recurrent 0 edge 0 SCC 0 largest 0
+346 candidate cap 1500000 at width 6
+347 candidate cap 1500000 at width 6
+348 candidate cap 1500000 at width 6
+349 candidate cap 1500000 at width 6
+356 candidate cap 1500000 at width 6
+357 candidate cap 1500000 at width 6
+358 candidate cap 1500000 at width 6
+359 candidate cap 1500000 at width 6
+367 candidate cap 1500000 at width 6
+368 candidate cap 1500000 at width 6
+369 candidate cap 1500000 at width 6
+378 candidate cap 1500000 at width 6
+379 candidate cap 1500000 at width 6
+389 width 9 candidate 10450 recurrent 0 edge 0 SCC 0 largest 0
+456 width 10 candidate 589 recurrent 0 edge 0 SCC 0 largest 0
+457 width 8 candidate 532 recurrent 0 edge 0 SCC 0 largest 0
+458 width 9 candidate 1463 recurrent 0 edge 0 SCC 0 largest 0
+459 width 12 candidate 152 recurrent 0 edge 0 SCC 0 largest 0
+467 candidate cap 1500000 at width 6
+468 candidate cap 1500000 at width 6
+469 candidate cap 1500000 at width 6
+478 candidate cap 1500000 at width 6
+479 candidate cap 1500000 at width 6
+489 candidate cap 1500000 at width 7
+567 width 8 candidate 380 recurrent 0 edge 0 SCC 0 largest 0
+568 candidate cap 1500000 at width 6
+569 width 10 candidate 2185 recurrent 0 edge 0 SCC 0 largest 0
+578 width 8 candidate 81339 recurrent 0 edge 0 SCC 0 largest 0
+579 candidate cap 1500000 at width 6
+589 width 9 candidate 3819 recurrent 0 edge 0 SCC 0 largest 0
+678 width 10 candidate 817 recurrent 0 edge 0 SCC 0 largest 0
+679 width 12 candidate 5301 recurrent 0 edge 0 SCC 0 largest 0
+689 candidate cap 1500000 at width 6
+789 width 12 candidate 6574 recurrent 0 edge 0 SCC 0 largest 0
