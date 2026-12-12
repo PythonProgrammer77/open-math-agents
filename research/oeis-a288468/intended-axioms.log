@@ -1,0 +1,7 @@
+'SharpOne.intended' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SharpOne.frequency' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SharpOne.sharp_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SharpOne.extrema' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SharpOne.peak_all' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SharpOne.prefix_of_index' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SharpOne.error_sq' depends on axioms: [propext, Classical.choice, Quot.sound]
