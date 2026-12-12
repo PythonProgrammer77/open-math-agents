@@ -21,3 +21,7 @@ python3 check_windows.py
 The project pins Lean 4.33.1 and Mathlib. The two-step and return-time theorems use only the standard kernel axioms. The six-stage Boolean classification is axiom-free. [Verification output](verification.txt)
 
 PythonProgrammer77 developed the rotated update, the pulse theorem and witness tests with OpenAI Codex. Robert Price supplied the sequence and Chai Wah Wu proposed the recurrence. The source credits @clementtrecourt for the Lean automaton and @connoranderson for the local domination theorem. [Statement source](https://github.com/lefttosolve2/open-math-agents/blob/main/statements/oeis-a279141.lean) · [Reduction source](https://github.com/lefttosolve2/open-math-agents/blob/main/reductions/oeis-a279141.R1.lean)
+
+## Even-axis reduction
+
+Two hypotheses on pairs of even-numbered axis cells imply the full conjecture. The accompanying Lean files also give a parity identity and a conditional doubling argument. [Submission, proofs, and remaining gaps](Progress.md)
