@@ -1,0 +1,20 @@
+'ResponseFlow.single_return' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ResponseFlow.collision' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ResponseFlow.missing_descent' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ResponseFlow.two_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ResponseFlow.conservation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ResponseFlow.collision_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ResponseFlow.missed_source' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ResponseFlow.missing_interval' depends on axioms: [propext, Classical.choice, Quot.sound]
+Budget.lean:101:50: warning: This simp argument is unused:
+  Nat.succ_sub_one
+
+Hint: Omit it from the simp argument list.
+  [apply] simp
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+Budget.lean:101:68: warning: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+'ResponseFlow.response_square' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ResponseFlow.first_crossing' depends on axioms: [propext, Classical.choice, Quot.sound]
