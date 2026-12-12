@@ -1,0 +1,7 @@
+'GoldenOnes.intended' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GoldenOnes.frequency' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GoldenOnes.linear_margin' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GoldenOnes.stage' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GoldenOnes.small_start' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GoldenOnes.local_certificate' depends on axioms: [propext]
+'GoldenOnes.first_one' depends on axioms: [propext, Classical.choice, Quot.sound]
