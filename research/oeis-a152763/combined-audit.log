@@ -1,0 +1,10 @@
+'CatalanGap.rough_divisors' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CatalanGap.upper' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CatalanGap.sparse_factor' depends on axioms: [propext, Classical.choice, Quot.sound]
+Bridge.lean:51:4: warning: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+'CatalanGap.small_carry_of_failure' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CatalanGap.integer_sparse' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CatalanGap.carry_valuation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CatalanGap.from_digit_test' depends on axioms: [propext, Classical.choice, Quot.sound]
