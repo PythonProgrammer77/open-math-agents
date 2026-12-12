@@ -1,0 +1,6 @@
+'Kimberling.intended' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Kimberling.bounded_iff_term' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Kimberling.barker_series' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Kimberling.bounded_iff_good' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Kimberling.even_window' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Kimberling.escape_unbounded' depends on axioms: [propext, Classical.choice, Quot.sound]
