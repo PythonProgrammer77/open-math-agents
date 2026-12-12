@@ -1,0 +1,7 @@
+'KimberlingCos.intended' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KimberlingCos.nth_position' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KimberlingCos.valley_range' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KimberlingCos.position_mono' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KimberlingCos.interval' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KimberlingCos.crossing' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KimberlingCos.signs' depends on axioms: [propext, Classical.choice, Quot.sound]
