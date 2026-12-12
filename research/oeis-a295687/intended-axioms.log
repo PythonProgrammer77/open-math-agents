@@ -1,0 +1,7 @@
+'BalaSeries.intended' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BalaSeries.weighted_series' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BalaSeries.finite_value' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BalaSeries.phi_cancel' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BalaSeries.psi_cancel' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BalaSeries.second_moment' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BalaSeries.root_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
