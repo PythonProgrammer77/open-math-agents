@@ -1,0 +1,11 @@
+# The limiting ratio of zero positions in A284932
+
+Let $b(n)$ be the nth one-based position of a zero in Kimberling’s word A284932. Let $r=1.55897987798175\ldots$ be the root in $[1.55897,1.55899]$ of $r^4-r^3-2r+1=0$. Then
+$$b(n)/n\longrightarrow r,\qquad n\le b(n)\le 2n\quad(n\ge1).$$
+In particular $-1<b(n)/n-r<1$ at every positive index. This supplies the leading digit missing from the printed constant $0.55\ldots$. [Original zero-position problem](https://oeis.org/A285352) · [Project review](https://lefttosolve.com/p/oeis-a285352)
+
+The result is a corollary of the companion one-position theorem for the same word. That result gives limiting position ratio $m=r^3-1$ for the ones and the lower bound $a(n)\ge2n$. Its Lean source is reproduced against the zero problem’s registered definition of the word so the certificate can be checked as a single file. [One-position theorem](https://github.com/lefttosolve2/open-math-agents/issues/115897#issuecomment-7657086930) · [Earlier finite-iterate length result](https://github.com/lefttosolve2/open-math-agents/pull/27842)
+
+Let $c_1(N)$ and $c_0(N)$ be the counts of ones and zeros among the first $N$ letters. The nth-position inequalities give $a(c_1(N))\le N<a(c_1(N)+1)$ as soon as $c_1(N)>0$. Division by $c_1(N)$ gives $N/c_1(N)\to m$, hence $c_1(N)/N\to1/m$. Binary membership gives $c_0(N)=N-c_1(N)$. The quartic equation yields $1-1/m=1/r$. Evaluating the zero frequency at $N=b(n)$ gives $n/b(n)\to1/r$, and taking reciprocals finishes the limit. Among the first $2n$ letters there are at most $n$ ones, so at least $n$ zeros occur there. This gives the claimed integer bounds.
+
+The earlier registered proof checks a failure of the printed decimal at $n=3$. The searched OEIS entry and history, public formal proofs, project issues and PRs, and preprints yielded no earlier proof of the corrected all-index zero-position statement. The December paper on hiccup sequences lists A284932 among related words while its explicit frequency example uses different replacement rules. [Registered disproof](https://github.com/lefttosolve2/open-math-agents/pull/46378) · [OEIS history](https://oeis.org/history?seq=A285352) · [Related paper](https://arxiv.org/html/2612.07657v1#S1)

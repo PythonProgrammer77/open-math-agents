@@ -1,0 +1,7 @@
+'ComplementGaps.intended' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ComplementGaps.zero_frequency' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ComplementGaps.zeros_density' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ComplementGaps.ones_density' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ComplementGaps.zero_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ComplementGaps.counts' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ComplementGaps.zeros_infinite' depends on axioms: [propext, Classical.choice, Quot.sound]
