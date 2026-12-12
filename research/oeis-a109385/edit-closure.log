@@ -1,0 +1,8 @@
+n 4 target compatible flips 1 starts 36164 reach 65512 fail 24 largest blocked prime count 8 example 7128
+n 4 target compatible flips 2 starts 36164 reach 65536 fail 0 largest blocked prime count -1 example -1
+n 4 target exposed flips 1 starts 37712 reach 65512 fail 24 largest blocked prime count 8 example 7128
+n 4 target exposed flips 2 starts 37712 reach 65536 fail 0 largest blocked prime count -1 example -1
+n 3 target compatible flips 1 starts 244 reach 256 fail 0 largest blocked prime count -1 example -1
+n 3 target compatible flips 2 starts 244 reach 256 fail 0 largest blocked prime count -1 example -1
+n 3 target exposed flips 1 starts 244 reach 256 fail 0 largest blocked prime count -1 example -1
+n 3 target exposed flips 2 starts 244 reach 256 fail 0 largest blocked prime count -1 example -1

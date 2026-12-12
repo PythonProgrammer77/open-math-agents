@@ -1,0 +1,58 @@
+'OrbitFaces.signed_face' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrbitFaces.pullback_implicant' depends on axioms: [propext, Classical.choice, Quot.sound]
+BooleanFaces.lean:207:79: warning: This simp argument is unused:
+  mem_sdiff
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [mem_filter, mem_univ, true_and, mem_compl]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+BooleanFaces.lean:207:89: warning: This simp argument is unused:
+  mem_compl
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [mem_filter, mem_univ, true_and, mem_sdiff]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+BooleanFaces.lean:210:89: warning: This simp argument is unused:
+  mem_compl
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [mem_filter, mem_univ, true_and, mem_sdiff]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+BooleanFaces.lean:210:157: warning: This simp argument is unused:
+  ab
+
+Hint: Omit it from the simp argument list.
+  [apply] simp_all [color]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+BooleanFaces.lean:214:79: warning: This simp argument is unused:
+  mem_sdiff
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [mem_filter, mem_univ, true_and, mem_compl]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+BooleanFaces.lean:214:158: warning: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+'OrbitFaces.exists_arrange' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrbitFaces.ends_convex' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrbitFaces.sees_run' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrbitFaces.encode_inj' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrbitFaces.bounded_by_symmetric' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrbitFaces.convex_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrbitFaces.filled_path_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrbitFaces.diamond_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+BooleanFaces.lean:612:94: warning: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+BooleanFaces.lean:612:94: warning: Unused tactic linter: `tauto` does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+'OrbitFaces.rotate_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrbitFaces.signed_square_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrbitFaces.peak_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrbitFaces.peak_incompatible' depends on axioms: [propext, Classical.choice, Quot.sound]

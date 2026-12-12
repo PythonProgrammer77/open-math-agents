@@ -1,0 +1,7 @@
+n 3 group trivial vertex orbits 8 face orbits 27 contributing 27 signed terms 125 profiles 256 maximum 6 maximizing profiles 4 winner 126
+n 4 group trivial vertex orbits 16 face orbits 81 contributing 81 signed terms 625 profiles 65536 maximum 13 maximizing profiles 16 winner 27581
+n 7 group cyclic vertex orbits 20 face orbits 315 contributing 315 signed terms 6773 profiles 1048576 maximum 218 maximizing profiles 4 winner 311293
+n 7 group dihedral vertex orbits 18 face orbits 198 contributing 198 signed terms 3301 profiles 262144 maximum 218 maximizing profiles 4 winner 77821
+n 11 group affine vertex orbits 30 above requested exact-enumeration limit
+n 12 group projective vertex orbits 20 face orbits 575 contributing 575 signed terms 6757 profiles 1048576 maximum 34914 maximizing profiles 1 winner 458742
+n 14 group projective vertex orbits 35 above requested exact-enumeration limit
