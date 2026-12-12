@@ -1,0 +1,5 @@
+record_ascent 2 0 1
+record_ascent 3 1 3
+record_ascent 9 8 5
+record_ascent 76852 91610 33649
+terms 100000 ascents 50000 source_sum 2043105584 upward_sum 1251107204 x 73640 mex_position 65995 mex_positive 48570 maximum 132463 count_record_ascents 4 last 76852 largest_count_surplus 3

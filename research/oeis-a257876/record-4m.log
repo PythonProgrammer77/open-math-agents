@@ -1,0 +1,9 @@
+record_ascent 2 0 1
+record_ascent 3 1 3
+record_ascent 9 8 5
+record_ascent 76852 91610 33649
+terms 100000 ascents 50000 source_sum 2043105584 upward_sum 1251107204 x 73640 mex_position 65995 mex_positive 48570 maximum 132463 count_record_ascents 4 last 76852 largest_count_surplus 3
+terms 1000000 ascents 500000 source_sum 206744924794 upward_sum 125774467431 x 730445 mex_position 670766 mex_positive 455042 maximum 1309666 count_record_ascents 4 last 76852 largest_count_surplus 4
+terms 2000000 ascents 1000000 source_sum 839750567323 upward_sum 505402764147 x 1358523 mex_position 835688 mex_positive 938955 maximum 2576917 count_record_ascents 4 last 76852 largest_count_surplus 4
+terms 3000000 ascents 1500001 source_sum 1826250322021 upward_sum 1134954154258 x 3106320 mex_position 1799980 mex_positive 1403818 maximum 4565600 count_record_ascents 4 last 76852 largest_count_surplus 4
+terms 4000000 ascents 2000001 source_sum 3356593494500 upward_sum 2006896812523 x 2706241 mex_position 2541920 mex_positive 1899553 maximum 6129746 count_record_ascents 4 last 76852 largest_count_surplus 5
