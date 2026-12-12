@@ -1,0 +1,22 @@
+{
+  "url": "https://github.com/rbajaj5/a183068-supercongruence/blob/e6955c6a329a713e7ed7b3f1dca165f587131c90/related-results/A108628HalfIndexBoundary.md",
+  "head": "e6955c6a329a713e7ed7b3f1dca165f587131c90",
+  "matching_paths": [
+    "related-results/A108628HalfIndexBoundary.md",
+    "verification/related/verify_a108628_half_index.py"
+  ],
+  "truncated": false,
+  "first_lines": [
+    "# The A108628 half-index boundary",
+    "",
+    "**Status:** the complete offset-one cubic tower is a direct corollary of",
+    "Straub's published multivariate theorem; the first half-index conjecture is",
+    "proved here; three higher-power half-index congruences remain open",
+    "",
+    "Let",
+    ""
+  ],
+  "chalu72/open-math-agents": [],
+  "thatnealpatel/proofs": [],
+  "openai/math": []
+}
