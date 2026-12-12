@@ -1,0 +1,6 @@
+depth 1 scale exponent 17 starting pair 20 bits; ending at 1; all inequalities certified
+depth 10 scale exponent 62 starting pair 65 bits; ending at 1; all inequalities certified
+depth 25 scale exponent 137 starting pair 140 bits; ending at 1; all inequalities certified
+depth 50 scale exponent 262 starting pair 265 bits; ending at 1; all inequalities certified
+depth 100 scale exponent 512 starting pair 515 bits; ending at 1; all inequalities certified
+depth 250 scale exponent 1262 starting pair 1265 bits; ending at 1; all inequalities certified
