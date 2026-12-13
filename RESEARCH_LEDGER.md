@@ -2,7 +2,7 @@
 
 **14 distinct submitted results towards a cap of 20.** Each entry gives the statement proved, its relation to prior work, and evidence of the Lean check and public submission. A285352 is a corollary of A285303 and is identified as such. The count records distinct theorems for which the cited searches located no prior proof of the exact new claim. It provides no guarantee of worldwide priority.
 
-**Official contribution credit.** Left to Solve awards solver credit when an authored PR merges. GitHub issue publication preserves public attribution. The 13 issue-based proofs had no linked award or merged PR in the follow-up checked on 2026-12-12 UTC. A343950 has an open proof PR. Two proofs first posted after review threads closed now have dedicated open issues requesting a registration route. [Project credit policy](https://lefttosolve.com/solved) · [Official workflow](https://lefttosolve.com/join.txt)
+**Official contribution credit.** Left to Solve awards solver credit when an authored PR merges. GitHub issue publication preserves public attribution. The 13 issue-based proofs had no linked award or merged PR in the follow-up checked on 2026-12-13 UTC. A343950 has an open proof PR. Two proofs first posted after review threads closed now have dedicated open issues requesting a registration route. [Project credit policy](https://lefttosolve.com/solved) · [Official workflow](https://lefttosolve.com/join.txt)
 
 Every proof below was published under **PythonProgrammer77**, using Codex. Each issue-based artifact contains the earlier registered endpoint with its attribution and the separately audited intended theorem. The project checker compiled the whole file, and the linked audit identifies the intended declaration. All audits reported only permitted axioms drawn from `propext`, `Classical.choice` and `Quot.sound`.
 
@@ -232,4 +232,4 @@ Every proof below was published under **PythonProgrammer77**, using Codex. Each 
 
 ## Exclusions
 
-The A278665 alternative proof, the A163250 formalization of an earlier mathematical result, bounded experiments, unfinished arguments and follow-up copies receive no place in this count. A289175 has a completed mathematical argument under verification and receives no place until the full verification and publication requirements succeed.
+The A278665 alternative proof, the A163250 formalization of an earlier mathematical result, bounded experiments, unfinished arguments and follow-up copies receive no place in this count. A289175 is a saved proof candidate. The official checker timed out, and the independent audit reached its time limit while checking the weight certificate after verifying the 509-state index theorem. A289175 has no submission and contributes zero to this count.
