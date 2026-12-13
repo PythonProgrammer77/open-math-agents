@@ -67,3 +67,28 @@ python3 verify_m22_107.py --case 22-107 --proof independent-high-sat/22-107-13-4
 ```
 
 The other local certificates are individually xz-compressed. Decompress before supplying their paths to the same verifier. The certificate generator contains each uncompressed SHA-256.
+
+## Degree histogram and correlation census
+
+```sh
+c++ -O3 -std=c++20 noadj_histograms.cpp -o noadj_histograms
+./noadj_histograms noadj-histograms-sharp.tsv sharp21
+python3 check_histograms.py noadj-histograms-sharp.tsv --maximum21 100
+python3 degree_pairs.py noadj-histograms-sharp.tsv degree-pair-certs.json --verify
+python3 exact_degree_pairs.py degree-pair-certs.json degree-exact.tsv --trees degree-pair-trees.json
+python3 trace_integer.py degree-pair-certs.json degree-pair-trees.json
+python3 histogram_union.py
+```
+
+The initial LP/MIP discovery uses HiGHS. All displayed verifications above use exact integer or rational arithmetic without HiGHS and without a SAT solver. Replaying the source lemmas' DRAT certificates separately uses the supplied checker. The directed-face package contains the independent catalog reconstructions and the rational primal and dual moment checks. The live crossing pilot at one fixed pair of 100-edge donors reached UNKNOWN after 45 seconds. Its CNF hash and construction are recorded [in the pilot](extremal-glue/0-0.json).
+
+For the stronger degree-19 and degree-20 receivers, replay the verifiers in their two subdirectories before running the following checks. Both use Python's standard library.
+
+```sh
+python3 receiver_supply.py
+python3 pooled/verify_four_donors.py pooled/four-donor-family-abstract-dual.json
+python3 verify_extremal_stars.py --help
+python3 learn_star_cuts.py independent-high-examples.g6 star-learning-0-0 --a 0 --b 0 --check
+```
+
+The unconditional coverage theorem has its [own compiler and pinned Mathlib instructions](coverage/coverage.md).

@@ -1,0 +1,4 @@
+include degree 19 False enforce distinct receivers False survivors 363 by far count [(0, 119), (1, 141), (2, 90), (3, 13)]
+include degree 19 True enforce distinct receivers False survivors 350 by far count [(0, 119), (1, 137), (2, 83), (3, 11)]
+include degree 19 False enforce distinct receivers True survivors 357 by far count [(0, 118), (1, 139), (2, 88), (3, 12)]
+include degree 19 True enforce distinct receivers True survivors 343 by far count [(0, 118), (1, 134), (2, 81), (3, 10)]

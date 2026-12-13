@@ -1,0 +1,15 @@
+sum85-48-13-1 VERIFIED, 11466 variables, 43923 clauses
+sum85-49-13-1 VERIFIED, 11570 variables, 44244 clauses
+sum85-48-12-1 VERIFIED, 10847 variables, 43083 clauses
+sum85-48-12-2 VERIFIED, 10871 variables, 43148 clauses
+sum85-48-12-3 VERIFIED, 10875 variables, 43268 clauses
+sum85-48-12-4 VERIFIED, 10851 variables, 43189 clauses
+sum85-48-12-5 VERIFIED, 10855 variables, 43302 clauses
+sum85-48-12-6 VERIFIED, 10875 variables, 43258 clauses
+sum85-48-12-7 VERIFIED, 10879 variables, 43371 clauses
+sum85-48-12-8 VERIFIED, 10875 variables, 43258 clauses
+sum85-48-12-9 VERIFIED, 11019 variables, 43690 clauses
+sum85-48-12-10 VERIFIED, 10931 variables, 43628 clauses
+sum85-48-12-11 VERIFIED, 11395 variables, 44613 clauses
+sum85-48-12-12 VERIFIED, 10915 variables, 43187 clauses
+All 14 85-degree-sum core cases verified.

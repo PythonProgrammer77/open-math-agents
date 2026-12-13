@@ -1,0 +1,3 @@
+edge mass 903 triangle mass 2860 quartet mass 2406 root masses {100: Fraction(64, 1), 99: Fraction(20, 1)}
+exact empirical links 39 minimum forbidden-adjacent and flag constraints passed
+triangles by valency [(0, '0'), (1, '2'), (2, '300'), (3, '1210'), (4, '1348')]

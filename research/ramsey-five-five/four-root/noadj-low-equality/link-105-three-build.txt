@@ -1,0 +1,1 @@
+22-105-three VERIFIED, 6335 variables and 29200 clauses

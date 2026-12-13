@@ -1,0 +1,7 @@
+# An unconditional four-clique and its fifteen root cells
+
+`RamseyQuartetCoverage.coverage_43` takes a simple graph on exactly 43 vertices and the hypotheses that the graph and its complement are five-clique-free. It returns an orientation, an actual four-vertex clique in it, and a partition of all 39 exterior vertices by their adjacency to this clique. The index set comprises its 15 proper subsets. Every exterior vertex has a unique index, and the sum of the fiber cardinalities is 39. An index may have an empty fiber.
+
+The recurrence for two-color Ramsey upper bounds first gives a four-clique of either color on any 20 vertices. If any vertex were adjacent to the entire chosen four-clique, inserting it would give a five-clique. The finite-set fiber identity then counts the exterior. All three steps use Mathlib’s `SimpleGraph`, `IsNClique` and `Finset` directly. Only two Mathlib modules are imported. The first-line `module` directive permits Lean to load their exported interfaces.
+
+The check uses Lean 4.33.1, compiler commit `819816b2e0a3bf405af45ae5c7af2491d8f5bee6`, with Mathlib commit `0df444a360eaa60ab8c11dca51a86af692955474`. With `lean` pointing to that compiler and `RAMSEY_LEAN_PROJECT` pointing to a checkout with those precompiled Mathlib and package files, run `python3 check.py`. It invokes a single Lean elaborator thread. `coverage-check.txt` is the captured compiler output.

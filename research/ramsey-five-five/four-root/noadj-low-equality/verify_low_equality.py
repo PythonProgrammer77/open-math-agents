@@ -99,7 +99,7 @@ def automorphisms(g, perm=()):
         if y not in perm and len(g[x]) == len(g[y]) and all((j in g[x]) == (v in g[y]) for j, v in enumerate(perm)):
             yield from automorphisms(g, perm + (y,))
 
-def build(core):
+def build(core, target=96):
     f = CNF()
     c = len(core)
     q = range(4)
@@ -126,9 +126,13 @@ def build(core):
             f.add(*(e[u, v] for v in q if v != omit))
     for v in range(1, 4):
         f.bounds([e[v, u] for u in s], 10, c)
-        if c == 12:
+        if c == 12 and target == 96:
             f.add(*(-e[v, u] for u in link))
-    f.bounds([e[v, u] for v in q for u in s], 48, 48)
+    total = 2 * target - 144
+    f.bounds([e[v, u] for v in q for u in s], total, total)
+    if target == 95:
+        full_rows = [f.both(f.both(e[0, w], e[1, w]), f.both(e[2, w], e[3, w])) for w in s]
+        f.bounds(full_rows, 0, 2)
 
     for group in (range(1, 4), range(4 + c, 20)):
         for u, v in zip(group, list(group)[1:]):
@@ -158,10 +162,11 @@ def digest(data):
 def main():
     p = argparse.ArgumentParser()
     p.add_argument('--catalog', type=Path, required=True)
+    p.add_argument('--target', type=int, choices=(95, 96), default=96)
     p.add_argument('--checker', type=Path, required=True)
     p.add_argument('--build-proofs', type=Path, help='optional path to CaDiCaL when regenerating the proof archive')
     args = p.parse_args()
-    manifest_path = HERE / 'manifest.json'
+    manifest_path = HERE / ('manifest.json' if args.target == 96 else 'manifest-95.json')
     manifest = json.loads(manifest_path.read_text()) if not args.build_proofs else {'catalog': {}, 'cases': {}}
     with TemporaryDirectory() as tmp:
         tmp = Path(tmp)
@@ -176,8 +181,8 @@ def main():
             rows = raw.splitlines()
             assert len(rows) == {13: 1, 12: 12}[c]
             for idx, row in enumerate(rows, 1):
-                tag = f'{c}-{idx}'
-                f = build(decode(row))
+                tag = ('' if args.target == 96 else '95-') + f'{c}-{idx}'
+                f = build(decode(row), args.target)
                 f.save(cnf)
                 path = HERE / 'proofs' / (tag + '.drat.gz')
                 if args.build_proofs:

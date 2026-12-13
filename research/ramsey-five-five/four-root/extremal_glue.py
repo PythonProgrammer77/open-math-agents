@@ -22,7 +22,7 @@ def size(f,values,lo,hi):
     f.exact(values+[f.fresh() for _ in range(hi-lo)],hi)
 
 
-def build(A,B):
+def build(A,B,one_exception=False):
     n=21;f=Formula();ends=range(n)
     for g in (A,B):
         assert len(g)==n and sum(v.bit_count() for v in g)==200
@@ -47,6 +47,27 @@ def build(A,B):
             for a,b in zip(rows[i],rows[j]):
                 z=f.fresh();f.clauses.append([-a,-b,z]);inter.append(z)
             size(f,inter,0,cap)
+    if one_exception:
+        # Degree histogram 20^1 21^42 in red. The good root has local sum 200,
+        # so the exceptional vertex has to be on the blue shore.
+        exception=[f.fresh() for _ in ends]
+        f.exact(exception,1)
+        for i in ends:f.exact(M[i],20-A[i].bit_count())
+        for j in ends:f.exact([M[i][j] for i in ends]+[exception[j]],1+B[j].bit_count())
+        # Every pair of high vertices on one shore is an opposite-color edge.
+        # Its own-color common neighborhood is a (3,5) graph on at most 13 vertices,
+        # and high pairs within this clique form a matching.
+        for g,rows in ((A,M),(B,[[-M[i][j] for i in ends] for j in ends])):
+            high=[i for i in ends if g[i].bit_count()>=10];marked={}
+            for i,j in combinations(high,2):
+                common=sum(k!=i and k!=j and not((g[i]|g[j])>>k&1) for k in ends);flags=[]
+                for a,b in zip(rows[i],rows[j]):
+                    v=f.fresh();flags.append(v);f.clauses.extend([[a,b,v],[-a,-v],[-b,-v]])
+                size(f,flags,0,13-common);indicator=f.fresh();marked[i,j]=indicator
+                lim=len(f.clauses);size(f,flags,0,9-common)
+                for clause in f.clauses[lim:]:clause.append(indicator)
+            for i in high:
+                for p,q in combinations([v for edge,v in marked.items() if i in edge],2):f.clauses.append([-p,-q])
     return f,M
 
 
@@ -67,12 +88,18 @@ def main():
     ap=argparse.ArgumentParser();ap.add_argument('examples',type=Path);ap.add_argument('out',type=Path)
     ap.add_argument('--a',type=int,required=True);ap.add_argument('--b',type=int,required=True)
     ap.add_argument('--solver',type=Path);ap.add_argument('--checker',type=Path);ap.add_argument('--seconds',type=int,default=30)
-    z=ap.parse_args();data=z.examples.read_text().splitlines();A,B=[graph6(data[i]) for i in (z.a,z.b)]
-    folder=z.out;folder.mkdir(exist_ok=True);stem=folder/f'{z.a}-{z.b}';cnf=stem.with_suffix('.cnf');proof=stem.with_suffix('.drat');f,M=build(A,B)
+    ap.add_argument('--one-exception',action='store_true');ap.add_argument('--star',type=Path);z=ap.parse_args();data=z.examples.read_text().splitlines();A,B=[graph6(data[i]) for i in (z.a,z.b)]
+    folder=z.out;folder.mkdir(exist_ok=True);stem=folder/(f'{z.a}-{z.b}'+('-S1' if z.one_exception else '')+('-star' if z.star else ''));cnf=stem.with_suffix('.cnf');proof=stem.with_suffix('.drat');f,M=build(A,B,z.one_exception)
+    if z.star:
+        lines=json.loads(z.star.read_text())['crossings']
+        assert len(lines)==21 and all(len(row)==21 for row in lines)
+        for i,row in enumerate(lines):
+            for j,char in enumerate(row):
+                if char!='?':f.clauses.append([M[i][j] if char=='1' else -M[i][j]])
     with cnf.open('w') as w:
         print('p cnf',f.variables,len(f.clauses),file=w)
         for row in f.clauses:print(*row,0,file=w)
-    info={'donors':[z.a,z.b],'crossing_colors':441,'variables':f.variables,'clauses':len(f.clauses),'cnf_sha256':sha256(cnf.read_bytes()).hexdigest()}
+    info={'donors':[z.a,z.b],'crossing_colors':441,'one_exception':z.one_exception,'fixed_stars':bool(z.star),'variables':f.variables,'clauses':len(f.clauses),'cnf_sha256':sha256(cnf.read_bytes()).hexdigest()}
     if z.solver:
         proc=subprocess.run([str(z.solver),'-q','-t',str(z.seconds),str(cnf),str(proof)],capture_output=True,text=True)
         if proc.returncode==10:

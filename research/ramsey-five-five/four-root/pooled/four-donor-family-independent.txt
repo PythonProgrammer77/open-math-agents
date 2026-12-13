@@ -1,0 +1,2 @@
+ordinary views 48 allowed fully labeled quartet assignments 12448 highest charge 0
+donor charges [(100, '163/4'), (100, '163/4'), (99, '-37/2'), (99, '367/8')] special price -15/4 positive overall target 2481/2

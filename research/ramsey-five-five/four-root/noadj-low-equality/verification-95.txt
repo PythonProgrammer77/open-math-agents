@@ -1,0 +1,14 @@
+95-13-1 VERIFIED, 7488 variables, 28574 clauses
+95-12-1 VERIFIED, 7109 variables, 28686 clauses
+95-12-2 VERIFIED, 7133 variables, 28751 clauses
+95-12-3 VERIFIED, 7137 variables, 28871 clauses
+95-12-4 VERIFIED, 7113 variables, 28792 clauses
+95-12-5 VERIFIED, 7117 variables, 28905 clauses
+95-12-6 VERIFIED, 7137 variables, 28861 clauses
+95-12-7 VERIFIED, 7141 variables, 28974 clauses
+95-12-8 VERIFIED, 7137 variables, 28861 clauses
+95-12-9 VERIFIED, 7281 variables, 29293 clauses
+95-12-10 VERIFIED, 7193 variables, 29231 clauses
+95-12-11 VERIFIED, 7657 variables, 30216 clauses
+95-12-12 VERIFIED, 7177 variables, 28790 clauses
+All 13 marked donor cases verified.

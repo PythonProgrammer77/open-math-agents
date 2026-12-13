@@ -1,0 +1,12 @@
+All canonical histograms: 44528
+total_slack 43798
+individual_degrees 3
+degree_sum 9
+degree_pair_dual 177
+degree_pair_integer 47
+all_even 6
+triangle_residue 37
+colored_deficit 6
+OPEN 445
+Open by number of far vertices: {0: 153, 1: 175, 2: 104, 3: 13}
+Integer-negative branch nodes independently enumerated: 6413

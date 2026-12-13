@@ -1,0 +1,14 @@
+{
+  "donors": [
+    0,
+    0
+  ],
+  "crossing_colors": 441,
+  "one_exception": false,
+  "fixed_stars": true,
+  "variables": 24819,
+  "clauses": 150944,
+  "cnf_sha256": "6daf3351509703abfd6fae1d5e22bfeed50a278669ab4ecbf554650ddef2bf49",
+  "result": "verified UNSAT",
+  "proof_sha256": "897b3bd95bb2200dfede640fa8fe72767dbdee8132fe5e364c67d2fa1d5fcbd7"
+}

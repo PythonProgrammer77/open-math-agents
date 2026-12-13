@@ -1,0 +1,3 @@
+0 0 verified complete five-sets 131434 still unassigned crossings 289
+0 1 verified complete five-sets 131434 still unassigned crossings 289
+1 1 verified complete five-sets 131434 still unassigned crossings 289

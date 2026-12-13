@@ -1,0 +1,3 @@
+extremal-stars/0-0 152 SAT
+extremal-stars/0-1 152 SAT
+extremal-stars/1-1 152 SAT

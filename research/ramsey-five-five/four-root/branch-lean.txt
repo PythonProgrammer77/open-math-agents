@@ -1,0 +1,5 @@
+'RamseyTwoExtremalLinks.secondary' depends on axioms: [propext, Quot.sound]
+'RamseyTwoExtremalLinks.mixed_even' depends on axioms: [propext, Quot.sound]
+'RamseyTwoExtremalLinks.slack' depends on axioms: [propext, Quot.sound]
+'RamseyTwoExtremalLinks.many_double_extrema' depends on axioms: [propext, Quot.sound]
+'RamseyTwoExtremalLinks.forces_double' depends on axioms: [propext, Quot.sound]

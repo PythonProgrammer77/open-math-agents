@@ -1,0 +1,24 @@
+star-learning-0-0/0 152 SAT
+iteration 0 smallest obstruction uses 22 marked crossing edges
+star-learning-0-0/1 152 SAT
+iteration 1 smallest obstruction uses 25 marked crossing edges
+star-learning-0-0/2 152 SAT
+iteration 2 smallest obstruction uses 16 marked crossing edges
+star-learning-0-0/3 152 SAT
+iteration 3 smallest obstruction uses 17 marked crossing edges
+star-learning-0-0/4 152 SAT
+iteration 4 smallest obstruction uses 29 marked crossing edges
+star-learning-0-0/5 152 SAT
+iteration 5 smallest obstruction uses 21 marked crossing edges
+star-learning-0-0/6 152 SAT
+iteration 6 smallest obstruction uses 17 marked crossing edges
+star-learning-0-0/7 152 SAT
+iteration 7 smallest obstruction uses 10 marked crossing edges
+star-learning-0-0/8 152 SAT
+iteration 8 smallest obstruction uses 10 marked crossing edges
+star-learning-0-0/9 152 SAT
+iteration 9 smallest obstruction uses 19 marked crossing edges
+star-learning-0-0/10 152 SAT
+iteration 10 smallest obstruction uses 27 marked crossing edges
+star-learning-0-0/11 152 SAT
+iteration 11 smallest obstruction uses 21 marked crossing edges

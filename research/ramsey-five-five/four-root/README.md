@@ -2,6 +2,18 @@
 
 A good coloring has no monochromatic five-clique. Every good coloring on 43 vertices would contain one of the configurations here. The published Ramsey interval remains 43 through 46. Excluding every compatible extension of these configurations would prove equality. [Angeltveit and McKay](https://doi.org/10.1002/jgt.70029)
 
+The [checked Lean theorem](coverage/coverage.md) produces an actual four-clique in one color, assigns each exterior vertex to its unique proper subset of the clique, and counts all 39 vertices. Some of the 15 cells may be empty. This part of the coverage proof is independent of graph catalogs and SAT certificates.
+
+| Guaranteed choice of root | Number surviving the indicated tests |
+| --- | ---: |
+| Four-clique selected by the reciprocal codegree sum | 8,511,630 population tables |
+| Four-clique with two adjacent high edges, after the published degree-24 test | 110,050,642 population tables |
+| Opposite high edges in a graph with no adjacent-high four-clique anywhere | 1,735,546 population tables |
+| Globally regular candidate, reciprocal-root table in the degree-20 color | 1,994 of 2,095 |
+| Globally regular candidate, reciprocal-root table in the degree-22 color | 11,535 of 11,772 |
+
+The first row can select a different clique from the next two. The bottom rows use a union of seven families of verified exclusions with overlaps removed. The degree-20 and degree-22 orientations describe the same regular-host problem. [Independent marked census](disjoint-audit.txt) · [Regular case ledger](remaining-summary.txt) · [Global degree restrictions in the opposite branch](extremal-root.md)
+
 ## Why the root is unavoidable
 
 Write c(e) for the number of common neighbors of an edge in its own color and h(e) for the number of monochromatic four-cliques containing it. The common-neighbor graph has no own-color triangle and no opposite-color five-clique. Its number of edges is h(e). Let T count all monochromatic triangles and put S = Σ(d(v)−21)² for the red degrees. Counting bichromatic wedges gives 2T = 5719 + S. The handshake lemma makes S positive and odd. Count both colors in every sum below. [McKay and Radziszowski](https://users.cecs.anu.edu.au/~bdm/papers/r55.pdf) · [Complete common-link catalogs](https://users.cecs.anu.edu.au/~bdm/data/ramsey.html)
@@ -74,3 +86,5 @@ For the displayed degree-20 pilot an integer point satisfies 1,002 rows on 1,025
 Every 43-vertex good graph whose degrees are even contains a monochromatic four-clique with two **adjacent** high edges. In the branch where this configuration is absent, every graph contains a vertex with 21 neighbors in each color, both of whose own-color neighborhoods attain the sharp maximum of **100 edges** for graphs with independent high-degree vertices. More precisely, if n vertices have degree 21 and b have degree 19 or 23, at least (n+11b)/2 vertices attain both maxima. Of 44,528 candidate degree histograms in a fixed global color orientation, 718 survive the stated incidence tests. The remaining two-shore problem has 441 unknown crossing colors for each admissible pair of complete 21-vertex neighborhoods. The full list of extremal donors is open. [Proof, counts and remaining theorem](extremal-root.md) · [Even-degree proof](disjoint-method.md) · [68-refutation reconstruction](m21-certificate.tar.gz)
 
 An independent census for the adjacent-heavy root gives 110,050,642 marked population tables after the degree-24 triangle profiles. If the graph has no adjacent-heavy root, the opposite-edge alternative gives 1,735,546 by its own population tests. Both counts precede full joint compatibility and use a different choice of root from the reciprocal-score census. The latest regular reciprocal-root filters exclude 207 distinct records, leaving 2,015 degree-20 and 11,645 degree-22 marked populations. These counts use a join on the stable IDs. [Branch census](disjoint-method.md) · [Regular census](remaining-summary.txt)
+
+The degree-correlation and triangle-residue tests reduce the opposite-only branch from 718 to **445** degree histograms, with a certificate or explicit integer witness at each solver stage. At the reciprocal root, also requiring compatible opposite-color triple loads in the different common links brings the regular record-level union to **338 exclusions**, leaving **1,994** degree-20 and **11,535** degree-22 marked populations. Separately, the two-color face moments force at least 1,388 monochromatic four-cliques in every regular candidate, including at least 621 in its degree-22 color. [Degree frontier](extremal-root.md) · [Regular union](remaining-summary.txt) · [Triple-load proofs](fusion/marked-loads.md) · [Face moments](fusion/face-moments.md)

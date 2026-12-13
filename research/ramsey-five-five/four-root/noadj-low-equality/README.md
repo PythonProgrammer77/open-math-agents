@@ -1,6 +1,6 @@
 # A heavy neighbor forced by a 96-edge degree-20 link
 
-In a red-blue coloring of the complete graph on 43 vertices with no monochromatic five-clique, call an edge heavy when it has at least ten common neighbors in its own color. Assume no monochromatic four-clique contains two adjacent heavy edges. If a red-degree-20 vertex lies in 96 red triangles, at least one of its red-heavy neighbors has ambient red degree at least 22. The colors may be exchanged.
+In a red-blue coloring of the complete graph on 43 vertices with no monochromatic five-clique, call an edge heavy when it has at least ten common neighbors in its own color. Assume no monochromatic four-clique contains two adjacent heavy edges. If a red-degree-20 vertex lies in 96 red triangles, at least one of its red-heavy neighbors has ambient red degree at least 22. The colors may be exchanged. In fact the four heavy neighbors have ambient red degree sum at least 86. At a 95-edge root with four heavy neighbors the sum is at least 83. [Degree-sum proof](degree-sums.md)
 
 Let \(u\) be the vertex and \(F\) its red neighborhood. Its heavy neighbors form an independent set in \(F\). Indeed, a red triangle containing two heavy edges at \(u\) extends to a red four-clique. In the triangle-free common-neighbor graph of either heavy edge, an isolated vertex would leave at least nine vertices inducing a triangle-free graph with independence number at most three, contrary to \(R(3,4)=9\). Thus there are at most four heavy neighbors. The separately certified 20-vertex local bound with at most three high vertices gives at most 95 edges. Hence there are four heavy neighbors \(Q\), forming a blue four-clique.
 
@@ -31,6 +31,8 @@ Take a pair \(q_i,q_j\) with identical neighborhoods in \(F\). Then \(J_{ij}=12\
 ## Consequence for two adjacent degree classes
 
 Suppose the ambient red degrees are 20 and 21, with \(2r\) degree-21 vertices \(H\). At degree 20 the host result and the separate 20-vertex local maximum give \(t_R\le95\), where \(t_R\) counts the red triangles at a vertex. The local bound on a 22-vertex link gives \(t_B\le105\). At degree 21 the two 21-vertex links each have at most 100 edges. Write \(s_v=|N_R(v)\cap H|\). Counting edges through the two neighborhoods gives \(t_R+t_B=201+s_v-r\) at degree 20 and \(200+s_v-r\) at degree 21. Hence \(r-s_v\ge1\) for every degree-20 vertex and \(r-s_v\ge0\) for every degree-21 vertex. The sum of these deficiencies is \(43r-21(2r)=r\), so \(r\ge43-2r\). Any such host therefore has at least 30 degree-21 vertices. The argument also applies to red degrees 21 and 22 after exchanging colors. This numerical consequence uses the separate certified local bounds at orders 20, 21, and 22.
+
+The corresponding finite restrictions for three-heavy links at orders 20, 21 and 22 include a four-heavy conclusion in both colors at any degree-20 vertex attaining both ceilings. [Three-heavy certificates and proofs](high-three.md)
 
 ## Reproduction
 

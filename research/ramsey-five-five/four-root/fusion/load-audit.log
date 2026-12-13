@@ -1,0 +1,10 @@
+degree earlier-excluded load-state count
+20 old-False test-EXCLUDED 25
+20 old-False test-OPEN 2055
+20 old-True test-EXCLUDED 2
+20 old-True test-OPEN 13
+22 old-False test-EXCLUDED 123
+22 old-False test-OPEN 11535
+22 old-True test-EXCLUDED 70
+22 old-True test-OPEN 44
+Every negative independently optimized exactly, and all positives checked against independently generated catalog flags.
