@@ -1,0 +1,2 @@
+(2, 2, 3, 3) all six graph-only maxima, actual selected matrices and blue-five-free projection verified
+(2, 3, 3, 3) all six graph-only maxima, actual selected matrices and blue-five-free projection verified

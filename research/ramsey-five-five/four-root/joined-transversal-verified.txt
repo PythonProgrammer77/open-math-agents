@@ -1,0 +1,1 @@
+10 possible minimal overlap vectors; 1345 integer variables; 2714 verified rows

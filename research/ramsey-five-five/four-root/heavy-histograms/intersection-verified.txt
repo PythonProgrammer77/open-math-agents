@@ -1,0 +1,2 @@
+290 histograms remain after both tests; {0: 107, 1: 114, 2: 66, 3: 3}
+Exclusions (integer stage, book stage): {(False, True): 29, (True, False): 1, (True, True): 1}

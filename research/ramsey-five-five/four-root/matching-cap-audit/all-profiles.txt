@@ -1,0 +1,4 @@
+remaining (2, 2, 3, 3) (1, 1, 1, 1, 1, 2) feasible True states 6
+remaining (2, 3, 3, 3) (1, 1, 1, 2, 2, 2) feasible True states 10
+entire ordered-capacity grid 2149 four-label profiles 1551 failures inherited from maximal obstructions 596
+exactly two graph-feasible failures of the four-label condition; additional cap01=0 check (False, 46)

@@ -1,0 +1,2 @@
+apply independent degree-24 set: False input 8511630 matched 8465118 excluded 46512 frames 884
+apply independent degree-24 set: True input 7778445 matched 7734903 excluded 43542 frames 760

@@ -1,0 +1,2 @@
+all sorted size vectors 35 labeled deficient capacity profiles 598 maximal ordered profiles 60 maximal profile orbits 28
+independent direct edge/matching clauses {'UNSAT': 26, 'SAT': 2} and all supplied 28 statuses agree

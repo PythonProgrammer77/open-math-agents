@@ -1,0 +1,1 @@
+8511630 population tables; 8465118 have a four-label witness at their threshold; 46512 tables in 884 frames need score checks

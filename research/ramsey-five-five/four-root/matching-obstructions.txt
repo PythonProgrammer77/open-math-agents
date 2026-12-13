@@ -1,0 +1,3 @@
+maximal forbidden label-capacity orbits 28 {'UNSAT': 26, 'SAT': 2}
+all labeled ordered-size maximal cases 60
+smallest counterexample (2, 2, 3, 3) (1, 1, 1, 1, 1, 2) 19 red edges

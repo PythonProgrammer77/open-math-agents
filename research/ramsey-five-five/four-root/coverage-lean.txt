@@ -1,0 +1,14 @@
+Coverage.lean:15:0: warning: automatically included section variable(s) unused in theorem `RamseyFourRootCoverage.singleton_in`:
+  [DecidableEq V]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [DecidableEq V] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+Coverage.lean:28:0: warning: automatically included section variable(s) unused in theorem `RamseyFourRootCoverage.mono`:
+  [DecidableEq V]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [DecidableEq V] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+'RamseyFourRootCoverage.four' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RamseyFourRootCoverage.coverage_43' depends on axioms: [propext, Classical.choice, Quot.sound]

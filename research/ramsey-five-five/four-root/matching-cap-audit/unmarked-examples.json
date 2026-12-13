@@ -1,0 +1,126 @@
+[
+ {
+  "s": [
+   2,
+   2,
+   3,
+   3
+  ],
+  "cap": [
+   1,
+   1,
+   1,
+   1,
+   1,
+   2
+  ],
+  "status": "SAT",
+  "work": 6,
+  "sources": [
+   {
+    "order": 6,
+    "index": 23,
+    "graph6": "EC\\o",
+    "maximum_matching": 1,
+    "matrix": 3
+   },
+   {
+    "order": 7,
+    "index": 12,
+    "graph6": "F?KuW",
+    "maximum_matching": 1,
+    "matrix": 9
+   },
+   {
+    "order": 7,
+    "index": 23,
+    "graph6": "F?`zo",
+    "maximum_matching": 1,
+    "matrix": 56
+   },
+   {
+    "order": 7,
+    "index": 23,
+    "graph6": "F?`zo",
+    "maximum_matching": 1,
+    "matrix": 7
+   },
+   {
+    "order": 7,
+    "index": 23,
+    "graph6": "F?`zo",
+    "maximum_matching": 1,
+    "matrix": 56
+   },
+   {
+    "order": 8,
+    "index": 51,
+    "graph6": "G?`zro",
+    "maximum_matching": 2,
+    "matrix": 504
+   }
+  ]
+ },
+ {
+  "s": [
+   2,
+   3,
+   3,
+   3
+  ],
+  "cap": [
+   1,
+   1,
+   1,
+   2,
+   2,
+   2
+  ],
+  "status": "SAT",
+  "work": 10,
+  "sources": [
+   {
+    "order": 7,
+    "index": 12,
+    "graph6": "F?KuW",
+    "maximum_matching": 1,
+    "matrix": 9
+   },
+   {
+    "order": 7,
+    "index": 23,
+    "graph6": "F?`zo",
+    "maximum_matching": 1,
+    "matrix": 7
+   },
+   {
+    "order": 7,
+    "index": 23,
+    "graph6": "F?`zo",
+    "maximum_matching": 1,
+    "matrix": 56
+   },
+   {
+    "order": 8,
+    "index": 51,
+    "graph6": "G?`zro",
+    "maximum_matching": 2,
+    "matrix": 365
+   },
+   {
+    "order": 8,
+    "index": 51,
+    "graph6": "G?`zro",
+    "maximum_matching": 2,
+    "matrix": 504
+   },
+   {
+    "order": 8,
+    "index": 51,
+    "graph6": "G?`zro",
+    "maximum_matching": 2,
+    "matrix": 504
+   }
+  ]
+ }
+]

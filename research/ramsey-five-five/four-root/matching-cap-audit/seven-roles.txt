@@ -1,0 +1,11 @@
+seven fixed (n,h) strata with a 2 by 3 matrix of maximum matching at most one
+(7, 7) [1, 2, 4, 8, 16, 32]
+(8, 8) [1, 2, 4, 8, 16, 32]
+(9, 10) [1, 2, 4, 8, 16, 32]
+(9, 17) [7, 56]
+(10, 12) [1, 2, 4, 8, 16, 32]
+(11, 15) [1, 2, 4, 8, 16, 32]
+(12, 20) [1, 2, 4, 8, 16, 32]
+union of 8 labeled matrices [1, 2, 4, 7, 8, 16, 32, 56] each has a zero row
+verified actual six-donor counterexample [2, 2, 3, 3] [1, 1, 1, 1, 1, 2] 18 red edges
+verified actual six-donor counterexample [2, 3, 3, 3] [1, 1, 1, 2, 2, 2] 22 red edges

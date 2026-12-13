@@ -1,0 +1,1 @@
+525 colored degree/star types; {'tighter': 71, 'other': 438, 'inadmissible': 16}

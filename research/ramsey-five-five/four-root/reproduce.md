@@ -109,3 +109,16 @@ c++ -O3 -std=c++20 joined_roots.cpp -o joined_roots
 ./joined_roots matching-frames.tsv joint-histograms.tsv regenerated-joined.tsv marked-local-maxima.tsv
 python3 joined_model.py 21,21,21,21 3,3,4,4 12,9,9,9,9,11 0,1,42,0,0 joined-S1-max.json --marked-maxima --verify
 ```
+
+## Exact matching characterization and population weights
+
+The score-certificate archive contains the complete primary catalogs, solver inputs and independent verifiers. The separate threshold proof archive contains the 884 binary DRATs. All 884 formulas can be regenerated from the same small catalogs.
+
+```sh
+c++ -O3 -std=c++20 reciprocal_groups.cpp -o reciprocal_groups
+./reciprocal_groups frames.tsv link-roles.tsv four-root-h24.tsv transversal-audit/score-loss.tsv reciprocal-pending.tsv
+./reciprocal_groups frames.tsv link-roles.tsv four-root-h24.tsv transversal-audit/score-loss.tsv reciprocal-24-pending.tsv edgeless24
+python3 audit_reciprocal_counts.py transversal-audit/score-loss.tsv
+python3 reciprocal_replay.py catalogs transversal-audit reciprocal-pending.tsv reciprocal-threshold-certificate.tar.gz --checker ./drat-trim --verify
+python3 transversal_model.py joined-S1-max.json transversal-audit/capacities.tsv joined-transversal.json --verify
+```

@@ -1,0 +1,12 @@
+cases 15 {'UNSAT': 15}
+cases 30 {'UNSAT': 30}
+cases 45 {'UNSAT': 45}
+cases 60 {'UNSAT': 60}
+cases 75 {'UNSAT': 75}
+cases 90 {'UNSAT': 90}
+cases 105 {'UNSAT': 105}
+cases 120 {'UNSAT': 120}
+cases 135 {'UNSAT': 135}
+cases 150 {'UNSAT': 150}
+cases 165 {'UNSAT': 165}
+all 165 cases {'UNSAT': 165} denominator 5354228880

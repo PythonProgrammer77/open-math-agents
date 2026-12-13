@@ -1,0 +1,4 @@
+state frames_by_minS population_tables
+-1 0 0
+0 2037 46512
+1 0 0

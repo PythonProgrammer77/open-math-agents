@@ -1,0 +1,6 @@
+TransversalCover.lean:32:2: warning: Try `simp at h` instead of `simpa using h`
+
+Note: This linter can be disabled with `set_option linter.unnecessarySimpa false`
+'RamseyTransversal.correct_size' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RamseyTransversal.fits_every_pair' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RamseyTransversal.projected_graph' depends on axioms: [propext, Classical.choice, Quot.sound]

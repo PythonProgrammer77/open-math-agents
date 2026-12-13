@@ -8,4 +8,16 @@
 (0, 17, 21, 4, 1) excluded at red deficit 5 after 861 verified nodes
 (1, 3, 37, 0, 2) excluded at red deficit 2 after 5 verified nodes
 319 integral models for distinct degree histograms; far-degree split {0: 108, 1: 128, 2: 79, 3: 4}
+525 colored degree/star types; {'tighter': 71, 'other': 438, 'inadmissible': 16}
+321 histograms; 360 site-deficit systems; 291 retained {0: 107, 1: 115, 2: 66, 3: 3}
+290 histograms remain after both tests; {0: 107, 1: 114, 2: 66, 3: 3}
+Exclusions (integer stage, book stage): {(False, True): 29, (True, False): 1, (True, True): 1}
+(0, 1, 42, 0, 0) 3 INTEGER_MODEL
+(0, 3, 40, 0, 0) 4 INTEGER_MODEL
+(0, 5, 38, 0, 0) 5 INTEGER_MODEL
+(0, 7, 36, 0, 0) 9 INTEGER_MODEL
+(0, 9, 34, 0, 0) 10 INTEGER_MODEL
+(0, 11, 32, 0, 0) 11 INTEGER_MODEL
+(0, 13, 30, 0, 0) 15 INTEGER_MODEL
+All heavy-marked triangle identities held on 40 directly counted colored graphs.
 All archived histograms and certificate ledgers matched.
