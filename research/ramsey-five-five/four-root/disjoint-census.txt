@@ -1,0 +1,3 @@
+branch frames population_tables local_regular20 local_regular22
+opposite_no_adjacent_anywhere 8126 1735546 6116 459
+adjacent 460252 121244244 113397 29559

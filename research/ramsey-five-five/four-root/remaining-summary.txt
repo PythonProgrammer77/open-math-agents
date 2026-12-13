@@ -1,4 +1,4 @@
-degree initial interval matrix fusion exterior secondary unique_excluded remaining
-20 2095 0 15 0 1 65 78 2017
-22 11772 34 83 14 11 0 125 11647
-The five exclusion columns overlap. Rows are marked populations up to root permutation.
+degree initial interval matrix fusion exterior secondary joint_secondary unique_excluded remaining
+20 2095 0 15 0 2 65 3 80 2015
+22 11772 34 83 14 13 0 0 127 11645
+The exclusion columns overlap. Rows are marked populations up to root permutation.

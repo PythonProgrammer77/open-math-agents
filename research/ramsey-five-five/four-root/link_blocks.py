@@ -12,10 +12,12 @@ def members(row):
 def count(g,a,b):
     n=sum((g[i]&b).bit_count() for i in members(a))
     return n//2 if a==b else n
-def generate(source):
+def generate(source, start=6):
     out=set()
-    for n in range(6,14):
-        for line in (source/f"r35_{n}.g6").read_text().splitlines():
+    for n in range(start,14):
+        filename=source/f"r35_{n}.g6"
+        words=filename.read_text().splitlines() if n!=2 or filename.exists() else ["A?","A_"]
+        for line in words:
             g=graph6(line)
             for a,b in permutations(range(n),2):
                 if not g[a]>>b&1:continue
@@ -28,4 +30,4 @@ def generate(source):
                 out.add((n,1+X.bit_count(),1+Y.bit_count(),h,*ds))
     print("codegree deg_first deg_second h PP PX PY XY")
     for item in sorted(out):print(*item)
-if __name__=="__main__":generate(Path(sys.argv[1]))
+if __name__=="__main__":generate(Path(sys.argv[1]),int(sys.argv[2]) if len(sys.argv)>2 else 6)

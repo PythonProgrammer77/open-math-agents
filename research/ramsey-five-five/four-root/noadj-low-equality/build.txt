@@ -1,0 +1,14 @@
+13-1 VERIFIED, 7450 variables, 28464 clauses
+12-1 VERIFIED, 7073 variables, 28585 clauses
+12-2 VERIFIED, 7097 variables, 28650 clauses
+12-3 VERIFIED, 7101 variables, 28770 clauses
+12-4 VERIFIED, 7077 variables, 28691 clauses
+12-5 VERIFIED, 7081 variables, 28804 clauses
+12-6 VERIFIED, 7101 variables, 28760 clauses
+12-7 VERIFIED, 7105 variables, 28873 clauses
+12-8 VERIFIED, 7101 variables, 28760 clauses
+12-9 VERIFIED, 7245 variables, 29192 clauses
+12-10 VERIFIED, 7157 variables, 29130 clauses
+12-11 VERIFIED, 7621 variables, 30115 clauses
+12-12 VERIFIED, 7141 variables, 28689 clauses
+All 13 marked donor cases verified.

@@ -1,0 +1,1 @@
+n 24 all 352366 independent-high by edges minimum induced heavy edges 32 attained 2 first one-based indices 64726 64727

@@ -1,0 +1,5 @@
+canonical orientations (at most 451 edges) 44528
+1 43798
+2 3
+3 9
+4 718

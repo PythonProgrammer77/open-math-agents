@@ -67,10 +67,26 @@
 6147 block [1, 15, 6, 1, 15, 15], integer contradiction margin 11967415358091840
 6147 block [1, 15, 6, 4, 15, 15], integer contradiction margin 163645151949812160
 6147 population, degree 22, triple [3, 3, 3, 3], pair [8, 8, 12, 12, 8, 11], 225 score-admissible labeled cores, 225 five-free, 23/23 core orbits excluded
+6891 block [15, 1, 8, 15, 1, 56], integer contradiction margin 27791934420183840
+6891 block [15, 1, 8, 15, 2, 56], integer contradiction margin 5245096637476080
+6891 population, degree 22, triple [3, 3, 3, 4], pair [9, 10, 8, 11, 12, 8], 360 score-admissible labeled cores, 72 five-free, 2/2 core orbits excluded
+6898 block [15, 1, 8, 15, 1, 56], integer contradiction margin 9662970292980480
+6898 block [15, 1, 8, 15, 2, 56], integer contradiction margin 9662134194125280
+6898 population, degree 22, triple [3, 3, 3, 4], pair [9, 10, 8, 12, 11, 8], 360 score-admissible labeled cores, 72 five-free, 2/2 core orbits excluded
 7424 block [15, 1, 1, 1, 63, 511], integer contradiction margin 1070845776000000
 7424 block [15, 1, 1, 2, 63, 511], integer contradiction margin 1070845776000000
 7424 block [15, 1, 8, 1, 63, 511], integer contradiction margin 1070845776000000
 7424 block [15, 1, 8, 2, 63, 511], integer contradiction margin 1070845776000000
 7424 population, degree 20, triple [3, 3, 4, 4], pair [8, 8, 11, 12, 11, 8], 216 score-admissible labeled cores, 216 five-free, 4/4 core orbits excluded
-Combined methods exclude 76 unique populations: 73 previously surviving with a concrete triple-cell witness, 1 previously unresolved by the inner search, 2 already above its exclusion threshold.
-13867 population rows checked (2095 of degree 20 and 11772 of degree 22); 12 populations with complete dual-orbit certificates: {20: 1, 22: 11}
+9406 block [0, 1, 63, 63, 63, 10], integer contradiction margin 25567845624796560
+9406 block [0, 1, 63, 63, 63, 80], integer contradiction margin 36339813880371360
+9406 block [1, 1, 63, 63, 63, 10], integer contradiction margin 364298571497815200
+9406 block [1, 1, 63, 63, 63, 80], integer contradiction margin 25567747128455760
+9406 block [1, 8, 63, 63, 63, 10], integer contradiction margin 182171055278643840
+9406 block [1, 8, 63, 63, 63, 80], integer contradiction margin 422890939796435208
+9406 population, degree 20, triple [3, 3, 4, 4], pair [12, 8, 8, 8, 11, 11], 540 score-admissible labeled cores, 540 five-free, 6/6 core orbits excluded
+joint secondary four-clique row 4918 fully excluded after 288 check nodes and 0 complete candidate cores
+joint secondary four-clique row 5686 fully excluded after 19508 check nodes and 0 complete candidate cores
+joint secondary four-clique row 9479 fully excluded after 2165 check nodes and 0 complete candidate cores
+Combined methods exclude 81 unique populations: 77 previously surviving with a concrete triple-cell witness, 2 previously unresolved by the inner search, 2 already above its exclusion threshold.
+13867 population rows checked (2095 of degree 20 and 11772 of degree 22); 15 populations with complete dual-orbit certificates: {20: 2, 22: 13}

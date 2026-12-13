@@ -1,0 +1,5 @@
+n 18 all 1131626 independent-high by edges 50=326 51=29160 83=22100 84=464
+n 19 all 5933869 independent-high by edges 57=1 58=1 90=201
+n 20 all 521648 independent-high by edges 68=2016 69=213961
+n 21 all 16242 independent-high by edges 77=83 78=5940
+n 22 all 31206 independent-high by edges 88=3 89=92

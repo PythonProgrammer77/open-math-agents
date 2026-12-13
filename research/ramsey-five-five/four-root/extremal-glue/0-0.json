@@ -1,0 +1,12 @@
+{
+  "donors": [
+    0,
+    0
+  ],
+  "crossing_colors": 441,
+  "variables": 24819,
+  "clauses": 150792,
+  "cnf_sha256": "c0eca3df36dda1bcfeb6acd136bf3a738aef54ab20e3625d7f8bdd07fe4045ee",
+  "result": "UNKNOWN",
+  "seconds": 45
+}

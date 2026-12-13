@@ -1,0 +1,2 @@
+n 24 total 352366 minimum edges within degree-10+ vertices 32 attained 2 independent by edges {}
+sha256 83ca4028f206b2fa4315ef219b8c2c57c7835209673dd8183d8fb4353bd4fdd0

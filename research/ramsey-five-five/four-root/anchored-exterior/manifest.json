@@ -14,7 +14,10 @@
     2845,
     3043,
     6147,
-    7424
+    6891,
+    6898,
+    7424,
+    9406
   ],
   "secondary_ids": [
     2924,
@@ -83,6 +86,11 @@
     12897,
     13183
   ],
+  "joint_additional_ids": [
+    4918,
+    5686,
+    9479
+  ],
   "catalog_sha256": {
     "r35_3.g6": "1253627ea234419487dd90660025bdd5057eeda4aef768cc95bc76f10a564816",
     "r35_4.g6": "654cd1336b6ef4c61c10055c3c429cf3ea07b7a13edea46d96deb815458eac1e",
@@ -100,9 +108,11 @@
     "r44_17.g6": "23f8802eed6281e1b40c7ec157f687d67624c6a327a513b003bce93e33e9214c"
   },
   "files_sha256": {
-    "population-status.tsv": "e0c2aabb5b010291c01b839acd726b3379f4de5779a8c20435cc203058029c1c",
+    "population-status.tsv": "dafe91f2e23645805c8fa557acc8722a0018b839cac8ec37046fa1ec906f3139",
     "secondary-budget.tsv": "f00057c8016cc8e0fa2451ef14ee9f09d12ded011e4906fc5a79fdf04ce5f6a7",
     "role-matrices.tsv": "1939f245a423542f35b2c06b06d9adf854e0f364b3a6d094f9aae6f30516475b",
+    "joint-core-20.tsv": "07b266f1a35b0b25355ef6dd270fff931b9e2921a4b63a8ad79b4819ced8b908",
+    "joint-core-22.tsv": "01578612a564923a496d96adcc8bc5190b8e0568fb60555a9f54a4249605e5b0",
     "certificates/455.json": "7683a2e93347b1f52fef30d1a3be117b513928090dca0d410f09115b59fae6d5",
     "certificates/2039.json": "64bc8db44d6235a753579f6f41f1dd60250d2e2e8169ba89084b995ad0cd105d",
     "certificates/2069.json": "d4f36c8da5a1ece794c396e5fa04787a41d2dcf43b1f6c61153f2da8b613cb82",
@@ -114,6 +124,9 @@
     "certificates/2845.json": "573b61aafb9554a8a3ae25b2a6f8b6427b812c8779f794e62edc72be22468892",
     "certificates/3043.json": "d0ad205df0a091410cf2f78590836511dbc2bf8215429463e6252735314557af",
     "certificates/6147.json": "fde3916223a2256f1fc5fda80f237a92357c8c7e7fe7b71ca4f44acc1bebe282",
-    "certificates/7424.json": "3092f24e903e090aba97f1c670f5802f285fe57224fab90c3d074d79a7a92772"
+    "certificates/6891.json": "9b68279d5bf6dcd961b6c3bdef7e93b213bc5665fa4ad248c3c06fa7eae10d1a",
+    "certificates/6898.json": "7f7e57dcad0c7fddc1546a747191c80577c9f3df1169264e7b6ef1497b9c2967",
+    "certificates/7424.json": "3092f24e903e090aba97f1c670f5802f285fe57224fab90c3d074d79a7a92772",
+    "certificates/9406.json": "d2dba86532aae076881c0a41d44ec317f46884817f7dc261d9daddd41455d6dd"
   }
 }

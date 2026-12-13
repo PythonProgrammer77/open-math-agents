@@ -53,3 +53,17 @@ python3 verify_joint.py regular20-balanced.json joint/layers2-rep1-fix0.g6
 ```
 
 The aggregate exclusions have independent source-level and proof-certificate verifiers in `fusion` and `anchored-exterior`. The two-cell refutations are in `pair-refutations.tar.xz`, each accompanied by its exact CNF. The proof of the second covering theorem uses the equality charge table `matching-charges.json`. The numerical Lean modules state their own hypotheses. The full small-catalog completeness replay is separate Python code.
+
+```sh
+python3 link_roles.py catalogs matching-link-roles.tsv 2
+python3 link_blocks.py catalogs 2 > matching-link-blocks.tsv
+c++ -O3 -std=c++20 disjoint_cases.cpp -o disjoint_cases
+./disjoint_cases matching-link-roles.tsv disjoint-regular.tsv
+c++ -O3 -std=c++20 marked_recount.cpp -o marked_recount
+./marked_recount matching-link-roles.tsv four-root-h24.tsv
+python3 aggregate.py 21,21,21,21 3,3,4,4 12,8,8,8,8,11 trial.json --disjoint --cell-rows
+cc -O2 drat-trim.c -o drat-trim
+python3 verify_m22_107.py --case 22-107 --proof independent-high-sat/22-107-13-4-1.drat --checker ./drat-trim
+```
+
+The other local certificates are individually xz-compressed. Decompress before supplying their paths to the same verifier. The certificate generator contains each uncompressed SHA-256.

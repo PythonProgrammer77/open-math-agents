@@ -1,0 +1,2 @@
+CNF 4105 variables 18293 clauses ec880fc323541fbdf8c3205dd6e4954bcba909afa0102b724bc91dac8794fe4f
+DRAT verified bd9f7029d0e1967869fb94ad4bc4f0691dfdad53fa68f0acbc5b9b4569fd5f5f

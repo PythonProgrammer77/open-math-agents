@@ -49,7 +49,7 @@ def turan(n,r):
     if r<=1:return 0
     return comb(n,2)-sum(comb((n+j)//(r-1),2) for j in range(r-1))
 
-def spec(degrees,t,c,regular,cell_rows=False,forbidden=()):
+def spec(degrees,t,c,regular,cell_rows=False,forbidden=(),disjoint=False):
     x=table(degrees,t,c)
     pairs=[(p,q) for p,q in combinations_with_replacement(CELLS,2)
            if x[p]*x[q] and (p!=q or x[p]>=2)]
@@ -75,7 +75,7 @@ def spec(degrees,t,c,regular,cell_rows=False,forbidden=()):
     def signed(I,J):
         return {p for p in CELLS if (p&I)==I and not p&J}
     profiles={}
-    for raw in Path(__file__).with_name("link-blocks.tsv").read_text().splitlines()[1:]:
+    for raw in Path(__file__).with_name("matching-link-blocks.tsv" if disjoint else "link-blocks.tsv").read_text().splitlines()[1:]:
         order,dx,dy,h,pp,px,py,xy=map(int,raw.split())
         profiles.setdefault((order,dx,dy),[]).append((h,pp,px,py,xy))
     weight={}
@@ -157,7 +157,13 @@ def spec(degrees,t,c,regular,cell_rows=False,forbidden=()):
                     row("no-pair-lower-"+str(mark),right,cross+1-2*M,None)
     S=43 if regular else sum((d-21)**2 for d in degrees)
     S+=int(S%2==0)
-    row("unavoidable-score",weight,F(6)-F(34314,5719+S))
+    if not disjoint:row("unavoidable-score",weight,F(6)-F(34314,5719+S))
+    high_in_cell={p:[] for p in CELLS}
+    local_upper=(90,96,101,105,110)
+    if disjoint:
+        assert all(19<=d<=23 for d in degrees)
+        heavy=[e for n,e in zip(c,EDGES) if n>=10]
+        assert len(heavy)==2 and not set(heavy[0])&set(heavy[1]) and max(c)>=12
     for i,d in enumerate(degrees):
         U=signed(1<<i,0);B=signed(0,1<<i)
         root_const=3+sum((p.bit_count()-1)*x[p] for p in U)
@@ -166,10 +172,35 @@ def spec(degrees,t,c,regular,cell_rows=False,forbidden=()):
         row(f"red-triangles-{i}",induced(U),lower-root_const,HI[d-18]-root_const)
         blue_total=cross_total(B)
         row(f"blue-triangles-{i}",induced(B),blue_total-HI[24-d],blue_total-LO[24-d])
+        if disjoint:
+            # In either color the high neighbors of a vertex form an independent set.
+            # A red neighbor in a cell containing this root's marked mate must be low.
+            mate=next(j for e in heavy if i in e for j in e if j!=i)
+            row(f"red-noadj-triangle-{i}",induced(U),None,local_upper[d-19]-root_const)
+            row(f"blue-noadj-triangle-{i}",induced(B),blue_total-local_upper[23-d],None)
+            for red,region in ((True,U),(False,B)):
+                pool=[]
+                for p in sorted(region):
+                    if not x[p]:continue
+                    cap=x[p] if not red or not (p>>mate&1) else 0
+                    v=addvar(f"heavy_{int(red)}_{i}_{p}",cap);pool.append(v)
+                    if red:high_in_cell[p].append(v)
+                    # Total own-color codegrees over all i-x with x in this cell.
+                    coeff=star(p,region)
+                    if red:
+                        const=x[p]*(p.bit_count()-1)
+                    else:
+                        coeff={j:-z for j,z in coeff.items()};const=x[p]*(42-d-1)
+                    low=dict(coeff);low[v]=-10;row(f"inc-low-{i}-{p}",low,-const,None)
+                    high=dict(coeff);high[v]=-4;row(f"inc-high-{i}-{p}",high,None,9*x[p]-const)
+                row(f"high-count-{red}-{i}",{v:1 for v in pool},0,3 if red else 4)
+    if disjoint:
+        for p,counts in high_in_cell.items():
+            if counts:row(f"exclusive-red-high-{p}",{v:1 for v in counts},0,x[p])
     for p in CELLS:
         if x[p]:
             dlow=dhigh=regular
-            if not regular:dlow,dhigh=18,24
+            if not regular:dlow,dhigh=(19,23) if disjoint else (18,24)
             row(f"degrees-{p}",star(p,set(CELLS)),x[p]*(dlow-p.bit_count()),x[p]*(dhigh-p.bit_count()))
     for signs in product(range(3),repeat=4):
         I=sum(1<<i for i in ROOTS if signs[i]==1)
@@ -203,9 +234,9 @@ def verify(variables,rows,witness):
         value=sum(v*witness[k] for k,v in co.items())
         assert (lo is None or lo<=value) and (hi is None or value<=hi),(label,value,lo,hi)
 
-def run(degrees,t,c,regular,output,seconds,relax,cell_rows,forbidden=(),balanced=False):
+def run(degrees,t,c,regular,output,seconds,relax,cell_rows,forbidden=(),balanced=False,disjoint=False):
     import highspy as hs
-    x,variables,rows=spec(degrees,t,c,regular,cell_rows,forbidden)
+    x,variables,rows=spec(degrees,t,c,regular,cell_rows,forbidden,disjoint)
     h=hs.Highs();h.setOptionValue("output_flag",False);h.setOptionValue("threads",1)
     h.setOptionValue("time_limit",seconds)
     kind=hs.HighsVarType.kContinuous if relax else hs.HighsVarType.kInteger
@@ -233,6 +264,7 @@ def run(degrees,t,c,regular,output,seconds,relax,cell_rows,forbidden=(),balanced
         witness={k:round(h.val(val)) for k,val in xs.items()}
         verify(variables,rows,witness)
         info["witness"]=witness
+    if disjoint:info["disjoint"]=True
     Path(output).write_text(json.dumps(info,indent=2)+"\n")
     print(status, "cells",x,"variables",len(variables),"rows",len(rows),"checked integer witness", "witness" in info)
 
@@ -247,8 +279,9 @@ if __name__=="__main__":
     parser.add_argument("--cell-rows",action="store_true")
     parser.add_argument("--cuts",help="JSON list of independently refuted local triples")
     parser.add_argument("--balanced",action="store_true")
+    parser.add_argument("--disjoint",action="store_true",help="opposite marked root with no adjacent-heavy quartet anywhere")
     z=parser.parse_args()
     deg,t,c=([int(x) for x in s.split(",")] for s in (z.degrees,z.t,z.c))
     assert len(deg)==len(t)==4 and len(c)==6 and all(18<=d<=24 for d in deg)
     assert not z.regular or deg==[z.regular]*4
-    run(deg,t,c,z.regular,z.output,z.seconds,z.relax,z.cell_rows,json.loads(Path(z.cuts).read_text()) if z.cuts else [],z.balanced)
+    run(deg,t,c,z.regular,z.output,z.seconds,z.relax,z.cell_rows,json.loads(Path(z.cuts).read_text()) if z.cuts else [],z.balanced,z.disjoint)

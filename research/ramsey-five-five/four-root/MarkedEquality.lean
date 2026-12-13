@@ -1,4 +1,6 @@
-import Mathlib.Tactic
+import Mathlib.Algebra.Order.BigOperators.Group.Finset
+import Mathlib.Data.Finset.Card
+import Mathlib.Data.Int.Basic
 
 namespace RamseyMarkedEquality
 
@@ -42,7 +44,13 @@ theorem exact_parameters (S T even heavy : ℤ)
     (coverage : 43 ≤ S+even) (high_cap : heavy ≤ 172)
     (dual : 43*(3*S)+7*903-48*heavy+42*even ≤ 0) :
     S=1 ∧ T=2860 ∧ even=43 ∧ heavy=172 ∧
-      43*(3*S)+7*903-48*heavy+42*even=0 := by omega
+      43*(3*S)+7*903-48*heavy+42*even=0 := by
+  have s1 : S=1 := by omega
+  have t1 : T=2860 := by omega
+  have ep : even%2=1 := by omega
+  have ef : even=43 := by omega
+  have hf : heavy=172 := by omega
+  omega
 
 /-- Counting the four surviving heavy codegrees gives 76 large edges. -/
 theorem large_count (a b c d : ℕ) (even : a+c=43) (odd : b+d=129)

@@ -1,0 +1,2 @@
+n 23 all 173098 independent-high by edges 101=1 102=16 103=292 104=1798
+n 24 all 352366 independent-high by edges

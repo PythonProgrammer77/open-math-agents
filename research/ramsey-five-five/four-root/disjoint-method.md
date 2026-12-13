@@ -1,0 +1,31 @@
+# The branch without a monochromatic four-clique with adjacent high-codegree edges
+
+An edge is high when its own-color codegree is at least ten. The [two-root theorem](matching-theorem.md) guarantees a monochromatic four-clique with two opposite high edges, one of codegree at least twelve, in this branch. Every vertex's high neighbors in either color form an independent set in that color. At each color-site of degree 24 the published complete (4,5;24) catalog instead has at least 32 edges between high neighbors (minimum at exactly two catalog entries). Thus all degrees in the branch are 19 through 23. [Independent catalog audits](independent-high.md)
+
+## The second four-clique budget
+
+Let u have color-degree d, and suppose its four high neighbors Q form a clique in the opposite color. Write \(D_Q\) for the sum of their degrees in u's color. Among the other 39 vertices let \(n_j\) count those with j neighbors of u's color in Q. There is no vertex with j=0. For each of the four triples of Q there are at most three common opposite-color neighbors outside Q. Thus \(n_1\le12\). Summing \(j-2\) gives \(n_3+2n_4=D_Q-78+n_1\le D_Q-66\). The vertex u consumes two of that positive budget. Its other d−4 neighbors therefore meet Q in at most \(2(d-4)+D_Q-68\) edges. This bounds the sum of the four high codegrees by \(2d+D_Q-76\), and the remaining d−4 edges at u have codegree at most nine. Consequently
+
+\[
+2 t(u)\le \min(9d+16,\,11d+D_Q-112).
+\]
+
+With at most three high neighbors one always has \(2t(u)\le9d+12\). When d=20 and there are at most three high neighbors, a 21 KB DRAT proof improves this to \(t(u)\le95\). [Complete small-case statements and reproductions](independent-high-local.md)
+
+## All-even and regular graphs
+
+In a 20-regular red orientation the sum of the two local triangle counts is exactly 201 at every vertex. In red, a vertex with four high neighbors has at most 94 triangles by the budget above. It also has at most 94 if it has at most two high neighbors. Its 22-vertex blue neighborhood has at most 106 triangles through the root, by one small independently replayed certificate. Thus every vertex has exactly three red high neighbors, contradicting the handshake lemma on 43 vertices. [Complete regular proof and certificate](regular-no-adjacent.md)
+
+More generally all even degrees in this branch are 20 or 22. If k vertices have red degree 22 then there are 430+k red edges. Goodman gives 2,881 monochromatic triangles. The local bounds of 96 and 105 for the degree-20 and degree-22 neighborhoods give exactly 201 triangles as the maximum at each vertex. Summing over the 43 vertices attains this maximum: \(3\cdot2881=43\cdot201\). Let x be the number of red neighbors of degree 22. At a vertex of red degree d and blue degree b, the sum of the two local triangle counts is \(\binom b2-m+\sum_{w\in N_R(u)}d_R(w)\). Thus at a 20-vertex the sum is \(201+2x-k\), while at a 22-vertex it is \(200+2x-k\). If both degrees occur, the first requires k even and the second requires k odd. The regular case covers the two remaining degree lists. **Every hypothetical order-43 graph with even degrees therefore contains a monochromatic four-clique with two adjacent high edges.**
+
+## Census and the crossing model
+
+There are 8,126 opposite-only (triangle, edge codegree) frames after applying the no-adjacent degree range and mixed-face bounds. They yield 1,735,546 distinct 15-cell tables. Among these, 6,116 have all four marked degrees 20 and 459 have all four marked degrees 22. The global regular exclusion still allows four equally marked degrees in an irregular graph. In the adjacent branch, without assuming a reciprocal score at the same root, there are 460,252 frames and 121,244,244 population tables before matching degree-24 neighborhoods. The full-degree catalog reduces the latter to 110,050,642. The two independent programs use stabilizer averaging and explicit enumeration with a reversed canonical order. Both counts of the weaker stages agree exactly. [Burnside counts](disjoint-census.txt) · [Direct census](disjoint-audit.txt)
+
+The `--disjoint` option of `aggregate.py` implements the global branch-specific restrictions on each of the four root stars, along with the simultaneous cell and crossing edge counts. For each exterior cell it has nonnegative counts of high edges to each marked root. A red-high neighbor of a root cannot also see its marked red-high mate in red. An exterior vertex can be a red-high neighbor of at most one marked root. Degree sums in every cell and the upper and lower sums of the incident codegrees come from the same crossing variables. The SAT encoding continues to use both colors of all graph five-sets. The resulting full extension problem remains open.
+
+## A necessary neighbor for an extremal degree-20 site
+
+If a degree-20 vertex has 96 triangles through it in one color, it must have a high neighbor whose ambient degree in that same color is at least 22. To see the additional force of this statement, assume all four high neighbors have degree at most 21. The second-clique budget then forces all four degrees to equal 21, and equality in each of its inequalities. The sixteen remaining own-color neighbors have local degree nine. In the 22 vertices of the other color, twelve vertices see exactly one of the heavy four and ten see precisely two. The complete small-link checks give two twins among the heavy four in the 12-degree case, or rule out the 13-degree case directly. For twins the opposite-color edge is already high. The other three pair-incidences at that vertex cannot account for five required double contacts. The code reconstructs thirteen certified cases from first principles. [Detailed proof and portable certificates](noadj-low-equality/README.md)
+
+In particular, if every red degree is at most 21, then each red site of degree 20 has at most 95 local red triangles. The per-vertex sum of the two triangle maxima is now at most 200 for each of the possible red degrees 19,20,21. Goodman's identity gives \(3(5719+S)\le 2\cdot43\cdot200\), hence \(S\le13\) since S is odd. Therefore \(4n_{19}+n_{20}\le13\) in this branch. For graphs supported on degrees 20 and 21 this forces at least 30 vertices of degree 21. These are additional restrictions within the opposite-only branch.

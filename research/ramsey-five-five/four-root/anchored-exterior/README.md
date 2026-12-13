@@ -22,6 +22,8 @@ Whenever \(t_i=4\), the three vertices of \(U_i\) and root \(i\) form such a blu
 
 A finite dynamic program takes the six donors together, respecting all four budgets, and finds the largest achievable anchor score. Its value is certified independently for every census row. This test excludes 65 degree-20 populations and zero degree-22 populations. Among the 65, 62 previously had a concrete triple-cell witness, one reached its earlier search budget, and two were already excluded. [Every per-population optimum](secondary-budget.tsv) · [Independent catalog and dynamic-programming checker](check_secondary_budget.py) · [Separate C++ computation](secondary_budget.cpp)
 
+Keeping the actual bipartite blocks of all six donors also enforces the simultaneous absence of an independent five-set in their four shared triple cells. This identifies three additional degree-20 rows. Rows 4918 and 9479 had concrete earlier triple-cell witnesses. Row 5686 reached the earlier search budget. The independent checker exhausts these rows directly from the pointed catalogs. The full six-block search preserves its explicit unresolved statuses and its candidate masks for rows that pass. [Degree-20 census](joint-core-20.tsv) · [Degree-22 census](joint-core-22.tsv) · [Independent triple-block checker](check_secondary_core.py) · [Complete search implementation](secondary_core.cpp)
+
 The regular degree-20 population 7424 gives a direct example. In all four surviving rooted-core orbits the secondary blue four-clique of root 3 already has eight common red neighbors. This gives \(2n_4\ge16\), whereas its allowance is 14.
 
 ## Exterior edge and row certificates

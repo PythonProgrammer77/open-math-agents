@@ -5,6 +5,7 @@ from collections import Counter
 import argparse,json,os
 from check_regular_exterior import check
 from check_secondary_budget import replay
+from check_secondary_core import replay as replay_joint
 
 
 def digest(path):return sha256(path.read_bytes()).hexdigest()
@@ -18,9 +19,18 @@ if __name__=='__main__':
     regular=args.regular.read_text().splitlines();status=(base/'population-status.tsv').read_text().splitlines()
     assert len(regular)==len(status)==13868 and sum(int(s.split()[0])==20 for s in regular[1:])==2095
     secondary=replay(str(args.catalog),args.regular,base/'secondary-budget.tsv');assert sorted(secondary)==manifest['secondary_ids']
-    marked=[];previous={};sec_fixed=0
+    joint={}
+    for d in (20,22):
+        for line in (base/f'joint-core-{d}.tsv').read_text().splitlines():
+            i,degree,verdict,*rest=line.split();i=int(i)
+            assert i not in joint and int(degree)==d==int(regular[i].split()[0])
+            assert verdict in ('EXCLUDED','UNKNOWN','OPEN')
+            joint[i]=verdict
+    assert len(joint)==13867
+    marked=[];previous={}
     for i,(source,ledger) in enumerate(zip(regular[1:],status[1:]),1):
-        cells,prior,inner,here,degree=ledger.split('\t')[:-4],*ledger.split('\t')[-4:]
+        cells,prior,inner,here,degree,joint_label=ledger.split('\t')[:-5],*ledger.split('\t')[-5:]
+        assert joint_label==joint[i].lower()
         previous[i]=(int(prior),inner)
         assert degree==('excluded' if i in secondary else 'open')
         assert list(map(int,cells))==[i]+list(map(int,source.split()))
@@ -32,7 +42,10 @@ if __name__=='__main__':
         assert (actual[0],actual[1:5],actual[5:])==(record['d'],record['t'],record['c']) and i==record['id']
         assert record['orbits'] and all(z['status']=='CUT' for z in record['orbits']);hist[actual[0]]+=1
         check(str(args.catalog),path)
-    allcuts=set(marked)|secondary
+    joint_fresh=[i for i in sorted(joint) if joint[i]=='EXCLUDED' and i not in secondary and previous[i][0]>=0 and previous[i][1]!='EXCLUDED']
+    assert joint_fresh==manifest['joint_additional_ids']
+    replay_joint(str(args.catalog),args.regular,joint_fresh)
+    allcuts=set(marked)|secondary|set(joint_fresh)
     ready=[i for i in allcuts if previous[i][0]>=0 and previous[i][1]=='FEASIBLE'];unknown=[i for i in allcuts if previous[i][0]>=0 and previous[i][1]=='BUDGET'];old=len(allcuts)-len(ready)-len(unknown)
     print(f"Combined methods exclude {len(allcuts)} unique populations: {len(ready)} previously surviving with a concrete triple-cell witness, {len(unknown)} previously unresolved by the inner search, {old} already above its exclusion threshold.")
     print(f"13867 population rows checked (2095 of degree 20 and 11772 of degree 22); {sum(hist.values())} populations with complete dual-orbit certificates: {dict(sorted(hist.items()))}")
