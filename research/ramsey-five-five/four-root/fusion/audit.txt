@@ -1,0 +1,5 @@
+Independent catalog projection checked 22956 labelled entries 392 orbit keys
+14 508 initial upper 331/6006 iteration 1 row-13-1-2 [1,1] excludes [2,8]
+14 892 initial upper 331/6006 iteration 1 row-13-1-2 [1,1] excludes [2,8]
+14 956 initial upper 331/6006 iteration 1 row-13-1-2 [1,1] excludes [2,8]
+14 1020 initial upper 12239/240240 iteration 1 row-13-1-2 [1,1] excludes [2,8]

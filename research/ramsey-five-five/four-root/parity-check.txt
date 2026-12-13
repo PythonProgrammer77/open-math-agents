@@ -1,0 +1,5 @@
+'RamseyEvenCodegrees.odd_terms' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RamseyEvenCodegrees.even_incident' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RamseyEvenCodegrees.coverage' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RamseyEvenCodegrees.even_degree_cost' depends on axioms: [propext]
+'RamseyEvenCodegrees.both_colors' depends on axioms: [propext, Quot.sound]

@@ -1,0 +1,2 @@
+unknown graph pairs 741 variables 26872 clauses 297355 tested five-sets 282027
+UNKNOWN 45

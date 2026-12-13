@@ -203,7 +203,7 @@ def verify(variables,rows,witness):
         value=sum(v*witness[k] for k,v in co.items())
         assert (lo is None or lo<=value) and (hi is None or value<=hi),(label,value,lo,hi)
 
-def run(degrees,t,c,regular,output,seconds,relax,cell_rows,forbidden=()):
+def run(degrees,t,c,regular,output,seconds,relax,cell_rows,forbidden=(),balanced=False):
     import highspy as hs
     x,variables,rows=spec(degrees,t,c,regular,cell_rows,forbidden)
     h=hs.Highs();h.setOptionValue("output_flag",False);h.setOptionValue("threads",1)
@@ -217,9 +217,18 @@ def run(degrees,t,c,regular,output,seconds,relax,cell_rows,forbidden=()):
         else:
             if lo is not None:h.addConstr(expr>=float(lo))
             if hi is not None:h.addConstr(expr<=float(hi))
+    if balanced:
+        objective=h.expr()
+        for key,var in xs.items():
+            if key.startswith("e_"):
+                deviation=h.addVariable(lb=0)
+                h.addConstr(deviation>=2*var-variables[key])
+                h.addConstr(deviation>=variables[key]-2*var)
+                objective+=deviation
+        h.setObjective(objective)
     h.run()
     status=h.modelStatusToString(h.getModelStatus())
-    info=dict(degrees=degrees,t=t,c=c,regular=regular,populations=x,status=status,relax=relax,cell_rows=cell_rows,pair_cuts=list(forbidden))
+    info=dict(degrees=degrees,t=t,c=c,regular=regular,populations=x,status=status,relax=relax,cell_rows=cell_rows,pair_cuts=list(forbidden),balanced=balanced)
     if h.getModelStatus()==hs.HighsModelStatus.kOptimal and not relax:
         witness={k:round(h.val(val)) for k,val in xs.items()}
         verify(variables,rows,witness)
@@ -237,8 +246,9 @@ if __name__=="__main__":
     parser.add_argument("--relax",action="store_true")
     parser.add_argument("--cell-rows",action="store_true")
     parser.add_argument("--cuts",help="JSON list of independently refuted local triples")
+    parser.add_argument("--balanced",action="store_true")
     z=parser.parse_args()
     deg,t,c=([int(x) for x in s.split(",")] for s in (z.degrees,z.t,z.c))
     assert len(deg)==len(t)==4 and len(c)==6 and all(18<=d<=24 for d in deg)
     assert not z.regular or deg==[z.regular]*4
-    run(deg,t,c,z.regular,z.output,z.seconds,z.relax,z.cell_rows,json.loads(Path(z.cuts).read_text()) if z.cuts else [])
+    run(deg,t,c,z.regular,z.output,z.seconds,z.relax,z.cell_rows,json.loads(Path(z.cuts).read_text()) if z.cuts else [],z.balanced)

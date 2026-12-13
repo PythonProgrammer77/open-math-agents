@@ -1,0 +1,3 @@
+opposite 406035
+adjacent False 12859916
+adjacent True 44731309

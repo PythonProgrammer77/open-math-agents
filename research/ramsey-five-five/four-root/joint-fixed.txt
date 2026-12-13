@@ -1,0 +1,2 @@
+unknown graph pairs 678 variables 23272 clauses 88638 tested five-sets 39038
+solver UNSAT, proof replay required

@@ -1,0 +1,56 @@
+"""Join all certified regular exclusions by immutable population record, including overlaps."""
+from collections import Counter
+from hashlib import sha256
+from pathlib import Path
+import argparse
+import json
+import lzma
+
+
+def census(base, fusion, exterior, inner, ledger):
+    manifest = json.loads((exterior / 'manifest.json').read_text())
+    source = base / 'regular.tsv'
+    assert sha256(source.read_bytes()).hexdigest() == manifest['regular_sha256']
+    rows = [list(map(int, row.split())) for row in source.read_text().splitlines()[1:]]
+    intervals = (base / 'propagation.tsv').read_text().splitlines()[1:]
+    matrices = lzma.open(inner, 'rt').read().splitlines()
+    exterior_ids = set(manifest['dual_ids'])
+    secondary = (exterior / 'secondary-budget.tsv').read_text().splitlines()[1:]
+    fusion_ids = {int(row.split()[0]) for row in fusion.read_text().splitlines() if ' certified exclusion ' in row}
+    assert len(fusion_ids) == 14 and len(rows) == len(intervals) == len(matrices) == len(secondary) == 13867
+    counts, degrees, sec = Counter(), Counter(), set()
+    with ledger.open('w') as output:
+        print('id d t0 t1 t2 t3 c01 c02 c03 c12 c13 c23 interval shared_matrix fused exterior secondary excluded',file=output)
+        for i, (record, interval, matrix, bound) in enumerate(zip(rows, intervals, matrices, secondary), 1):
+            exact = list(map(int, interval.split()))
+            assert exact[:-1] == record
+            number, d, status, *_ = matrix.split()
+            assert (int(number), int(d)) == (i,record[0]) and status in ('UNSAT','WITNESS')
+            num,sd,a,b,result = bound.split()
+            assert (int(num),int(sd)) == (i,record[0]) and int(b)>0
+            cut = a == "NONE" or 67 * int(a) < 3 * int(b)
+            assert cut == (result == "EXCLUDED")
+            if cut: sec.add(i)
+            flags = (exact[-1]<0, status=='UNSAT', i in fusion_ids, i in exterior_ids, i in sec)
+            counts[record[0],flags] += 1
+            degrees[record[0]] += 1
+            print(i,*record,*map(int,flags),int(any(flags)),file=output)
+    assert sec == set(manifest['secondary_ids']) and degrees == {20:2095,22:11772}
+    print('degree initial interval matrix fusion exterior secondary unique_excluded remaining')
+    for d, total in sorted(degrees.items()):
+        cells={flags:v for (n,flags),v in counts.items() if n==d}
+        details=[sum(v for f,v in cells.items() if f[j]) for j in range(5)]
+        alive=cells.get((False,)*5,0)
+        print(d,total,*details,total-alive,alive)
+    print('The five exclusion columns overlap. Rows are marked populations up to root permutation.')
+
+if __name__ == '__main__':
+    root=Path(__file__).resolve().parent
+    cmd=argparse.ArgumentParser()
+    cmd.add_argument('--root',type=Path,default=root)
+    cmd.add_argument('--fusion',type=Path,default=root/'fusion'/'verify-cases.log')
+    cmd.add_argument('--exterior',type=Path,default=root/'anchored-exterior')
+    cmd.add_argument('--inner',type=Path,default=root/'inner-audited.tsv.xz')
+    cmd.add_argument('--output',type=Path,default=root/'remaining-cases.tsv')
+    args=cmd.parse_args()
+    census(args.root,args.fusion,args.exterior,args.inner,args.output)

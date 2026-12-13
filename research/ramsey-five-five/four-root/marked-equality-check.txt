@@ -1,0 +1,5 @@
+links by order 0..13 [1, 1, 2, 3, 7, 13, 32, 71, 179, 290, 313, 105, 12, 1] total 1030 least strictly positive slack 132
+tight links by order {9: 182, 10: 10, 11: 105, 12: 1, 13: 1}
+tight order 10 IDs [52, 107, 161, 162, 171, 185, 239, 247, 263, 298] tight order 12 ID [10]
+all feasible labeled unwanted quartet roles 5011 least strictly positive slack 120
+tight labeled quartet roles 381 by heavy codes {(10, 11): 18, (11, 11): 243, (12,): 96, (13,): 24}

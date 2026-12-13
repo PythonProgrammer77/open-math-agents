@@ -1,0 +1,12 @@
+Optimal cells [8, 2, 0, 2, 0, 3, 4, 3, 0, 3, 5, 2, 4, 2, 1] variables 973 rows 898 checked integer witness True
+1 Counter({'SAT': 58, 'UNSAT': 8}) 15
+Optimal cells [8, 2, 0, 2, 0, 3, 4, 3, 0, 3, 5, 2, 4, 2, 1] variables 985 rows 922 checked integer witness True
+2 Counter({'SAT': 61, 'UNSAT': 5}) 20
+Optimal cells [8, 2, 0, 2, 0, 3, 4, 3, 0, 3, 5, 2, 4, 2, 1] variables 991 rows 934 checked integer witness True
+3 Counter({'SAT': 62, 'UNSAT': 4}) 24
+Optimal cells [8, 2, 0, 2, 0, 3, 4, 3, 0, 3, 5, 2, 4, 2, 1] variables 995 rows 942 checked integer witness True
+4 Counter({'SAT': 60, 'UNSAT': 6}) 30
+Optimal cells [8, 2, 0, 2, 0, 3, 4, 3, 0, 3, 5, 2, 4, 2, 1] variables 1005 rows 962 checked integer witness True
+5 Counter({'SAT': 59, 'UNSAT': 7}) 37
+Optimal cells [8, 2, 0, 2, 0, 3, 4, 3, 0, 3, 5, 2, 4, 2, 1] variables 1013 rows 978 checked integer witness True
+6 Counter({'SAT': 58, 'UNSAT': 8}) 45

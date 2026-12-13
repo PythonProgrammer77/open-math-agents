@@ -1,0 +1,5 @@
+edge-marked types [(10, 3195), (11, 1271), (12, 89), (13, 1)]
+opposite marked frames with maximum codegree at least 12 406035
+vertex-marked types by order, tip degree [((10, 1), 28), ((10, 2), 508), ((10, 3), 1148), ((10, 4), 531), ((11, 2), 76), ((11, 3), 382), ((11, 4), 334), ((12, 3), 15), ((12, 4), 30), ((13, 4), 1)]
+adjacent marked frames; fourth root selected False [(1, 406), (2, 297073), (3, 5980982), (4, 6581455)] total 12859916
+adjacent marked frames; fourth root selected True [(1, 406), (2, 590241), (3, 17902531), (4, 26238131)] total 44731309

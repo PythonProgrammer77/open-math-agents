@@ -1,0 +1,76 @@
+13867 exact maxima checked; 65 degree-20 and 0 degree-22 exclusions
+455 block [0, 0, 0, 1, 63, 10], integer contradiction margin 4468828420929600
+455 block [0, 0, 0, 1, 63, 11], integer contradiction margin 2254269649672440
+455 block [0, 0, 0, 1, 63, 25], integer contradiction margin 2196885975118560
+455 block [0, 0, 0, 1, 63, 80], integer contradiction margin 1632697303003008
+455 block [0, 0, 0, 1, 63, 84], integer contradiction margin 815357912296698
+455 block [0, 0, 0, 1, 63, 88], integer contradiction margin 1304392289938560
+455 population, degree 22, triple [1, 3, 4, 4], pair [11, 7, 11, 10, 9, 10], 360 score-admissible labeled cores, 360 five-free, 6/6 core orbits excluded
+2039 block [1, 0, 0, 0, 8, 63], integer contradiction margin 31226376429993360
+2039 block [1, 0, 0, 1, 8, 63], integer contradiction margin 23892360776888409
+2039 block [1, 0, 0, 4, 8, 63], integer contradiction margin 11505472555731840
+2039 population, degree 22, triple [2, 3, 3, 4], pair [8, 11, 10, 10, 9, 9], 150 score-admissible labeled cores, 30 five-free, 3/3 core orbits excluded
+2069 block [3, 0, 0, 0, 1, 63], integer contradiction margin 10360243961030907
+2069 block [3, 0, 0, 1, 1, 63], integer contradiction margin 6338000765926080
+2069 block [3, 0, 0, 1, 8, 63], integer contradiction margin 6044020316666640
+2069 population, degree 22, triple [2, 3, 3, 4], pair [8, 11, 12, 9, 10, 8], 60 score-admissible labeled cores, 30 five-free, 3/3 core orbits excluded
+2094 block [3, 0, 0, 0, 1, 63], integer contradiction margin 304628061647712
+2094 block [3, 0, 0, 1, 1, 63], integer contradiction margin 1435726346614560
+2094 block [3, 0, 0, 1, 8, 63], integer contradiction margin 14501089924863360
+2094 population, degree 22, triple [2, 3, 3, 4], pair [8, 12, 10, 9, 11, 8], 60 score-admissible labeled cores, 30 five-free, 3/3 core orbits excluded
+2108 block [3, 0, 0, 0, 1, 63], integer contradiction margin 3110093580353760
+2108 block [3, 0, 0, 1, 1, 63], integer contradiction margin 6410626005760560
+2108 block [3, 0, 0, 1, 8, 63], integer contradiction margin 11114915610934800
+2108 population, degree 22, triple [2, 3, 3, 4], pair [8, 12, 11, 9, 10, 8], 60 score-admissible labeled cores, 30 five-free, 3/3 core orbits excluded
+2286 block [0, 0, 7, 1, 8, 56], integer contradiction margin 21034158072768792
+2286 population, degree 22, triple [2, 3, 3, 4], pair [9, 11, 10, 8, 9, 10], 60 score-admissible labeled cores, 12 five-free, 1/1 core orbits excluded
+2288 block [0, 0, 7, 1, 8, 56], integer contradiction margin 4086884410682778
+2288 population, degree 22, triple [2, 3, 3, 4], pair [9, 11, 10, 8, 10, 9], 60 score-admissible labeled cores, 12 five-free, 1/1 core orbits excluded
+2843 block [0, 0, 7, 15, 1, 1], integer contradiction margin 1736639190891360
+2843 block [0, 0, 7, 15, 1, 2], integer contradiction margin 955391056084080
+2843 block [0, 1, 7, 15, 1, 1], integer contradiction margin 16872347759562720
+2843 block [0, 1, 7, 15, 1, 2], integer contradiction margin 852396514048464
+2843 block [0, 1, 7, 15, 1, 8], integer contradiction margin 5602845390096240
+2843 block [0, 1, 7, 15, 1, 16], integer contradiction margin 14354289068587680
+2843 population, degree 22, triple [2, 3, 3, 4], pair [11, 12, 8, 8, 9, 10], 108 score-admissible labeled cores, 108 five-free, 6/6 core orbits excluded
+2845 block [0, 0, 7, 15, 1, 1], integer contradiction margin 3909247156766793
+2845 block [0, 0, 7, 15, 1, 2], integer contradiction margin 1191705399711615
+2845 block [1, 0, 7, 15, 1, 1], integer contradiction margin 21788030711773980
+2845 block [1, 0, 7, 15, 1, 2], integer contradiction margin 21788595204052308
+2845 block [1, 0, 7, 15, 8, 1], integer contradiction margin 9374289343903911
+2845 block [1, 0, 7, 15, 8, 2], integer contradiction margin 15780651051649788
+2845 population, degree 22, triple [2, 3, 3, 4], pair [11, 12, 8, 8, 10, 9], 108 score-admissible labeled cores, 108 five-free, 6/6 core orbits excluded
+3043 block [3, 0, 7, 1, 1, 511], integer contradiction margin 450376148882919
+3043 block [3, 0, 7, 1, 8, 511], integer contradiction margin 987473039192640
+3043 population, degree 22, triple [2, 3, 4, 4], pair [8, 12, 12, 8, 11, 8], 72 score-admissible labeled cores, 36 five-free, 2/2 core orbits excluded
+6147 block [0, 15, 0, 0, 15, 15], integer contradiction margin 19519247825280
+6147 block [0, 15, 0, 1, 15, 15], integer contradiction margin 158274963228330
+6147 block [0, 15, 0, 6, 15, 15], integer contradiction margin 8190393686288172
+6147 block [0, 15, 1, 0, 15, 15], integer contradiction margin 116240583038400
+6147 block [0, 15, 1, 1, 15, 15], integer contradiction margin 63197116733520
+6147 block [0, 15, 1, 6, 15, 15], integer contradiction margin 26297230377543120
+6147 block [0, 15, 6, 0, 15, 15], integer contradiction margin 7363062244712160
+6147 block [0, 15, 6, 1, 15, 15], integer contradiction margin 25111200682845360
+6147 block [1, 15, 0, 0, 15, 15], integer contradiction margin 21323416568232240
+6147 block [1, 15, 0, 1, 15, 15], integer contradiction margin 6827800082110560
+6147 block [1, 15, 0, 4, 15, 15], integer contradiction margin 5791274432150400
+6147 block [1, 15, 0, 6, 15, 15], integer contradiction margin 14109584845996080
+6147 block [1, 15, 1, 0, 15, 15], integer contradiction margin 6827614944423840
+6147 block [1, 15, 1, 1, 15, 15], integer contradiction margin 7781411628138960
+6147 block [1, 15, 1, 4, 15, 15], integer contradiction margin 3247627147908480
+6147 block [1, 15, 1, 6, 15, 15], integer contradiction margin 11967818348059920
+6147 block [1, 15, 4, 0, 15, 15], integer contradiction margin 6827682775823280
+6147 block [1, 15, 4, 1, 15, 15], integer contradiction margin 5520816118152720
+6147 block [1, 15, 4, 4, 15, 15], integer contradiction margin 2172987838803600
+6147 block [1, 15, 4, 6, 15, 15], integer contradiction margin 11967759558519840
+6147 block [1, 15, 6, 0, 15, 15], integer contradiction margin 14109583610404800
+6147 block [1, 15, 6, 1, 15, 15], integer contradiction margin 11967415358091840
+6147 block [1, 15, 6, 4, 15, 15], integer contradiction margin 163645151949812160
+6147 population, degree 22, triple [3, 3, 3, 3], pair [8, 8, 12, 12, 8, 11], 225 score-admissible labeled cores, 225 five-free, 23/23 core orbits excluded
+7424 block [15, 1, 1, 1, 63, 511], integer contradiction margin 1070845776000000
+7424 block [15, 1, 1, 2, 63, 511], integer contradiction margin 1070845776000000
+7424 block [15, 1, 8, 1, 63, 511], integer contradiction margin 1070845776000000
+7424 block [15, 1, 8, 2, 63, 511], integer contradiction margin 1070845776000000
+7424 population, degree 20, triple [3, 3, 4, 4], pair [8, 8, 11, 12, 11, 8], 216 score-admissible labeled cores, 216 five-free, 4/4 core orbits excluded
+Combined methods exclude 76 unique populations: 73 previously surviving with a concrete triple-cell witness, 1 previously unresolved by the inner search, 2 already above its exclusion threshold.
+13867 population rows checked (2095 of degree 20 and 11772 of degree 22); 12 populations with complete dual-orbit certificates: {20: 1, 22: 11}

@@ -37,3 +37,19 @@ python3 pair_projection.py regular20-cells.json replay-pairs /path/to/cadical /p
 ```
 
 For Lean 4.33.1 and its matching mathlib, build `Capacity.lean` first and include its directory in `LEAN_PATH` when checking `RootPopulations.lean` and `SignedCells.lean`. The additional HeavyQuartet modules have their own imports. The graph bridge and its numerical lemmas expose their finite incidence hypotheses directly.
+
+## Second covering theorem and independent controls
+
+Put the published `r35_3.g6` through `r35_13.g6` in `catalogs`. The charges and the reconstruction of all allowed one-vertex extensions use the standard Python library.
+
+```sh
+python3 verify_matching_bound.py catalogs matching-charges.json
+RAMSEY_CATALOG=catalogs python3 marked_equality.py
+RAMSEY_CATALOG=catalogs python3 verify_r35_closure.py
+python3 marked_frames.py catalogs marked-frame-orbits.tsv
+python3 burnside_frames.py catalogs
+python3 remaining_cases.py
+python3 verify_joint.py regular20-balanced.json joint/layers2-rep1-fix0.g6
+```
+
+The aggregate exclusions have independent source-level and proof-certificate verifiers in `fusion` and `anchored-exterior`. The two-cell refutations are in `pair-refutations.tar.xz`, each accompanied by its exact CNF. The proof of the second covering theorem uses the equality charge table `matching-charges.json`. The numerical Lean modules state their own hypotheses. The full small-catalog completeness replay is separate Python code.

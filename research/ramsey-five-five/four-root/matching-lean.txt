@@ -1,0 +1,5 @@
+'RamseyMatchingClosure.forced_equality' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RamseyMatchingClosure.large_edges' depends on axioms: [propext, Quot.sound]
+'RamseyMatchingClosure.common_five' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RamseyMatchingClosure.ordinary_forces_large' depends on axioms: [propext, Quot.sound]
+'RamseyMatchingClosure.final_count' depends on axioms: [propext, Quot.sound]

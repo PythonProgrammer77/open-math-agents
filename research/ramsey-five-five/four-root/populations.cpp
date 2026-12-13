@@ -24,6 +24,8 @@ std::vector<int> options[5][5];
 std::set<int> sizes[14][5][5];
 Count common_den=1;
 Count best[14][5][5];
+bool matching_mode=false;
+int marked_mask=0;
 int edge_id(int i,int j) {
     if(i>j) std::swap(i,j);
     for(int k=0;k<6;++k) if(edges[k][0]==i && edges[k][1]==j) return k;
@@ -65,7 +67,8 @@ std::ofstream regular,examples,frames;
 I6 cs{};
 void record(const I4& t,const std::vector<int>& group,Count score){
     // Q <= T. With T=(5719+S)/2 >=2860, some clique has score >=6-17157/T.
-    if(score*2860<3*common_den)return;
+    if(matching_mode){if(*std::max_element(cs.begin(),cs.end())<12)return;}
+    else if(score*2860<3*common_den)return;
     std::vector<int> stabilizer;
     for(int p:group){
         I6 permuted{};
@@ -100,7 +103,7 @@ void record(const I4& t,const std::vector<int>& group,Count score){
     assert(a%stabilizer.size()==0 && b%stabilizer.size()==0);
     line.all+=a/stabilizer.size();line.endpoint+=b/stabilizer.size();
     // In a regular host, both possible red degrees have S=43 and T=2881.
-    if(score*2881<129*common_den)return;
+    if(!matching_mode && score*2881<129*common_den)return;
     for(int d:{20,22}){
         if(4*d>cap || *std::max_element(floor.begin(),floor.end())>d)continue;
         auto& counter=d==20?line.regular20:line.regular22;
@@ -120,13 +123,15 @@ void enumerate(const I4& t,const std::vector<int>& group,int k,Count score){
     auto [u,v]=edges[k]; int a=-1,b=-1;
     for(int i=0;i<4;++i)if(i!=u && i!=v){if(a<0)a=t[i];else b=t[i];}
     for(int c:options[a][b]){
+        if(matching_mode && (bool(marked_mask>>k&1)!=(c>=10)))continue;
         cs[k]=c;
         enumerate(t,group,k+1,score+best[c][a][b]);
     }
 }
 
 int main(int argc,char** argv){
-    if(argc!=5){std::cerr<<"usage: populations link-roles.tsv regular.tsv example-rows.txt frames.tsv\n";return 1;}
+    if(argc!=5 && argc!=6){std::cerr<<"usage: populations link-roles.tsv regular.tsv example-rows.txt frames.tsv\n";return 1;}
+    matching_mode=argc==6 && std::string(argv[5])=="matching";
     regular.open(argv[2]);examples.open(argv[3]);frames.open(argv[4]);
     regular<<"degree\tt0\tt1\tt2\tt3\tc01\tc02\tc03\tc12\tc13\tc23\n";
     std::ifstream file(argv[1]);std::string header;std::getline(file,header);
@@ -135,7 +140,7 @@ int main(int argc,char** argv){
         sizes[c][a][b].insert(h);sizes[c][b][a].insert(h);
         common_den=std::lcm(common_den,(Count)h);
     }
-    for(int x=1;x<=4;++x)for(int y=1;y<=4;++y)for(int z=6;z<=13;++z){
+    for(int x=1;x<=4;++x)for(int y=1;y<=4;++y)for(int z=(matching_mode?2:6);z<=13;++z){
         if(sizes[z][x][y].empty())continue;
         options[x][y].push_back(z);
         int denom=(z>=10?*sizes[z][x][y].begin():*sizes[z][x][y].rbegin());
@@ -154,7 +159,8 @@ int main(int argc,char** argv){
             bool fixed=true;for(int x=0;x<4;++x)fixed &= t[x]==t[permutations[s][x]];
             if(fixed)group.push_back(s);
         }
-        enumerate(t,group,0,0);
+        if(matching_mode){for(int m:{33,18,12}){marked_mask=m;enumerate(t,group,0,0);}}
+        else enumerate(t,group,0,0);
     }
     Summary total;
     std::cout<<"t0 t1 t2 t3 frames populations conditional regular20 regular22\n";

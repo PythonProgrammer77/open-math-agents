@@ -1,0 +1,45 @@
+1074 certified exclusion {'nodes': 12, 'sat before branching': 4, 'verified unsat': 1, 'interval': 7}
+1075 certified exclusion {'nodes': 12, 'sat before branching': 4, 'verified unsat': 1, 'interval': 7}
+1119 certified exclusion {'nodes': 1, 'verified unsat': 1}
+1206 independent matrix survivor
+1209 certified exclusion {'nodes': 10, 'sat before branching': 3, 'verified unsat': 1, 'interval': 6}
+1215 certified exclusion {'nodes': 10, 'sat before branching': 3, 'verified unsat': 1, 'interval': 6}
+1274 certified exclusion {'nodes': 13, 'sat before branching': 5, 'verified unsat': 2, 'interval': 6}
+1349 certified exclusion {'nodes': 39, 'sat before branching': 11, 'interval': 22, 'verified unsat': 6}
+1353 certified exclusion {'nodes': 44, 'sat before branching': 13, 'interval': 25, 'verified unsat': 6}
+1624 independent matrix survivor
+1781 independent matrix survivor
+1824 certified exclusion {'nodes': 3, 'sat before branching': 1, 'verified unsat': 2}
+1955 certified exclusion {'nodes': 4, 'sat before branching': 1, 'verified unsat': 3}
+1956 certified exclusion {'nodes': 4, 'sat before branching': 1, 'verified unsat': 3}
+1977 certified exclusion {'nodes': 1, 'verified unsat': 1}
+1978 certified exclusion {'nodes': 1, 'verified unsat': 1}
+2237 independent matrix survivor
+2243 independent matrix survivor
+2522 independent matrix survivor
+2560 independent matrix survivor
+2561 independent matrix survivor
+6131 independent matrix survivor
+6132 independent matrix survivor
+6134 independent matrix survivor
+6136 independent matrix survivor
+6138 independent matrix survivor
+6147 independent matrix survivor
+6156 independent matrix survivor
+6175 independent matrix survivor
+6180 independent matrix survivor
+6296 independent matrix survivor
+6302 independent matrix survivor
+6319 certified exclusion {'nodes': 4, 'sat before branching': 1, 'verified unsat': 3}
+6391 independent matrix survivor
+6421 independent matrix survivor
+6422 independent matrix survivor
+6479 independent matrix survivor
+6506 independent matrix survivor
+6757 independent matrix survivor
+7137 independent matrix survivor
+7383 independent matrix survivor
+7632 independent matrix survivor
+7640 independent matrix survivor
+8721 independent matrix survivor
+{'FUSED_EXCLUDED': 14, 'FUSED_SURVIVOR': 30}

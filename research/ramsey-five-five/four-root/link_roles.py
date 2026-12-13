@@ -23,12 +23,13 @@ def graph6(s):
     return g
 
 
-def build(source, dest):
+def build(source, dest, start=6):
     rows = defaultdict(set)
-    counts = (32,71,179,290,313,105,12,1)
-    for n, expected in zip(range(6,14), counts):
+    counts = (2,3,7,13,32,71,179,290,313,105,12,1)
+    for n, expected in zip(range(2,14), counts):
+        if n<start:continue
         file = source / f"r35_{n}.g6"
-        raw = file.read_bytes()
+        raw = file.read_bytes() if file.exists() or n!=2 else b"A?\nA_\n"
         graphs = raw.decode("ascii").splitlines()
         assert len(graphs) == len(set(graphs)) == expected
         for s in graphs:
@@ -50,4 +51,4 @@ def build(source, dest):
 
 
 if __name__ == "__main__":
-    build(Path(sys.argv[1]),Path(sys.argv[2]))
+    build(Path(sys.argv[1]),Path(sys.argv[2]),int(sys.argv[3]) if len(sys.argv)>3 else 6)

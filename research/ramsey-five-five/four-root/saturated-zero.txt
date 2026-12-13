@@ -1,0 +1,1 @@
+SAT. 31 vertices, two opposite red edges of codegree 13, five zero-cell vertices and four blue triangles. All 169911 five-sets verified.

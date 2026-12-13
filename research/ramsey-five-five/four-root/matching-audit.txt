@@ -1,0 +1,4 @@
+1030 catalog links; 5011 admissible labeled unwanted quartet types
+edge codegrees in tight rows {9: 182, 10: 10, 11: 105, 12: 1, 13: 1}
+heavy multisets in tight quartet rows {(10, 11): 18, (11, 11): 243, (12,): 96, (13,): 24}
+exact integer scale 120
