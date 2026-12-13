@@ -1,0 +1,1 @@
+catalog flags 761 unrestricted 110050642 degree-24 independent 108644727 private-set obstruction 157184 on 8292 frames; passing 108487543

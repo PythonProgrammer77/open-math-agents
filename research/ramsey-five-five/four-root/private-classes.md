@@ -1,0 +1,19 @@
+# A forbidden intersection in a private class
+
+Let the roots \(i,j,k,l\) form a red four-clique. Take the exterior vertices \(P\) red to \(j\) and blue to \(i\). Write \(A,B\subset P\) for those red to \(k,l\), respectively. A red four in \(P\) extends with \(j\), and a blue four extends with \(i\). A red triangle in \(A\) extends with \(j,k\), and one in \(B\) extends with \(j,l\). A red edge in \(A\cap B\) extends with \(j,k,l\). Conversely those four restrictions suffice to color the whole subgraph on the roots and this one private class. [Lean proof of the required clique restrictions](PrivateClasses.lean)
+
+Write \(p=|P|, u=|A|, v=|B|, s=|A\cap B|\), with \(u\le v\) after exchanging the remaining two roots. The elementary bounds are \(p\le17\), \(v\le8\), \(0\le s\le\min(3,u)\) and \(u+v-s\le p\). They follow from \(R(4,4)=18\), \(R(3,4)=9\) and the four-clique bound in \(P\).
+
+**The complete cardinality criterion.** Among profiles meeting those bounds, exactly one fails. At \((p,u,v,s)=(17,8,8,1)\), the private class must be the unique 17-vertex graph with no monochromatic four, Paley(17). It contains 51 red-triangle-free eight-sets. The possible intersection orders for two of them are 0, 2, 3, 4, 5 and 8. Requiring the intersection red-independent leaves orders 0, 2 and 3. This calculation constructs Paley directly from the squares modulo 17 and checks all 24,310 eight-subsets. Its counts over ordered pairs are 34, 408, 816, 340, 952 and 51, respectively. [Independent Paley calculation](paley_private.py) · [Published small catalogs](https://users.cecs.anu.edu.au/~bdm/data/ramsey.html)
+
+All other profiles occur. The certificate contains 388 explicit pairs on four small graphs covering orders 15, 16 and 17. For an order at most 14, take the witness at 15 with the prescribed \(u,v,s\) and delete vertices outside \(A\cup B\). The standard-library replay checks the complete graph colors and both subsets in each witness. A separate C++ enumeration obtained the same classification from all 1, 2 and 640 catalog graphs at orders 17, 16 and 15. It extends two triangle-free sets to maximal such sets \(M,N\). Given a red-independent shared \(s\)-set inside \(M\cap N\), the remaining choices can be made disjoint exactly when each part fits and \(u+v-s\le|M\cup N|\). [Graph witnesses](private-witnesses.json) · [Direct verifier](private_witnesses.py) · [Full catalog enumeration](private_pairs.cpp)
+
+For the ordered pair \((i,j)\) these numbers are
+
+\[
+p=d_j-1-c_{ij},\quad u=c_{jk}-1-t_l,\quad v=c_{jl}-1-t_k,\quad s=t_i-1.
+\]
+
+Here \(t_a\) includes the marked vertex \(a\) in the common red neighborhood of the other three roots. Testing all twelve ordered pairs excludes **157,184** of 108,644,727 adjacent-branch population tables across **8,292** frames. This leaves **108,487,543**. An independent Burnside calculation reconstructs the private sets from the 15 cell counts and matches each excluded frame's multiplicity. The input uses the published degree-24 independence restriction. The same test excludes zero of the 7,734,903 reciprocal-score tables, and zero of the 1,735,546 raw opposite-branch tables. Distinct rooting theorems may select different four-cliques in one host. [Ledger](private-ledger.txt) · [Independent orbit audit](private-burnside.txt) · [Degree-24 restriction](https://rstation.ai/problems/ramsey_5_5/papers/33)
+
+The four-root construction for each positive profile fills a single private class. Simultaneous extensions through the other private classes have to use the same actual vertices and edges. Prescribing the two induced contact graphs adds information beyond their sizes. Literature on saturated neighborhoods treats private classes, including a different agreement theorem under Paley embeddability. [Related paper, sections 1 and 2](https://rstation.ai/problems/ramsey_5_5/papers/26)

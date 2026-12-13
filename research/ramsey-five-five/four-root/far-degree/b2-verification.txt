@@ -1,0 +1,2 @@
+Excluded (0, 14, 24, 3, 2) with 8445 variables and 55105 clauses.
+65 exceptional-core witnesses checked; one DRAT refutation replayed.

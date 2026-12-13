@@ -1,0 +1,13 @@
+README.md
+verify.py
+check.cpp
+census.tsv
+cpp-census.tsv
+verification-fast.txt
+core_cnf.py
+receiver_sat.py
+verify_b2.py
+b2-inputs.tsv
+b2-models.json
+b2-exclusion.drat.gz
+b2-verification.txt

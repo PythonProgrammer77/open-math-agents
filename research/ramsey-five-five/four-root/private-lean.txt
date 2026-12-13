@@ -1,0 +1,3 @@
+'RamseyPrivate.private_clean' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RamseyPrivate.contacts_triangle_free' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RamseyPrivate.shared_contacts_independent' depends on axioms: [propext, Classical.choice, Quot.sound]

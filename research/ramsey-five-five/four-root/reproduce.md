@@ -122,3 +122,16 @@ python3 audit_reciprocal_counts.py transversal-audit/score-loss.tsv
 python3 reciprocal_replay.py catalogs transversal-audit reciprocal-pending.tsv reciprocal-threshold-certificate.tar.gz --checker ./drat-trim --verify
 python3 transversal_model.py joined-S1-max.json transversal-audit/capacities.tsv joined-transversal.json --verify
 ```
+
+The private-class classification has a solver-free replay. The catalog-building option uses the published `r44_15.g6` through `r44_17.g6`. The Burnside program independently rebuilds the adjacent-branch ledger and its degree-24 baseline.
+
+```sh
+python3 paley_private.py
+python3 private_witnesses.py private-witnesses.json
+c++ -O3 -std=c++20 private_pairs.cpp -o private_pairs
+./private_pairs r44_17.g6 r44_16.g6 r44_15.g6 > private-pairs-rerun.tsv
+c++ -O3 -std=c++20 private_burnside.cpp -o private_burnside
+./private_burnside all-marked-frames.tsv four-root-h24.tsv recounted.tsv
+```
+
+The large all-marked frame file is reproducible with `disjoint_cases.cpp` above. Decompress the per-frame private ledger before comparing its 8,292 records. [All cases and formula](private-classes.md)

@@ -1,0 +1,2 @@
+40 degree histograms; 80 red/blue deficit splits
+deficit markings, signed cores, Ramsey cores, separate root choices, joint assignments: 904 16300 14964 842 0

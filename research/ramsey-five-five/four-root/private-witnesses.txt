@@ -1,0 +1,1 @@
+Verified 388 explicit subset-pair witnesses on 4 graphs. Every naturally admissible profile below order 15 follows by deletion. The sole missing order-17 profile is checked separately on Paley(17).

@@ -1,0 +1,2 @@
+triangle-free eight-sets 51 open neighborhoods 17
+ordered intersections {0: 34, 2: 408, 3: 816, 4: 340, 5: 952, 8: 51} independent intersections {0: 34, 2: 272, 3: 816}
