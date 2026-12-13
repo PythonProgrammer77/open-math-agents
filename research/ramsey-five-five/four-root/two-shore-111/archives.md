@@ -1,0 +1,1 @@
+[Complete certificate](https://github.com/PythonProgrammer77/open-math-agents/releases/download/ramsey43-saturated-checkpoint-2026-12-13/two-shore-111-capacity.tar.gz). SHA-256 429b44708249baa4b7a6ff75dbd8511d7bf0be8382ed78296709dfba2dabbe12. [Proof](README.md) · [Independent replay](physical-replay.log).

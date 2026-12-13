@@ -1,0 +1,4 @@
+46 published blue graphs 4 with a two-vertex cover of all red four-cliques 0
+47 published blue graphs 1 with a two-vertex cover of all red four-cliques 0
+48 published blue graphs 1 with a two-vertex cover of all red four-cliques 0
+literal clean 16-vertex projection at 45 edges with four common vertices, two blue neighbors each [1, 7] [5, 8]

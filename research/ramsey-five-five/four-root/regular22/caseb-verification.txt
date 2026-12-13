@@ -1,0 +1,5 @@
+explicit independent saturated neighbors 22 3 edges 109 maximum remaining degree 11
+explicit independent saturated neighbors 22 4 edges 108 maximum remaining degree 12
+explicit independent saturated neighbors 20 4 edges 96 maximum remaining degree 10
+80 four-cycle catalogs; other-vertex red contacts to the quartet [(2, 800), (3, 640)]
+exact five-deck with both color codegrees at most 10: 560 columns, 82 mathematical constraints, 50 positive entries

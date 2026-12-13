@@ -1,0 +1,11 @@
+stages 352716 42315 34860 29001 0 1722
+max triple book 5 count 84
+max triple book 6 count 7455
+max triple book 7 count 7539
+max triple book 8 count 12390
+max triple book 9 count 399
+max triple book 10 count 1134
+objective 0 at 1 2 5 6 7 9 11 13 14 16 17 red 111 136 20 12 6 blue 90 96 0 10 4
+objective 1 at 3 4 6 7 8 9 10 14 15 16 19 red 111 128 5 12 5 blue 90 104 15 11 5
+objective 2 at 1 4 5 6 8 9 11 14 15 16 17 red 111 136 0 12 5 blue 90 112 40 12 8
+objective 3 at 1 2 5 6 7 9 11 13 14 16 17 red 111 136 20 12 6 blue 90 96 0 10 4

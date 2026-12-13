@@ -1,0 +1,6 @@
+input 103706 rooted blue exterior extensions (two added vertices unordered, base as labeled in the catalog)
+42 6472 6414
+43 840 837
+44 81 81
+45 4 4
+maximum with all four common vertices 45

@@ -1,0 +1,1301 @@
+{
+  "release": "ramsey43-saturated-checkpoint-2026-12-13",
+  "repository": "PythonProgrammer77/open-math-agents",
+  "files": {
+    "s1/P47-max13-proof-01.tar.xz": {
+      "size": 4906732,
+      "sha256": "ae2f9c23d6d2b02a7fadbc5aa460e3a624bebf089a8acc16539d0feee954bd1f",
+      "git_blob": "67af69a8c43ec428d2407a42950915ea4987dbdd",
+      "parts": [
+        {
+          "name": "P47-max13-proof-01.tar.xz.part001",
+          "size": 1750000,
+          "sha256": "975ee464ca19fd0efdc7fc90e61adcdc71d7a605a89f4488451a0d5f37f5e813",
+          "url": "https://github.com/PythonProgrammer77/open-math-agents/releases/download/ramsey43-saturated-checkpoint-2026-12-13/P47-max13-proof-01.tar.xz.part001"
+        },
+        {
+          "name": "P47-max13-proof-01.tar.xz.part002",
+          "size": 1750000,
+          "sha256": "fd18ab8efb5db44e1fdfa40ad132dfea56146517e9fb834e6e0bcf22f7b85382",
+          "url": "https://github.com/PythonProgrammer77/open-math-agents/releases/download/ramsey43-saturated-checkpoint-2026-12-13/P47-max13-proof-01.tar.xz.part002"
+        },
+        {
+          "name": "P47-max13-proof-01.tar.xz.part003",
+          "size": 1406732,
+          "sha256": "eecb3ffb12d659ad98267f614b4bf10f02537f237f6c6e0f14a4f97f3bd6186d",
+          "url": "https://github.com/PythonProgrammer77/open-math-agents/releases/download/ramsey43-saturated-checkpoint-2026-12-13/P47-max13-proof-01.tar.xz.part003"
+        }
+      ]
+    },
+    "s1/receiver-contact-01.tar.gz": {
+      "size": 6336826,
+      "sha256": "2f69eb705b10653e38400e0762fc6bfff55eddb9c99114b65c137d3507baf176",
+      "git_blob": "3d6c51ee90058234c1cc2c24b5b58be4bf5ac8db",
+      "parts": [
+        {
+          "name": "receiver-contact-01.tar.gz.part001",
+          "size": 1750000,
+          "sha256": "99125d65fb4bc2379f6404f4254e4ee2b68ff3641125127522a79441860a040d",
+          "url": "https://github.com/PythonProgrammer77/open-math-agents/releases/download/ramsey43-saturated-checkpoint-2026-12-13/receiver-contact-01.tar.gz.part001"
+        },
+        {
+          "name": "receiver-contact-01.tar.gz.part002",
+          "size": 1750000,
+          "sha256": "e0a68d1b2776e0cb2f282bf5e0e39203c17e0425573b51c2e76c45082b742e98",
+          "url": "https://github.com/PythonProgrammer77/open-math-agents/releases/download/ramsey43-saturated-checkpoint-2026-12-13/receiver-contact-01.tar.gz.part002"
+        },
+        {
+          "name": "receiver-contact-01.tar.gz.part003",
+          "size": 1750000,
+          "sha256": "81d915a9f16097aa2b20e5590ba06927bfcec515bd47c0cf6b31cd60663e771a",
+          "url": "https://github.com/PythonProgrammer77/open-math-agents/releases/download/ramsey43-saturated-checkpoint-2026-12-13/receiver-contact-01.tar.gz.part003"
+        },
+        {
+          "name": "receiver-contact-01.tar.gz.part004",
+          "size": 1086826,
+          "sha256": "f7e7e2d294ffbb0a6d9b844cc50a06a7c22bab068e8358afaa04a5c14e3ef8be",
+          "url": "https://github.com/PythonProgrammer77/open-math-agents/releases/download/ramsey43-saturated-checkpoint-2026-12-13/receiver-contact-01.tar.gz.part004"
+        }
+      ]
+    },
+    "s1/receiver-contact-02.tar.gz": {
+      "size": 6683404,
+      "sha256": "bc37a79d9aa2f9e4ac0bec0353a06fa0c8c6f7cc7244e586630eb4db01f3f280",
+      "git_blob": "e8022369f6f5a978a073894312feb1abbd9c77c1",
+      "parts": [
+        {
+          "name": "receiver-contact-02.tar.gz.part001",
+          "size": 1750000,
+          "sha256": "8e8d836643a9aa5bbc55e1a1017be670584c4364f6b97988127c0de5730d0676",
+          "url": "https://github.com/PythonProgrammer77/open-math-agents/releases/download/ramsey43-saturated-checkpoint-2026-12-13/receiver-contact-02.tar.gz.part001"
+        },
+        {
+          "name": "receiver-contact-02.tar.gz.part002",
+          "size": 1750000,
+          "sha256": "749e404d111da8f401e9552ccaca56bf60e514d1048a8fba9274fc6c536f6538",
+          "url": "https://github.com/PythonProgrammer77/open-math-agents/releases/download/ramsey43-saturated-checkpoint-2026-12-13/receiver-contact-02.tar.gz.part002"
+        },
+        {
+          "name": "receiver-contact-02.tar.gz.part003",
+          "size": 1750000,
+          "sha256": "93a6641bad67fbabcb26052c1540f63d5507d8448a604576380ed2510cc73a2c",
+          "url": "https://github.com/PythonProgrammer77/open-math-agents/releases/download/ramsey43-saturated-checkpoint-2026-12-13/receiver-contact-02.tar.gz.part003"
+        },
+        {
+          "name": "receiver-contact-02.tar.gz.part004",
+          "size": 1433404,
+          "sha256": "879165c58f697c394f81d68761cb5cd8d506ef3094c598e28dd248d1b8b08318",
+          "url": "https://github.com/PythonProgrammer77/open-math-agents/releases/download/ramsey43-saturated-checkpoint-2026-12-13/receiver-contact-02.tar.gz.part004"
+        }
+      ]
+    },
+    "s1/receiver-contact-03.tar.gz": {
+      "size": 7052694,
+      "sha256": "273daa7f126a763ca4a3ec5084c2967422351fbc9ae849dbf9b6b8091deedc02",
+      "git_blob": "d72847cd772c95fc0058412a2fa1f55e156506b8",
+      "parts": [
+        {
+          "name": "receiver-contact-03.tar.gz.part001",
+          "size": 1750000,
+          "sha256": "ab9b3899063a163a62dfb08fe847e45ed8adb5a0327c78bafbe716e4ba0c0e92",
+          "url": "https://github.com/PythonProgrammer77/open-math-agents/releases/download/ramsey43-saturated-checkpoint-2026-12-13/receiver-contact-03.tar.gz.part001"
+        },
+        {
+          "name": "receiver-contact-03.tar.gz.part002",
+          "size": 1750000,
+          "sha256": "7c2929541182a18b90c93794b9af46c4a94c95411b1ba2b685c18765981c4dca",
+          "url": "https://github.com/PythonProgrammer77/open-math-agents/releases/download/ramsey43-saturated-checkpoint-2026-12-13/receiver-contact-03.tar.gz.part002"
+        },
+        {
+          "name": "receiver-contact-03.tar.gz.part003",
+          "size": 1750000,
+          "sha256": "f9b38b1a9111d6b87ae463c3a8450f60d08c999faadb6b63cf5c8af90b6d3329",
+          "url": "https://github.com/PythonProgrammer77/open-math-agents/releases/download/ramsey43-saturated-checkpoint-2026-12-13/receiver-contact-03.tar.gz.part003"
+        },
+        {
+          "name": "receiver-contact-03.tar.gz.part004",
+          "size": 1750000,
+          "sha256": "9502c0b6c4d9fc00e062ebb0c03b7fdab637a7cd19483d6dc97054f54f8f3e93",
+          "url": "https://github.com/PythonProgrammer77/open-math-agents/releases/download/ramsey43-saturated-checkpoint-2026-12-13/receiver-contact-03.tar.gz.part004"
+        },
+        {
+          "name": "receiver-contact-03.tar.gz.part005",
+          "size": 52694,
+          "sha256": "e93b8440c36c746c92f2a772f227e2235e0f9936a50fee7f436e920e19fe900d",
+          "url": "https://github.com/PythonProgrammer77/open-math-agents/releases/download/ramsey43-saturated-checkpoint-2026-12-13/receiver-contact-03.tar.gz.part005"
+        }
+      ]
+    },
+    "s1/receiver-contact-04.tar.gz": {
+      "size": 6100299,
+      "sha256": "a4ba843c9c113b349e9c000c564951cf8890984457cfc177a5de50ffc9936ed5",
+      "git_blob": "17b9dcc4b4e14fa49b5192ccc5f32596af269fd8",
+      "parts": [
+        {
+          "name": "receiver-contact-04.tar.gz.part001",
+          "size": 1750000,
+          "sha256": "2921fe749623eb50cde3fed61d04e315e3cb7f50e46ae9b17c6fc54e632951e1",
+          "url": "https://github.com/PythonProgrammer77/open-math-agents/releases/download/ramsey43-saturated-checkpoint-2026-12-13/receiver-contact-04.tar.gz.part001"
+        },
+        {
+          "name": "receiver-contact-04.tar.gz.part002",
+          "size": 1750000,
+          "sha256": "eff26cdce48580447f017ac316b29ac4b08c5dc560f97d9fd2630799af28fa8d",
+          "url": "https://github.com/PythonProgrammer77/open-math-agents/releases/download/ramsey43-saturated-checkpoint-2026-12-13/receiver-contact-04.tar.gz.part002"
+        },
+        {
+          "name": "receiver-contact-04.tar.gz.part003",
+          "size": 1750000,
+          "sha256": "f8f01cfee8543dc894f6fbc663ca02d33116a29eb6531c06bbfac62559f295aa",
+          "url": "https://github.com/PythonProgrammer77/open-math-agents/releases/download/ramsey43-saturated-checkpoint-2026-12-13/receiver-contact-04.tar.gz.part003"
+        },
+        {
+          "name": "receiver-contact-04.tar.gz.part004",
+          "size": 850299,
+          "sha256": "dbd08e219d113ba4035f95c878f2e6471e0a80b7458931cfe9a605db4b7ca33b",
+          "url": "https://github.com/PythonProgrammer77/open-math-agents/releases/download/ramsey43-saturated-checkpoint-2026-12-13/receiver-contact-04.tar.gz.part004"
+        }
+      ]
+    },
+    "s1/receiver-contact-05.tar.gz": {
+      "size": 6211512,
+      "sha256": "fe8553e90db91a1a4481e1a18fc9157b4fe06cc11cd82921d76f65d3442451a4",
+      "git_blob": "9aa07c06db8c0a0d1dc1ca890514790b9d0e8c63",
+      "parts": [
+        {
+          "name": "receiver-contact-05.tar.gz.part001",
+          "size": 1750000,
+          "sha256": "d57b46b985820a17bec57b405283d2753c29b0a383a9fce802ad67b93c114965",
+          "url": "https://github.com/PythonProgrammer77/open-math-agents/releases/download/ramsey43-saturated-checkpoint-2026-12-13/receiver-contact-05.tar.gz.part001"
+        },
+        {
+          "name": "receiver-contact-05.tar.gz.part002",
+          "size": 1750000,
+          "sha256": "d80f76b606189287b4c1d016c280e3cb4a809eebc7dbb7ee66aecb54bfcc2af5",
+          "url": "https://github.com/PythonProgrammer77/open-math-agents/releases/download/ramsey43-saturated-checkpoint-2026-12-13/receiver-contact-05.tar.gz.part002"
+        },
+        {
+          "name": "receiver-contact-05.tar.gz.part003",
+          "size": 1750000,
+          "sha256": "02747c9a642ce27779491c2c12bd935098c1b74070c50042980ac238f40533ce",
+          "url": "https://github.com/PythonProgrammer77/open-math-agents/releases/download/ramsey43-saturated-checkpoint-2026-12-13/receiver-contact-05.tar.gz.part003"
+        },
+        {
+          "name": "receiver-contact-05.tar.gz.part004",
+          "size": 961512,
+          "sha256": "72cba18c07eda773aeed921cee10bc7cc1faefa56c81da01d46e246d4506d0b7",
+          "url": "https://github.com/PythonProgrammer77/open-math-agents/releases/download/ramsey43-saturated-checkpoint-2026-12-13/receiver-contact-05.tar.gz.part004"
+        }
+      ]
+    },
+    "s1/receiver-contact-06.tar.gz": {
+      "size": 5129849,
+      "sha256": "2d4ebab727ec21e7fe8154bc28159ca02ebef68afcf5620c0983a0d8b7d4d105",
+      "git_blob": "0b8ad6aad3cb8d779a810940d45db2f847238b4f",
+      "parts": [
+        {
+          "name": "receiver-contact-06.tar.gz.part001",
+          "size": 1750000,
+          "sha256": "8538ffb6084694d30b9c145fd8c688bc0b618de3af6594729a3336e3793d8dcc",
+          "url": "https://github.com/PythonProgrammer77/open-math-agents/releases/download/ramsey43-saturated-checkpoint-2026-12-13/receiver-contact-06.tar.gz.part001"
+        },
+        {
+          "name": "receiver-contact-06.tar.gz.part002",
+          "size": 1750000,
+          "sha256": "bb4680699756696f758080e8faefa6f24ec14ee61faf0f31b7de91f0571f746f",
+          "url": "https://github.com/PythonProgrammer77/open-math-agents/releases/download/ramsey43-saturated-checkpoint-2026-12-13/receiver-contact-06.tar.gz.part002"
+        },
+        {
+          "name": "receiver-contact-06.tar.gz.part003",
+          "size": 1629849,
+          "sha256": "fa238badf84ea506a0faa66b87b345714831521f0378e2e847ce96b4b67e825a",
+          "url": "https://github.com/PythonProgrammer77/open-math-agents/releases/download/ramsey43-saturated-checkpoint-2026-12-13/receiver-contact-06.tar.gz.part003"
+        }
+      ]
+    },
+    "s1/receiver-contact-07.tar.gz": {
+      "size": 6574804,
+      "sha256": "186793fd4ea9f9b1266234f42711a8f7e563046bd339518cec97ba6df6b3714c",
+      "git_blob": "12dcd681d7ba4b8fbc60f4a345ea49f0cb7b79a3",
+      "parts": [
+        {
+          "name": "receiver-contact-07.tar.gz.part001",
+          "size": 1750000,
+          "sha256": "4349a81f3dcc338f1b3c9b9b4c1982e882677715fcfa2f6c697ab6b72b7ca756",
+          "url": "https://github.com/PythonProgrammer77/open-math-agents/releases/download/ramsey43-saturated-checkpoint-2026-12-13/receiver-contact-07.tar.gz.part001"
+        },
+        {
+          "name": "receiver-contact-07.tar.gz.part002",
+          "size": 1750000,
+          "sha256": "7d541fe1d83534e59361e332997c9e158228add2c1cd9c83dd661bf5fe98a538",
+          "url": "https://github.com/PythonProgrammer77/open-math-agents/releases/download/ramsey43-saturated-checkpoint-2026-12-13/receiver-contact-07.tar.gz.part002"
+        },
+        {
+          "name": "receiver-contact-07.tar.gz.part003",
+          "size": 1750000,
+          "sha256": "028114bd5482ed7e15524fd84b692394259bdc67d33198bbf326cdaf874a02c7",
+          "url": "https://github.com/PythonProgrammer77/open-math-agents/releases/download/ramsey43-saturated-checkpoint-2026-12-13/receiver-contact-07.tar.gz.part003"
+        },
+        {
+          "name": "receiver-contact-07.tar.gz.part004",
+          "size": 1324804,
+          "sha256": "b91dd6bf976939f1ef5cee9c2c7d14f90d10b33d6035ff86d5fb2e917eb01483",
+          "url": "https://github.com/PythonProgrammer77/open-math-agents/releases/download/ramsey43-saturated-checkpoint-2026-12-13/receiver-contact-07.tar.gz.part004"
+        }
+      ]
+    },
+    "s1/receiver-contact-08.tar.gz": {
+      "size": 6858062,
+      "sha256": "7f6821cae543f1ef7d5749cbb20b77723705a02d087a8f05f8e31512eca6bdfd",
+      "git_blob": "696485e0130a162df1fa06bf212ff4c939fffed3",
+      "parts": [
+        {
+          "name": "receiver-contact-08.tar.gz.part001",
+          "size": 1750000,
+          "sha256": "9d5acf6c2befad2115bbaffadf50b0f29a8e8c2e9fb9a7df37db40af66bb205c",
+          "url": "https://github.com/PythonProgrammer77/open-math-agents/releases/download/ramsey43-saturated-checkpoint-2026-12-13/receiver-contact-08.tar.gz.part001"
+        },
+        {
+          "name": "receiver-contact-08.tar.gz.part002",
+          "size": 1750000,
+          "sha256": "09d37b15df816cc20899ac912402b5702df09c772720c670961ee5516382f4b3",
+          "url": "https://github.com/PythonProgrammer77/open-math-agents/releases/download/ramsey43-saturated-checkpoint-2026-12-13/receiver-contact-08.tar.gz.part002"
+        },
+        {
+          "name": "receiver-contact-08.tar.gz.part003",
+          "size": 1750000,
+          "sha256": "51e560153695f3f362a42dc5b10c6d0bc1541560c890c4df4b327e9dda6bb7ef",
+          "url": "https://github.com/PythonProgrammer77/open-math-agents/releases/download/ramsey43-saturated-checkpoint-2026-12-13/receiver-contact-08.tar.gz.part003"
+        },
+        {
+          "name": "receiver-contact-08.tar.gz.part004",
+          "size": 1608062,
+          "sha256": "265fa317486ff5de4285d58c820f7fa97494dad9dca36b82ee8a6ab9c77db4c2",
+          "url": "https://github.com/PythonProgrammer77/open-math-agents/releases/download/ramsey43-saturated-checkpoint-2026-12-13/receiver-contact-08.tar.gz.part004"
+        }
+      ]
+    },
+    "s1/receiver-contact-09.tar.gz": {
+      "size": 6901387,
+      "sha256": "c058de014e0824450826d7086632097c0ae4e77caa6cd293b44d05046c031e2a",
+      "git_blob": "f374b54240f2c83250ad80a36ad4332f6fc5fcfc",
+      "parts": [
+        {
+          "name": "receiver-contact-09.tar.gz.part001",
+          "size": 1750000,
+          "sha256": "9393ce6b03763514798aadd9b8935ff434afddb03d25b8deeb740291419d15e2",
+          "url": "https://github.com/PythonProgrammer77/open-math-agents/releases/download/ramsey43-saturated-checkpoint-2026-12-13/receiver-contact-09.tar.gz.part001"
+        },
+        {
+          "name": "receiver-contact-09.tar.gz.part002",
+          "size": 1750000,
+          "sha256": "8f229347af69e18e6c22e73803be8ee7ccb1911e676632088f9532670cb7ff99",
+          "url": "https://github.com/PythonProgrammer77/open-math-agents/releases/download/ramsey43-saturated-checkpoint-2026-12-13/receiver-contact-09.tar.gz.part002"
+        },
+        {
+          "name": "receiver-contact-09.tar.gz.part003",
+          "size": 1750000,
+          "sha256": "2295e87e55d71d08a73399853d271df21b7e3bcc0201cff9fb981fea8ce675aa",
+          "url": "https://github.com/PythonProgrammer77/open-math-agents/releases/download/ramsey43-saturated-checkpoint-2026-12-13/receiver-contact-09.tar.gz.part003"
+        },
+        {
+          "name": "receiver-contact-09.tar.gz.part004",
+          "size": 1651387,
+          "sha256": "f37b9cdca58dc82e087a15512bc1cbab1771da5b593c3995a70577cf2d5e313c",
+          "url": "https://github.com/PythonProgrammer77/open-math-agents/releases/download/ramsey43-saturated-checkpoint-2026-12-13/receiver-contact-09.tar.gz.part004"
+        }
+      ]
+    },
+    "s1/receiver-contact-10.tar.gz": {
+      "size": 6898069,
+      "sha256": "cb5a1e71c364015a9dc0299462bf697b3622d01118ee420f11dda2f1823ea28c",
+      "git_blob": "a3f0ed969fb88cb4a7463dcd4e99c139feab4928",
+      "parts": [
+        {
+          "name": "receiver-contact-10.tar.gz.part001",
+          "size": 1750000,
+          "sha256": "8ac4fbb5a78a5bc6ddfd988f10b68cf6bb868a84ba25d48c13d5155644d2347e",
+          "url": "https://github.com/PythonProgrammer77/open-math-agents/releases/download/ramsey43-saturated-checkpoint-2026-12-13/receiver-contact-10.tar.gz.part001"
+        },
+        {
+          "name": "receiver-contact-10.tar.gz.part002",
+          "size": 1750000,
+          "sha256": "0e3088f63d8fb906ae377cd0b9ff8cd53673da6a943a5bb1d62e11aef3b7ff5f",
+          "url": "https://github.com/PythonProgrammer77/open-math-agents/releases/download/ramsey43-saturated-checkpoint-2026-12-13/receiver-contact-10.tar.gz.part002"
+        },
+        {
+          "name": "receiver-contact-10.tar.gz.part003",
+          "size": 1750000,
+          "sha256": "1d8a43d97bc2575e665d78dd0b05fa63014741e65a1f96dddab7860dcdcd3174",
+          "url": "https://github.com/PythonProgrammer77/open-math-agents/releases/download/ramsey43-saturated-checkpoint-2026-12-13/receiver-contact-10.tar.gz.part003"
+        },
+        {
+          "name": "receiver-contact-10.tar.gz.part004",
+          "size": 1648069,
+          "sha256": "df417434774cf310bff504b41a4f27dcee9826d7988c9aed033dcd5864c5c4d4",
+          "url": "https://github.com/PythonProgrammer77/open-math-agents/releases/download/ramsey43-saturated-checkpoint-2026-12-13/receiver-contact-10.tar.gz.part004"
+        }
+      ]
+    },
+    "s1/receiver-contact-11.tar.gz": {
+      "size": 6082909,
+      "sha256": "bd66c31cc290feec8426c6872348d95f10905a49b8707dc9da4c37656f2820dc",
+      "git_blob": "8b8cbc7ccafeb5d0508b251cc3313f01b63a9baf",
+      "parts": [
+        {
+          "name": "receiver-contact-11.tar.gz.part001",
+          "size": 1750000,
+          "sha256": "20ecc18d3de86263eac024b93ac9962c73ff7b895d6385f167bffc381d78801e",
+          "url": "https://github.com/PythonProgrammer77/open-math-agents/releases/download/ramsey43-saturated-checkpoint-2026-12-13/receiver-contact-11.tar.gz.part001"
+        },
+        {
+          "name": "receiver-contact-11.tar.gz.part002",
+          "size": 1750000,
+          "sha256": "513cfc9f58773f3a42c400ab77d1efe0a3341322494f6d587f526cd789596ad6",
+          "url": "https://github.com/PythonProgrammer77/open-math-agents/releases/download/ramsey43-saturated-checkpoint-2026-12-13/receiver-contact-11.tar.gz.part002"
+        },
+        {
+          "name": "receiver-contact-11.tar.gz.part003",
+          "size": 1750000,
+          "sha256": "e563ef4793278c43fdc739ce4cdd86cac01732a409223497ed2fe6723fd34ccb",
+          "url": "https://github.com/PythonProgrammer77/open-math-agents/releases/download/ramsey43-saturated-checkpoint-2026-12-13/receiver-contact-11.tar.gz.part003"
+        },
+        {
+          "name": "receiver-contact-11.tar.gz.part004",
+          "size": 832909,
+          "sha256": "142ee88d4b672bc3c00fc1375fc6a27f7e1cca6fdd76ccd5e245e48db4920966",
+          "url": "https://github.com/PythonProgrammer77/open-math-agents/releases/download/ramsey43-saturated-checkpoint-2026-12-13/receiver-contact-11.tar.gz.part004"
+        }
+      ]
+    },
+    "s1/receiver-contact-12.tar.gz": {
+      "size": 6152979,
+      "sha256": "0cecb1d897acfb360c67290bf887d918b753b59c47214a2cfef0fe650b15776b",
+      "git_blob": "f9e6e83c6d762bf26dc86ac6b45314cb31317484",
+      "parts": [
+        {
+          "name": "receiver-contact-12.tar.gz.part001",
+          "size": 1750000,
+          "sha256": "256c995df75ce73ee56cdadf4ffd6b577d74f46f8ba5d5acad0f24fc94c996fc",
+          "url": "https://github.com/PythonProgrammer77/open-math-agents/releases/download/ramsey43-saturated-checkpoint-2026-12-13/receiver-contact-12.tar.gz.part001"
+        },
+        {
+          "name": "receiver-contact-12.tar.gz.part002",
+          "size": 1750000,
+          "sha256": "e680176d9d86eeb2099b83f28ee3cb844063c28c267a4268ed2d8612fcb6a370",
+          "url": "https://github.com/PythonProgrammer77/open-math-agents/releases/download/ramsey43-saturated-checkpoint-2026-12-13/receiver-contact-12.tar.gz.part002"
+        },
+        {
+          "name": "receiver-contact-12.tar.gz.part003",
+          "size": 1750000,
+          "sha256": "50339ed0ef4860a75c6655dbd5bf1e2b5bc40495b043477a1c2d3f6e84ad8053",
+          "url": "https://github.com/PythonProgrammer77/open-math-agents/releases/download/ramsey43-saturated-checkpoint-2026-12-13/receiver-contact-12.tar.gz.part003"
+        },
+        {
+          "name": "receiver-contact-12.tar.gz.part004",
+          "size": 902979,
+          "sha256": "08da6c10ee557b9cd92eb751e73c728a82dc52fb2d6f0526135281aff4472ea0",
+          "url": "https://github.com/PythonProgrammer77/open-math-agents/releases/download/ramsey43-saturated-checkpoint-2026-12-13/receiver-contact-12.tar.gz.part004"
+        }
+      ]
+    },
+    "s1/receiver-contact-13.tar.gz": {
+      "size": 6879665,
+      "sha256": "643ae1152f529f89bc2f575df4e4aebeb42d54d5143182cdc42ea3333b187b49",
+      "git_blob": "4c75919b24e53c2eeff407061fd3af475caf01d1",
+      "parts": [
+        {
+          "name": "receiver-contact-13.tar.gz.part001",
+          "size": 1750000,
+          "sha256": "8267882ef5e9faf9b8a5f3152e3b3d3a421d7c51a16052ab6a97e6ca5a376663",
+          "url": "https://github.com/PythonProgrammer77/open-math-agents/releases/download/ramsey43-saturated-checkpoint-2026-12-13/receiver-contact-13.tar.gz.part001"
+        },
+        {
+          "name": "receiver-contact-13.tar.gz.part002",
+          "size": 1750000,
+          "sha256": "120cb5d109b235426a35ced887835b1fa1a1fff567247357d92e83f05a49de92",
+          "url": "https://github.com/PythonProgrammer77/open-math-agents/releases/download/ramsey43-saturated-checkpoint-2026-12-13/receiver-contact-13.tar.gz.part002"
+        },
+        {
+          "name": "receiver-contact-13.tar.gz.part003",
+          "size": 1750000,
+          "sha256": "39d90467bb0f4e8c9a0380fa5b583c7642f2953096d5d727a87cd1f7ce63fad2",
+          "url": "https://github.com/PythonProgrammer77/open-math-agents/releases/download/ramsey43-saturated-checkpoint-2026-12-13/receiver-contact-13.tar.gz.part003"
+        },
+        {
+          "name": "receiver-contact-13.tar.gz.part004",
+          "size": 1629665,
+          "sha256": "fc1f5cdc8d4743f7d0d6a146daa0f8571ab28623c403216950b2dfdeef1b35f4",
+          "url": "https://github.com/PythonProgrammer77/open-math-agents/releases/download/ramsey43-saturated-checkpoint-2026-12-13/receiver-contact-13.tar.gz.part004"
+        }
+      ]
+    },
+    "s1/receiver-contact-14.tar.gz": {
+      "size": 6148024,
+      "sha256": "b16add63da36957c930861b4d94bbad9c9198a6d653becf3f0e965020db263d0",
+      "git_blob": "4e443739fc54f898d0f9f2c26988213fc5fad04d",
+      "parts": [
+        {
+          "name": "receiver-contact-14.tar.gz.part001",
+          "size": 1750000,
+          "sha256": "6ac9784fda37cf076abd401fe435f914c9b9ce2b59d94ea1479bece852383962",
+          "url": "https://github.com/PythonProgrammer77/open-math-agents/releases/download/ramsey43-saturated-checkpoint-2026-12-13/receiver-contact-14.tar.gz.part001"
+        },
+        {
+          "name": "receiver-contact-14.tar.gz.part002",
+          "size": 1750000,
+          "sha256": "bd0f1ebaf4e17aa2b150e2188424bc8af0de6e6bac0d67152fc7240f4f812317",
+          "url": "https://github.com/PythonProgrammer77/open-math-agents/releases/download/ramsey43-saturated-checkpoint-2026-12-13/receiver-contact-14.tar.gz.part002"
+        },
+        {
+          "name": "receiver-contact-14.tar.gz.part003",
+          "size": 1750000,
+          "sha256": "3d4c688472f40c8003dcf54c906c119c4295dcb2fdf033ed72bfa90ccb887903",
+          "url": "https://github.com/PythonProgrammer77/open-math-agents/releases/download/ramsey43-saturated-checkpoint-2026-12-13/receiver-contact-14.tar.gz.part003"
+        },
+        {
+          "name": "receiver-contact-14.tar.gz.part004",
+          "size": 898024,
+          "sha256": "d8ae86fd6a9b910b982e215b2435a109987952cadf28710854d2c30f5e52aef7",
+          "url": "https://github.com/PythonProgrammer77/open-math-agents/releases/download/ramsey43-saturated-checkpoint-2026-12-13/receiver-contact-14.tar.gz.part004"
+        }
+      ]
+    },
+    "s1/receiver-contact-15.tar.gz": {
+      "size": 4866573,
+      "sha256": "a91331037777060a8fbe6360efb49cd138a73b5436e8e247a78f68ffff7fdf49",
+      "git_blob": "e790d9b5892547b755e2b279dd2ae253c63f5ffc",
+      "parts": [
+        {
+          "name": "receiver-contact-15.tar.gz.part001",
+          "size": 1750000,
+          "sha256": "3aaf44dcfdc56a56d9b9ed0a16fbf8d12c1371c459d01c860efad206677b8b65",
+          "url": "https://github.com/PythonProgrammer77/open-math-agents/releases/download/ramsey43-saturated-checkpoint-2026-12-13/receiver-contact-15.tar.gz.part001"
+        },
+        {
+          "name": "receiver-contact-15.tar.gz.part002",
+          "size": 1750000,
+          "sha256": "9a6ec2c7d6c4481be2ee4bc5fb284e9861acf32309e3ff8249d2460cc7a62dd7",
+          "url": "https://github.com/PythonProgrammer77/open-math-agents/releases/download/ramsey43-saturated-checkpoint-2026-12-13/receiver-contact-15.tar.gz.part002"
+        },
+        {
+          "name": "receiver-contact-15.tar.gz.part003",
+          "size": 1366573,
+          "sha256": "c0ac456bf3d23ea264487b9a7a7474c418cecf3a1f927926c326c332658d38db",
+          "url": "https://github.com/PythonProgrammer77/open-math-agents/releases/download/ramsey43-saturated-checkpoint-2026-12-13/receiver-contact-15.tar.gz.part003"
+        }
+      ]
+    },
+    "s1/receiver-contact-16.tar.gz": {
+      "size": 6712564,
+      "sha256": "5fad690d34f205326e52604b8c82fa7c8449a1e7be6717b0dccc19fadf61394b",
+      "git_blob": "87b76281fabeddcf902f553b1f52532fbb6cf3e6",
+      "parts": [
+        {
+          "name": "receiver-contact-16.tar.gz.part001",
+          "size": 1750000,
+          "sha256": "9d7151467c1117a13eecb519c44f9302811fb84e793abdd400027bff5ab5e2c9",
+          "url": "https://github.com/PythonProgrammer77/open-math-agents/releases/download/ramsey43-saturated-checkpoint-2026-12-13/receiver-contact-16.tar.gz.part001"
+        },
+        {
+          "name": "receiver-contact-16.tar.gz.part002",
+          "size": 1750000,
+          "sha256": "536d6cbe3aa98926c61cb0856fbff3703da05421468a9ed507af388d554630a7",
+          "url": "https://github.com/PythonProgrammer77/open-math-agents/releases/download/ramsey43-saturated-checkpoint-2026-12-13/receiver-contact-16.tar.gz.part002"
+        },
+        {
+          "name": "receiver-contact-16.tar.gz.part003",
+          "size": 1750000,
+          "sha256": "5bbe75e3f6d5c722c2ef216ac16c9c6ed4b3d36f98401ad398e3bb9ef5cd238e",
+          "url": "https://github.com/PythonProgrammer77/open-math-agents/releases/download/ramsey43-saturated-checkpoint-2026-12-13/receiver-contact-16.tar.gz.part003"
+        },
+        {
+          "name": "receiver-contact-16.tar.gz.part004",
+          "size": 1462564,
+          "sha256": "bdeb6f44eb0127e28245e84c649778e70f2728f7fb24bb42287eb8d9f17165b6",
+          "url": "https://github.com/PythonProgrammer77/open-math-agents/releases/download/ramsey43-saturated-checkpoint-2026-12-13/receiver-contact-16.tar.gz.part004"
+        }
+      ]
+    },
+    "s1/receiver-contact-17.tar.gz": {
+      "size": 5699205,
+      "sha256": "9176c7f46607bc56ea3c59cf3e6a87aa7a8a561bceae858954a6a89a69840856",
+      "git_blob": "b57d5bdf67043743adb982b162f475a9761118b0",
+      "parts": [
+        {
+          "name": "receiver-contact-17.tar.gz.part001",
+          "size": 1750000,
+          "sha256": "d9af08f6a78f88a7bced88b28d5e2842248707c867c2f6392a66b54a20ba06cf",
+          "url": "https://github.com/PythonProgrammer77/open-math-agents/releases/download/ramsey43-saturated-checkpoint-2026-12-13/receiver-contact-17.tar.gz.part001"
+        },
+        {
+          "name": "receiver-contact-17.tar.gz.part002",
+          "size": 1750000,
+          "sha256": "2b25c39e3035232f9453889a952fb98fa450970699a9fa46cd3ede628c6909ae",
+          "url": "https://github.com/PythonProgrammer77/open-math-agents/releases/download/ramsey43-saturated-checkpoint-2026-12-13/receiver-contact-17.tar.gz.part002"
+        },
+        {
+          "name": "receiver-contact-17.tar.gz.part003",
+          "size": 1750000,
+          "sha256": "94235b8e37d901c615b4483fe22c4289286c4763637785c0b5625c07f70feb32",
+          "url": "https://github.com/PythonProgrammer77/open-math-agents/releases/download/ramsey43-saturated-checkpoint-2026-12-13/receiver-contact-17.tar.gz.part003"
+        },
+        {
+          "name": "receiver-contact-17.tar.gz.part004",
+          "size": 449205,
+          "sha256": "11575befde6594ac3c977b7b949bfd7630ba0224f54ce9b56bde9d052c53a396",
+          "url": "https://github.com/PythonProgrammer77/open-math-agents/releases/download/ramsey43-saturated-checkpoint-2026-12-13/receiver-contact-17.tar.gz.part004"
+        }
+      ]
+    },
+    "s1/receiver-contact-18.tar.gz": {
+      "size": 6622517,
+      "sha256": "95b79afad7bba2a851aae847096c8664379903029f127ea9bdd40976a884ea12",
+      "git_blob": "01ec71703cf861168359f6c12c8cfe8a87918f41",
+      "parts": [
+        {
+          "name": "receiver-contact-18.tar.gz.part001",
+          "size": 1750000,
+          "sha256": "a082d6dbd141d191c07a817cafd45394d063fb80a9a5b5a90ebd43994d146a37",
+          "url": "https://github.com/PythonProgrammer77/open-math-agents/releases/download/ramsey43-saturated-checkpoint-2026-12-13/receiver-contact-18.tar.gz.part001"
+        },
+        {
+          "name": "receiver-contact-18.tar.gz.part002",
+          "size": 1750000,
+          "sha256": "8c35f7f4012d635cd7e8209a0413dfe9f807405a2791b3e9895df07087784de1",
+          "url": "https://github.com/PythonProgrammer77/open-math-agents/releases/download/ramsey43-saturated-checkpoint-2026-12-13/receiver-contact-18.tar.gz.part002"
+        },
+        {
+          "name": "receiver-contact-18.tar.gz.part003",
+          "size": 1750000,
+          "sha256": "e8def7e3805397e811d51552c8d49249b3770573e6eeb7fff724879e99c32b34",
+          "url": "https://github.com/PythonProgrammer77/open-math-agents/releases/download/ramsey43-saturated-checkpoint-2026-12-13/receiver-contact-18.tar.gz.part003"
+        },
+        {
+          "name": "receiver-contact-18.tar.gz.part004",
+          "size": 1372517,
+          "sha256": "f74a7a09a26010aeab47be35fa3cd6148a03d54eff576069c3e3e4245815c7d7",
+          "url": "https://github.com/PythonProgrammer77/open-math-agents/releases/download/ramsey43-saturated-checkpoint-2026-12-13/receiver-contact-18.tar.gz.part004"
+        }
+      ]
+    },
+    "s1/receiver-contact-19.tar.gz": {
+      "size": 6291787,
+      "sha256": "1619577ff5527eee294302c76e03013f2c760a82e5b2b38f48a3128c39b4c259",
+      "git_blob": "b01690030d87924372902222cd88dad2b6abd670",
+      "parts": [
+        {
+          "name": "receiver-contact-19.tar.gz.part001",
+          "size": 1750000,
+          "sha256": "a467a56d6bca361c491f7fd068a486bd5bf715155cd0cbdf7dc7c2a42375a8a5",
+          "url": "https://github.com/PythonProgrammer77/open-math-agents/releases/download/ramsey43-saturated-checkpoint-2026-12-13/receiver-contact-19.tar.gz.part001"
+        },
+        {
+          "name": "receiver-contact-19.tar.gz.part002",
+          "size": 1750000,
+          "sha256": "efe5cc8339b520576a65f492dce73671b47aa1b5a120c49c402c01d6c246d3fe",
+          "url": "https://github.com/PythonProgrammer77/open-math-agents/releases/download/ramsey43-saturated-checkpoint-2026-12-13/receiver-contact-19.tar.gz.part002"
+        },
+        {
+          "name": "receiver-contact-19.tar.gz.part003",
+          "size": 1750000,
+          "sha256": "ef80a50fab591470803b7cd3117fd602d9d03f66bc744a7ddfe649dae9bddb65",
+          "url": "https://github.com/PythonProgrammer77/open-math-agents/releases/download/ramsey43-saturated-checkpoint-2026-12-13/receiver-contact-19.tar.gz.part003"
+        },
+        {
+          "name": "receiver-contact-19.tar.gz.part004",
+          "size": 1041787,
+          "sha256": "b98853507e8540eac742d6894fd7b58357235eae44dca125a0ad4c36c02b2792",
+          "url": "https://github.com/PythonProgrammer77/open-math-agents/releases/download/ramsey43-saturated-checkpoint-2026-12-13/receiver-contact-19.tar.gz.part004"
+        }
+      ]
+    },
+    "s1/receiver-contact-20.tar.gz": {
+      "size": 6685947,
+      "sha256": "00e6e33b7139bbeab53ffdcac74eb15aac8fcdfdc363ab3a0128f7d8a58f8a45",
+      "git_blob": "43292e87e461c9825f5e7b8aad868a1cdcdd7f58",
+      "parts": [
+        {
+          "name": "receiver-contact-20.tar.gz.part001",
+          "size": 1750000,
+          "sha256": "697f4bd49fb84a0eaea52e98a55db61f06465352cc8e82d62859ce8c2c6f15be",
+          "url": "https://github.com/PythonProgrammer77/open-math-agents/releases/download/ramsey43-saturated-checkpoint-2026-12-13/receiver-contact-20.tar.gz.part001"
+        },
+        {
+          "name": "receiver-contact-20.tar.gz.part002",
+          "size": 1750000,
+          "sha256": "6ea03f44df46e9792f589cff8ff72abb767a37a7f5e819688969042970f6ef1f",
+          "url": "https://github.com/PythonProgrammer77/open-math-agents/releases/download/ramsey43-saturated-checkpoint-2026-12-13/receiver-contact-20.tar.gz.part002"
+        },
+        {
+          "name": "receiver-contact-20.tar.gz.part003",
+          "size": 1750000,
+          "sha256": "121944254e49ebccb37006ae2e5e18ecda6eb1dc55189f7f2ec127a9eaa561a5",
+          "url": "https://github.com/PythonProgrammer77/open-math-agents/releases/download/ramsey43-saturated-checkpoint-2026-12-13/receiver-contact-20.tar.gz.part003"
+        },
+        {
+          "name": "receiver-contact-20.tar.gz.part004",
+          "size": 1435947,
+          "sha256": "fd735128e53692a32d154759c31b56cc9ff979a7c7e9fe86a420ee84df74dd0f",
+          "url": "https://github.com/PythonProgrammer77/open-math-agents/releases/download/ramsey43-saturated-checkpoint-2026-12-13/receiver-contact-20.tar.gz.part004"
+        }
+      ]
+    },
+    "s1/receiver-contact-21.tar.gz": {
+      "size": 6758990,
+      "sha256": "854ad42e15f79a782fd057462763073941c2aa63960c2ec73c4a568ade35d672",
+      "git_blob": "1b3312bc99ac25b1b432c981bd91db1198f3d810",
+      "parts": [
+        {
+          "name": "receiver-contact-21.tar.gz.part001",
+          "size": 1750000,
+          "sha256": "e0da2f44201e149aa329b83f08ed212a34edbbf172dc799b195cf0917a50e7ac",
+          "url": "https://github.com/PythonProgrammer77/open-math-agents/releases/download/ramsey43-saturated-checkpoint-2026-12-13/receiver-contact-21.tar.gz.part001"
+        },
+        {
+          "name": "receiver-contact-21.tar.gz.part002",
+          "size": 1750000,
+          "sha256": "52c1e79da4ea887d409c75d5413d346d32c126ac6cf5b10f41c7147e83153b83",
+          "url": "https://github.com/PythonProgrammer77/open-math-agents/releases/download/ramsey43-saturated-checkpoint-2026-12-13/receiver-contact-21.tar.gz.part002"
+        },
+        {
+          "name": "receiver-contact-21.tar.gz.part003",
+          "size": 1750000,
+          "sha256": "11b37245de6fddeec4a907e5a076681c8bb1ae8691fb65aafc8e5f2c2d0f341a",
+          "url": "https://github.com/PythonProgrammer77/open-math-agents/releases/download/ramsey43-saturated-checkpoint-2026-12-13/receiver-contact-21.tar.gz.part003"
+        },
+        {
+          "name": "receiver-contact-21.tar.gz.part004",
+          "size": 1508990,
+          "sha256": "879c54f6a6fe8ebe1b3297efff08547ba470a50ba505f7b5abb098cf744177d1",
+          "url": "https://github.com/PythonProgrammer77/open-math-agents/releases/download/ramsey43-saturated-checkpoint-2026-12-13/receiver-contact-21.tar.gz.part004"
+        }
+      ]
+    },
+    "s1/receiver-families-01.tar.gz": {
+      "size": 5693982,
+      "sha256": "2e1e5dd8d8eeff9af160b73f0bfcd44ad87659ffd3fd123e041f3cf2e0d58f3c",
+      "git_blob": "0517455b1c9ed4b05d6929d2023faf4e5829cbda",
+      "parts": [
+        {
+          "name": "receiver-families-01.tar.gz.part001",
+          "size": 1750000,
+          "sha256": "23a96d73738977cea03622779ca54529e7ee7e93f219c6879bf09596f861079e",
+          "url": "https://github.com/PythonProgrammer77/open-math-agents/releases/download/ramsey43-saturated-checkpoint-2026-12-13/receiver-families-01.tar.gz.part001"
+        },
+        {
+          "name": "receiver-families-01.tar.gz.part002",
+          "size": 1750000,
+          "sha256": "eb289f80ac3542d2fd98fe6c09b76e081d733d93a66af19bddbd13f508c4ac40",
+          "url": "https://github.com/PythonProgrammer77/open-math-agents/releases/download/ramsey43-saturated-checkpoint-2026-12-13/receiver-families-01.tar.gz.part002"
+        },
+        {
+          "name": "receiver-families-01.tar.gz.part003",
+          "size": 1750000,
+          "sha256": "fad3fc09ca529a49183c667d95b8daf9daa49bfa09bd5df839c3e14f027258dd",
+          "url": "https://github.com/PythonProgrammer77/open-math-agents/releases/download/ramsey43-saturated-checkpoint-2026-12-13/receiver-families-01.tar.gz.part003"
+        },
+        {
+          "name": "receiver-families-01.tar.gz.part004",
+          "size": 443982,
+          "sha256": "a6792998a8e53187a41599d757827253e16bfacd4a284c13915b7842be500dc4",
+          "url": "https://github.com/PythonProgrammer77/open-math-agents/releases/download/ramsey43-saturated-checkpoint-2026-12-13/receiver-families-01.tar.gz.part004"
+        }
+      ]
+    },
+    "s1/receiver-families-02.tar.gz": {
+      "size": 5867767,
+      "sha256": "105235d57cbf80cc9caef46f39fbf2eeb69f17b3afae1277d48b3aef44ff87f9",
+      "git_blob": "7f6d8b7de01b3579dcef7b87fa20d7d9fecf9b8c",
+      "parts": [
+        {
+          "name": "receiver-families-02.tar.gz.part001",
+          "size": 1750000,
+          "sha256": "fdb9dbb7c80f6dd8f2bdbb305aa62bd5cf6f6f9153976a845e4af088713b8ac7",
+          "url": "https://github.com/PythonProgrammer77/open-math-agents/releases/download/ramsey43-saturated-checkpoint-2026-12-13/receiver-families-02.tar.gz.part001"
+        },
+        {
+          "name": "receiver-families-02.tar.gz.part002",
+          "size": 1750000,
+          "sha256": "db5bf587e022528af75b42c42875d5d1b0179cb603c5899c5c5f48864b6f78fc",
+          "url": "https://github.com/PythonProgrammer77/open-math-agents/releases/download/ramsey43-saturated-checkpoint-2026-12-13/receiver-families-02.tar.gz.part002"
+        },
+        {
+          "name": "receiver-families-02.tar.gz.part003",
+          "size": 1750000,
+          "sha256": "3568cf6211a69e7426d9022dea14b7f6d2d4caefefe8d4e62b639ac44a55482d",
+          "url": "https://github.com/PythonProgrammer77/open-math-agents/releases/download/ramsey43-saturated-checkpoint-2026-12-13/receiver-families-02.tar.gz.part003"
+        },
+        {
+          "name": "receiver-families-02.tar.gz.part004",
+          "size": 617767,
+          "sha256": "6328e4ead82c9e879cae66e40e205809333bbf2efdba5fea66aefaeebab90814",
+          "url": "https://github.com/PythonProgrammer77/open-math-agents/releases/download/ramsey43-saturated-checkpoint-2026-12-13/receiver-families-02.tar.gz.part004"
+        }
+      ]
+    },
+    "s1/special-site-proof-01.tar.gz": {
+      "size": 7847365,
+      "sha256": "1f775da83955d081ca40df8374de42ea050b146a6c0645fac4f313d0f1d8f9dd",
+      "git_blob": "fe5822bcf292cf4d01287f59825222d889f8de39",
+      "parts": [
+        {
+          "name": "special-site-proof-01.tar.gz.part001",
+          "size": 1750000,
+          "sha256": "5038ed84ea77dca12bafdfa414c8a2b4a03fdf7c79628678ca1b3692738b04df",
+          "url": "https://github.com/PythonProgrammer77/open-math-agents/releases/download/ramsey43-saturated-checkpoint-2026-12-13/special-site-proof-01.tar.gz.part001"
+        },
+        {
+          "name": "special-site-proof-01.tar.gz.part002",
+          "size": 1750000,
+          "sha256": "36a88373d22ba1d3937cb4cf8ee9a5fb2c3068d63100d1fe62e87cec4a2cfed5",
+          "url": "https://github.com/PythonProgrammer77/open-math-agents/releases/download/ramsey43-saturated-checkpoint-2026-12-13/special-site-proof-01.tar.gz.part002"
+        },
+        {
+          "name": "special-site-proof-01.tar.gz.part003",
+          "size": 1750000,
+          "sha256": "dc98d908dd7f7f193cb018b78fa45e9b0ee516a2c95cf2604d28f4f8095cd109",
+          "url": "https://github.com/PythonProgrammer77/open-math-agents/releases/download/ramsey43-saturated-checkpoint-2026-12-13/special-site-proof-01.tar.gz.part003"
+        },
+        {
+          "name": "special-site-proof-01.tar.gz.part004",
+          "size": 1750000,
+          "sha256": "5b5d98c83faa7da480b4b926118bdda02adedeccd95a671d9bdd187396669f53",
+          "url": "https://github.com/PythonProgrammer77/open-math-agents/releases/download/ramsey43-saturated-checkpoint-2026-12-13/special-site-proof-01.tar.gz.part004"
+        },
+        {
+          "name": "special-site-proof-01.tar.gz.part005",
+          "size": 847365,
+          "sha256": "e25055e6947f01596235ad136f35ce5e24728a306a3af1ed28a303c82ce0393a",
+          "url": "https://github.com/PythonProgrammer77/open-math-agents/releases/download/ramsey43-saturated-checkpoint-2026-12-13/special-site-proof-01.tar.gz.part005"
+        }
+      ]
+    },
+    "s1/special-site-proof-02.tar.gz": {
+      "size": 12463475,
+      "sha256": "91802a95cc069c3e1d203457d909f798d20ec63677c664c58cec7211fc79c58f",
+      "git_blob": "344920775840f1eb62135a7c34a610e92f64e729",
+      "parts": [
+        {
+          "name": "special-site-proof-02.tar.gz.part001",
+          "size": 1750000,
+          "sha256": "1175d62eea8ab16a3a5e6adc04640e81a15e93275a97dc030d8d1fe2cfd0928d",
+          "url": "https://github.com/PythonProgrammer77/open-math-agents/releases/download/ramsey43-saturated-checkpoint-2026-12-13/special-site-proof-02.tar.gz.part001"
+        },
+        {
+          "name": "special-site-proof-02.tar.gz.part002",
+          "size": 1750000,
+          "sha256": "b965637c1468b1cea5cecbf03d11d8d170743734700121a977e7062c31402a24",
+          "url": "https://github.com/PythonProgrammer77/open-math-agents/releases/download/ramsey43-saturated-checkpoint-2026-12-13/special-site-proof-02.tar.gz.part002"
+        },
+        {
+          "name": "special-site-proof-02.tar.gz.part003",
+          "size": 1750000,
+          "sha256": "6321426038fd9bbf47739f80d0513e048e61ef32808a9b4e116dcd06544ae6c0",
+          "url": "https://github.com/PythonProgrammer77/open-math-agents/releases/download/ramsey43-saturated-checkpoint-2026-12-13/special-site-proof-02.tar.gz.part003"
+        },
+        {
+          "name": "special-site-proof-02.tar.gz.part004",
+          "size": 1750000,
+          "sha256": "a3e616ebdb4f4c1a1613e94fbf88a4c06757e567ca7fd18d1f66134b6f32e405",
+          "url": "https://github.com/PythonProgrammer77/open-math-agents/releases/download/ramsey43-saturated-checkpoint-2026-12-13/special-site-proof-02.tar.gz.part004"
+        },
+        {
+          "name": "special-site-proof-02.tar.gz.part005",
+          "size": 1750000,
+          "sha256": "cd1ad5a17e1e44bcd2b500f79e7bb809728604a294e677d382ed3ebb970b7083",
+          "url": "https://github.com/PythonProgrammer77/open-math-agents/releases/download/ramsey43-saturated-checkpoint-2026-12-13/special-site-proof-02.tar.gz.part005"
+        },
+        {
+          "name": "special-site-proof-02.tar.gz.part006",
+          "size": 1750000,
+          "sha256": "ea32297a5c9ba3434ff857f722bf38c167ec1c3912fbb44066286423dffa001b",
+          "url": "https://github.com/PythonProgrammer77/open-math-agents/releases/download/ramsey43-saturated-checkpoint-2026-12-13/special-site-proof-02.tar.gz.part006"
+        },
+        {
+          "name": "special-site-proof-02.tar.gz.part007",
+          "size": 1750000,
+          "sha256": "b1b74fb616a2f4701c5dbc478ee64bd3de28a500a8213cd4819550e57b0c7fc2",
+          "url": "https://github.com/PythonProgrammer77/open-math-agents/releases/download/ramsey43-saturated-checkpoint-2026-12-13/special-site-proof-02.tar.gz.part007"
+        },
+        {
+          "name": "special-site-proof-02.tar.gz.part008",
+          "size": 213475,
+          "sha256": "844d081482617f495ae78c7de3750b8e1c635e2cb2ef6e566f68d61037ab02b1",
+          "url": "https://github.com/PythonProgrammer77/open-math-agents/releases/download/ramsey43-saturated-checkpoint-2026-12-13/special-site-proof-02.tar.gz.part008"
+        }
+      ]
+    },
+    "s1/special-site-proof-03.tar.gz": {
+      "size": 12477788,
+      "sha256": "a46f300bd30bd58ac00adfa365ca17543583f175f1784579ee649a8c06d9727c",
+      "git_blob": "f025af45cbad884ae4c25d79d31895e3dde737cb",
+      "parts": [
+        {
+          "name": "special-site-proof-03.tar.gz.part001",
+          "size": 1750000,
+          "sha256": "60feffb68bb11221c32d1ee3a972462799bd10a65003a0a5890a6f9932013bdf",
+          "url": "https://github.com/PythonProgrammer77/open-math-agents/releases/download/ramsey43-saturated-checkpoint-2026-12-13/special-site-proof-03.tar.gz.part001"
+        },
+        {
+          "name": "special-site-proof-03.tar.gz.part002",
+          "size": 1750000,
+          "sha256": "8e7bfd2674ffb96d5080c36c1cedd1fd13c09e15fd6857a6007f8953542c3a61",
+          "url": "https://github.com/PythonProgrammer77/open-math-agents/releases/download/ramsey43-saturated-checkpoint-2026-12-13/special-site-proof-03.tar.gz.part002"
+        },
+        {
+          "name": "special-site-proof-03.tar.gz.part003",
+          "size": 1750000,
+          "sha256": "de1a75afaa8769558b89be8ea7f5497c137a4cb860a8e51b08900c9285edd00e",
+          "url": "https://github.com/PythonProgrammer77/open-math-agents/releases/download/ramsey43-saturated-checkpoint-2026-12-13/special-site-proof-03.tar.gz.part003"
+        },
+        {
+          "name": "special-site-proof-03.tar.gz.part004",
+          "size": 1750000,
+          "sha256": "521370bf577d1bb8622b1a43e5c096d9bdf63bacaf941d09c2f39db6fc9fb82f",
+          "url": "https://github.com/PythonProgrammer77/open-math-agents/releases/download/ramsey43-saturated-checkpoint-2026-12-13/special-site-proof-03.tar.gz.part004"
+        },
+        {
+          "name": "special-site-proof-03.tar.gz.part005",
+          "size": 1750000,
+          "sha256": "56c3a1eaf8e9669221debe1b8a5d848df8a5a4f910c70c1d3f7ca7ed7c7d4781",
+          "url": "https://github.com/PythonProgrammer77/open-math-agents/releases/download/ramsey43-saturated-checkpoint-2026-12-13/special-site-proof-03.tar.gz.part005"
+        },
+        {
+          "name": "special-site-proof-03.tar.gz.part006",
+          "size": 1750000,
+          "sha256": "25329f5e40a67f896de2e19594faeb110245913f4d1d4b72f35477271aa93801",
+          "url": "https://github.com/PythonProgrammer77/open-math-agents/releases/download/ramsey43-saturated-checkpoint-2026-12-13/special-site-proof-03.tar.gz.part006"
+        },
+        {
+          "name": "special-site-proof-03.tar.gz.part007",
+          "size": 1750000,
+          "sha256": "5999266a60f312ae0c58cc04c1ac3c7f58777a8bafd9be327607196c95d26af4",
+          "url": "https://github.com/PythonProgrammer77/open-math-agents/releases/download/ramsey43-saturated-checkpoint-2026-12-13/special-site-proof-03.tar.gz.part007"
+        },
+        {
+          "name": "special-site-proof-03.tar.gz.part008",
+          "size": 227788,
+          "sha256": "7a1dea339e509673add2c567ed6952105ae7dc127df9c2879ae0583065267977",
+          "url": "https://github.com/PythonProgrammer77/open-math-agents/releases/download/ramsey43-saturated-checkpoint-2026-12-13/special-site-proof-03.tar.gz.part008"
+        }
+      ]
+    },
+    "s1/special-site-proof-04.tar.gz": {
+      "size": 12404906,
+      "sha256": "89b436db93c69c16a20b69c900560ece111bed1880d3465194ff80f542b1012e",
+      "git_blob": "ebe53187e0f5da1bb3d4247ad72a580f2ea52337",
+      "parts": [
+        {
+          "name": "special-site-proof-04.tar.gz.part001",
+          "size": 1750000,
+          "sha256": "eda0740168a1fc560d7ad514b78fdd9a02368ec82f53ac015fa91da14c18ba97",
+          "url": "https://github.com/PythonProgrammer77/open-math-agents/releases/download/ramsey43-saturated-checkpoint-2026-12-13/special-site-proof-04.tar.gz.part001"
+        },
+        {
+          "name": "special-site-proof-04.tar.gz.part002",
+          "size": 1750000,
+          "sha256": "c894b2ffdf215b9149a5eed2279947995d26fc8b72dbe5426a52412f69f7648e",
+          "url": "https://github.com/PythonProgrammer77/open-math-agents/releases/download/ramsey43-saturated-checkpoint-2026-12-13/special-site-proof-04.tar.gz.part002"
+        },
+        {
+          "name": "special-site-proof-04.tar.gz.part003",
+          "size": 1750000,
+          "sha256": "e5cc5592c0c43d3861391fc6341d658fe90f606ea79afbd082a2ddcf32f6584b",
+          "url": "https://github.com/PythonProgrammer77/open-math-agents/releases/download/ramsey43-saturated-checkpoint-2026-12-13/special-site-proof-04.tar.gz.part003"
+        },
+        {
+          "name": "special-site-proof-04.tar.gz.part004",
+          "size": 1750000,
+          "sha256": "01cefe2cd6e524816e289b5b0109da76270ce3f5159da587f36d8ce52e6e973a",
+          "url": "https://github.com/PythonProgrammer77/open-math-agents/releases/download/ramsey43-saturated-checkpoint-2026-12-13/special-site-proof-04.tar.gz.part004"
+        },
+        {
+          "name": "special-site-proof-04.tar.gz.part005",
+          "size": 1750000,
+          "sha256": "4567bdb1ff5114ca90b4cfa40916ede99da4fefa2ead15c622bb8f0f7e8c116b",
+          "url": "https://github.com/PythonProgrammer77/open-math-agents/releases/download/ramsey43-saturated-checkpoint-2026-12-13/special-site-proof-04.tar.gz.part005"
+        },
+        {
+          "name": "special-site-proof-04.tar.gz.part006",
+          "size": 1750000,
+          "sha256": "9d28fe4570b0e77a0433e7ede2124be37048164fd72cdc6c7b3fb66d8c62cf02",
+          "url": "https://github.com/PythonProgrammer77/open-math-agents/releases/download/ramsey43-saturated-checkpoint-2026-12-13/special-site-proof-04.tar.gz.part006"
+        },
+        {
+          "name": "special-site-proof-04.tar.gz.part007",
+          "size": 1750000,
+          "sha256": "025ebe9198e0799cc193984330158a6f83c4ea64350826c7e3e4ae8b7c8401d5",
+          "url": "https://github.com/PythonProgrammer77/open-math-agents/releases/download/ramsey43-saturated-checkpoint-2026-12-13/special-site-proof-04.tar.gz.part007"
+        },
+        {
+          "name": "special-site-proof-04.tar.gz.part008",
+          "size": 154906,
+          "sha256": "f58d7b832cf449c9b63a452da44d14178e9aebdbc0d6f9248efc297c6fb63f40",
+          "url": "https://github.com/PythonProgrammer77/open-math-agents/releases/download/ramsey43-saturated-checkpoint-2026-12-13/special-site-proof-04.tar.gz.part008"
+        }
+      ]
+    },
+    "s1/special-site-proof-05.tar.gz": {
+      "size": 12427453,
+      "sha256": "d624cd662f54e6a96c7193ff73157760e3fba5017026606d65c84b4cc90d91c8",
+      "git_blob": "047da0f9406d79c66f5c6bcb4e547cd7c4ac3c61",
+      "parts": [
+        {
+          "name": "special-site-proof-05.tar.gz.part001",
+          "size": 1750000,
+          "sha256": "bd769f27013dc9133e25dade3643779d92350f3faa7275eb702fd95b3aaedab4",
+          "url": "https://github.com/PythonProgrammer77/open-math-agents/releases/download/ramsey43-saturated-checkpoint-2026-12-13/special-site-proof-05.tar.gz.part001"
+        },
+        {
+          "name": "special-site-proof-05.tar.gz.part002",
+          "size": 1750000,
+          "sha256": "bb771bc0f5be9330338cf7b7eaad2eaf8866cf6505d3c123b35e62c1ff03d640",
+          "url": "https://github.com/PythonProgrammer77/open-math-agents/releases/download/ramsey43-saturated-checkpoint-2026-12-13/special-site-proof-05.tar.gz.part002"
+        },
+        {
+          "name": "special-site-proof-05.tar.gz.part003",
+          "size": 1750000,
+          "sha256": "88f7ac2dd304c8d5187a361b42aaddd67387995d2a8089e5140c2fec44970bf4",
+          "url": "https://github.com/PythonProgrammer77/open-math-agents/releases/download/ramsey43-saturated-checkpoint-2026-12-13/special-site-proof-05.tar.gz.part003"
+        },
+        {
+          "name": "special-site-proof-05.tar.gz.part004",
+          "size": 1750000,
+          "sha256": "d0ee6b8342480aabc5c64034b50f1955669d353e2b98320ac0957c2698d7d649",
+          "url": "https://github.com/PythonProgrammer77/open-math-agents/releases/download/ramsey43-saturated-checkpoint-2026-12-13/special-site-proof-05.tar.gz.part004"
+        },
+        {
+          "name": "special-site-proof-05.tar.gz.part005",
+          "size": 1750000,
+          "sha256": "f33624078182e70dc42b8eb899b3fe8348ac5ca05ae865ee59a2a1aa71d34ffd",
+          "url": "https://github.com/PythonProgrammer77/open-math-agents/releases/download/ramsey43-saturated-checkpoint-2026-12-13/special-site-proof-05.tar.gz.part005"
+        },
+        {
+          "name": "special-site-proof-05.tar.gz.part006",
+          "size": 1750000,
+          "sha256": "17f1cd8662577a108398a0ead546062537a5168f7c57f6386c86a1fe8d991a49",
+          "url": "https://github.com/PythonProgrammer77/open-math-agents/releases/download/ramsey43-saturated-checkpoint-2026-12-13/special-site-proof-05.tar.gz.part006"
+        },
+        {
+          "name": "special-site-proof-05.tar.gz.part007",
+          "size": 1750000,
+          "sha256": "75daadff105dd2b63c6184532ba8899290541147960de8ec06a4a6dc6558ab04",
+          "url": "https://github.com/PythonProgrammer77/open-math-agents/releases/download/ramsey43-saturated-checkpoint-2026-12-13/special-site-proof-05.tar.gz.part007"
+        },
+        {
+          "name": "special-site-proof-05.tar.gz.part008",
+          "size": 177453,
+          "sha256": "9cc35d02f08ce7f587675b02a2cd73cc94f887aeeb036d8c309f6cb1e6819106",
+          "url": "https://github.com/PythonProgrammer77/open-math-agents/releases/download/ramsey43-saturated-checkpoint-2026-12-13/special-site-proof-05.tar.gz.part008"
+        }
+      ]
+    },
+    "s1/special-site-proof-06.tar.gz": {
+      "size": 12516108,
+      "sha256": "51c62c758e463dd83f7a5ad5c92fe9698531165f7c2c1708b810256a9b7da10c",
+      "git_blob": "2facf43eba7868d97f95732fad3c1c9b1e52ac6c",
+      "parts": [
+        {
+          "name": "special-site-proof-06.tar.gz.part001",
+          "size": 1750000,
+          "sha256": "0b4441aae564f4e60570f45aa992d2756342196115d9104cf1ebc30ca5b81422",
+          "url": "https://github.com/PythonProgrammer77/open-math-agents/releases/download/ramsey43-saturated-checkpoint-2026-12-13/special-site-proof-06.tar.gz.part001"
+        },
+        {
+          "name": "special-site-proof-06.tar.gz.part002",
+          "size": 1750000,
+          "sha256": "bb1ed06fb428961e41b2a17e4fd631a9d673c1fb3e55ebb6c1d8f18e2d7b94c2",
+          "url": "https://github.com/PythonProgrammer77/open-math-agents/releases/download/ramsey43-saturated-checkpoint-2026-12-13/special-site-proof-06.tar.gz.part002"
+        },
+        {
+          "name": "special-site-proof-06.tar.gz.part003",
+          "size": 1750000,
+          "sha256": "a85f45a1901103015a25509bcc74fa697067d493adf7ee251d0123304725c3e3",
+          "url": "https://github.com/PythonProgrammer77/open-math-agents/releases/download/ramsey43-saturated-checkpoint-2026-12-13/special-site-proof-06.tar.gz.part003"
+        },
+        {
+          "name": "special-site-proof-06.tar.gz.part004",
+          "size": 1750000,
+          "sha256": "87a46811ed70d0f87b6c1dede5d8606b5999789f44396e9026287f3a70ca79b9",
+          "url": "https://github.com/PythonProgrammer77/open-math-agents/releases/download/ramsey43-saturated-checkpoint-2026-12-13/special-site-proof-06.tar.gz.part004"
+        },
+        {
+          "name": "special-site-proof-06.tar.gz.part005",
+          "size": 1750000,
+          "sha256": "662555febfb5d4f1c4e99f9231537a335fda98ffe975485bfae9e6f97349ab30",
+          "url": "https://github.com/PythonProgrammer77/open-math-agents/releases/download/ramsey43-saturated-checkpoint-2026-12-13/special-site-proof-06.tar.gz.part005"
+        },
+        {
+          "name": "special-site-proof-06.tar.gz.part006",
+          "size": 1750000,
+          "sha256": "8c723c0cd4648be267452b1b90241600cb3b3b982dce8264283bd32f1dae7fc4",
+          "url": "https://github.com/PythonProgrammer77/open-math-agents/releases/download/ramsey43-saturated-checkpoint-2026-12-13/special-site-proof-06.tar.gz.part006"
+        },
+        {
+          "name": "special-site-proof-06.tar.gz.part007",
+          "size": 1750000,
+          "sha256": "944e77c14808e27dff1d3120b0742debc0b2bb2a240da8c5f7794c0159e616a8",
+          "url": "https://github.com/PythonProgrammer77/open-math-agents/releases/download/ramsey43-saturated-checkpoint-2026-12-13/special-site-proof-06.tar.gz.part007"
+        },
+        {
+          "name": "special-site-proof-06.tar.gz.part008",
+          "size": 266108,
+          "sha256": "171a3fd5bc6c9df15f838c0cfeaeed211d1f5483c82b7116222751b7f711b1ce",
+          "url": "https://github.com/PythonProgrammer77/open-math-agents/releases/download/ramsey43-saturated-checkpoint-2026-12-13/special-site-proof-06.tar.gz.part008"
+        }
+      ]
+    },
+    "s1/special-site-proof-07.tar.gz": {
+      "size": 12568974,
+      "sha256": "025582fb4b057fdae38f281de323098e53ac58f19d7383ca0f3087aa3a98cf8a",
+      "git_blob": "07dd79d0ae0aa94d06c6af84a50f29ba5dada0ae",
+      "parts": [
+        {
+          "name": "special-site-proof-07.tar.gz.part001",
+          "size": 1750000,
+          "sha256": "47d401697c92014b28cd94f832934a1640627fc66122a30990ff89e4d4a7f03b",
+          "url": "https://github.com/PythonProgrammer77/open-math-agents/releases/download/ramsey43-saturated-checkpoint-2026-12-13/special-site-proof-07.tar.gz.part001"
+        },
+        {
+          "name": "special-site-proof-07.tar.gz.part002",
+          "size": 1750000,
+          "sha256": "f92afa360e655d86645b070c82e6fb02267b8d0e41be085962ce29032d53f789",
+          "url": "https://github.com/PythonProgrammer77/open-math-agents/releases/download/ramsey43-saturated-checkpoint-2026-12-13/special-site-proof-07.tar.gz.part002"
+        },
+        {
+          "name": "special-site-proof-07.tar.gz.part003",
+          "size": 1750000,
+          "sha256": "43d41dd2af6a752d8c83bae3ecce65a59de0e8527086be6838b4e3a3d7024ecd",
+          "url": "https://github.com/PythonProgrammer77/open-math-agents/releases/download/ramsey43-saturated-checkpoint-2026-12-13/special-site-proof-07.tar.gz.part003"
+        },
+        {
+          "name": "special-site-proof-07.tar.gz.part004",
+          "size": 1750000,
+          "sha256": "ef64336075e8d5abb77bec53849cdc3412a70a631fd4daf8fe7062684d28d391",
+          "url": "https://github.com/PythonProgrammer77/open-math-agents/releases/download/ramsey43-saturated-checkpoint-2026-12-13/special-site-proof-07.tar.gz.part004"
+        },
+        {
+          "name": "special-site-proof-07.tar.gz.part005",
+          "size": 1750000,
+          "sha256": "fffb3b785374c9150965585bfbf36bf09b1fc6c116770868704ba394b61f04d2",
+          "url": "https://github.com/PythonProgrammer77/open-math-agents/releases/download/ramsey43-saturated-checkpoint-2026-12-13/special-site-proof-07.tar.gz.part005"
+        },
+        {
+          "name": "special-site-proof-07.tar.gz.part006",
+          "size": 1750000,
+          "sha256": "1341755e84e7240468767e39f87dc9c0d564e4abe6967eb64089033523225453",
+          "url": "https://github.com/PythonProgrammer77/open-math-agents/releases/download/ramsey43-saturated-checkpoint-2026-12-13/special-site-proof-07.tar.gz.part006"
+        },
+        {
+          "name": "special-site-proof-07.tar.gz.part007",
+          "size": 1750000,
+          "sha256": "9bc674d2ddb5f9f47db54506da720c8b757063cb1c5b29797939fda081fe5930",
+          "url": "https://github.com/PythonProgrammer77/open-math-agents/releases/download/ramsey43-saturated-checkpoint-2026-12-13/special-site-proof-07.tar.gz.part007"
+        },
+        {
+          "name": "special-site-proof-07.tar.gz.part008",
+          "size": 318974,
+          "sha256": "e65d304432c053c962ddf300a6f6745b0f476beac684485a3ad1d4154a7a000e",
+          "url": "https://github.com/PythonProgrammer77/open-math-agents/releases/download/ramsey43-saturated-checkpoint-2026-12-13/special-site-proof-07.tar.gz.part008"
+        }
+      ]
+    },
+    "s1/special-site-proof-08.tar.gz": {
+      "size": 12580420,
+      "sha256": "d471540a684c2f3d305736325fea829732dcceb374010341893ec3faa72245a8",
+      "git_blob": "3cb631c822b613fc3177e93e1800fa8b71b203b8",
+      "parts": [
+        {
+          "name": "special-site-proof-08.tar.gz.part001",
+          "size": 1750000,
+          "sha256": "6b3da793b0141478e191abc93ad4b64885c7e7587436a9686003b12fc3d6d7b6",
+          "url": "https://github.com/PythonProgrammer77/open-math-agents/releases/download/ramsey43-saturated-checkpoint-2026-12-13/special-site-proof-08.tar.gz.part001"
+        },
+        {
+          "name": "special-site-proof-08.tar.gz.part002",
+          "size": 1750000,
+          "sha256": "be7ba03a77221b51b5b0c20f82081e1dcaf649d56a747e21c4fe0e5ebe39822c",
+          "url": "https://github.com/PythonProgrammer77/open-math-agents/releases/download/ramsey43-saturated-checkpoint-2026-12-13/special-site-proof-08.tar.gz.part002"
+        },
+        {
+          "name": "special-site-proof-08.tar.gz.part003",
+          "size": 1750000,
+          "sha256": "c44dd161903a8da0113334e39f5537b18bfc16b69bd1d0da4c6051246c2f1c77",
+          "url": "https://github.com/PythonProgrammer77/open-math-agents/releases/download/ramsey43-saturated-checkpoint-2026-12-13/special-site-proof-08.tar.gz.part003"
+        },
+        {
+          "name": "special-site-proof-08.tar.gz.part004",
+          "size": 1750000,
+          "sha256": "5be1da0594c48bbcade20ffe1e6a5cf2bdfae02ec603e11e49af1dd0efa1f986",
+          "url": "https://github.com/PythonProgrammer77/open-math-agents/releases/download/ramsey43-saturated-checkpoint-2026-12-13/special-site-proof-08.tar.gz.part004"
+        },
+        {
+          "name": "special-site-proof-08.tar.gz.part005",
+          "size": 1750000,
+          "sha256": "da3fbb2d76f931091ba373fa5004d41629a3eafdee06717cf871da2beec15852",
+          "url": "https://github.com/PythonProgrammer77/open-math-agents/releases/download/ramsey43-saturated-checkpoint-2026-12-13/special-site-proof-08.tar.gz.part005"
+        },
+        {
+          "name": "special-site-proof-08.tar.gz.part006",
+          "size": 1750000,
+          "sha256": "97d821fcb0dc6e706e5649bff8c8c91202ebb38e4de0d4ed21255c9dfc65134d",
+          "url": "https://github.com/PythonProgrammer77/open-math-agents/releases/download/ramsey43-saturated-checkpoint-2026-12-13/special-site-proof-08.tar.gz.part006"
+        },
+        {
+          "name": "special-site-proof-08.tar.gz.part007",
+          "size": 1750000,
+          "sha256": "fb4f40e3cd6c558198480b32c14cda74166c800c1bef0e447fbf4dadd588219f",
+          "url": "https://github.com/PythonProgrammer77/open-math-agents/releases/download/ramsey43-saturated-checkpoint-2026-12-13/special-site-proof-08.tar.gz.part007"
+        },
+        {
+          "name": "special-site-proof-08.tar.gz.part008",
+          "size": 330420,
+          "sha256": "dc16b0bcf30736e3a23385f1d79b185c525aa9bdd70475f6a419795b2d7be631",
+          "url": "https://github.com/PythonProgrammer77/open-math-agents/releases/download/ramsey43-saturated-checkpoint-2026-12-13/special-site-proof-08.tar.gz.part008"
+        }
+      ]
+    },
+    "s1/special-site-proof-09.tar.gz": {
+      "size": 12543768,
+      "sha256": "348a443265c328ab4d56b772eded5725f213073bf2591c54bbf32e15d99832bf",
+      "git_blob": "ef6dc61aacc18fcd9242c4e6c69f592b1f876ba2",
+      "parts": [
+        {
+          "name": "special-site-proof-09.tar.gz.part001",
+          "size": 1750000,
+          "sha256": "1469e7475562ec2fb235cda8eab7a0c58e08dbf6b1ed983f344db69d73eac83c",
+          "url": "https://github.com/PythonProgrammer77/open-math-agents/releases/download/ramsey43-saturated-checkpoint-2026-12-13/special-site-proof-09.tar.gz.part001"
+        },
+        {
+          "name": "special-site-proof-09.tar.gz.part002",
+          "size": 1750000,
+          "sha256": "0ab89c09bc5439fbb24fbe8ae6b00c15ee31ba67e3c493f353d44f88462b0a4a",
+          "url": "https://github.com/PythonProgrammer77/open-math-agents/releases/download/ramsey43-saturated-checkpoint-2026-12-13/special-site-proof-09.tar.gz.part002"
+        },
+        {
+          "name": "special-site-proof-09.tar.gz.part003",
+          "size": 1750000,
+          "sha256": "4806bf8f55a11b37d84a925f448b71f8d431f75c68464f54eccaf394cdca88aa",
+          "url": "https://github.com/PythonProgrammer77/open-math-agents/releases/download/ramsey43-saturated-checkpoint-2026-12-13/special-site-proof-09.tar.gz.part003"
+        },
+        {
+          "name": "special-site-proof-09.tar.gz.part004",
+          "size": 1750000,
+          "sha256": "47db9c776adf8367b95ad5d706106699fb794687abac7b6599dd53b9417f0fc5",
+          "url": "https://github.com/PythonProgrammer77/open-math-agents/releases/download/ramsey43-saturated-checkpoint-2026-12-13/special-site-proof-09.tar.gz.part004"
+        },
+        {
+          "name": "special-site-proof-09.tar.gz.part005",
+          "size": 1750000,
+          "sha256": "6a0785d6a277460023c6d12d8afd82669a0d8c6bc4bdedc9b85a1f9700a26b34",
+          "url": "https://github.com/PythonProgrammer77/open-math-agents/releases/download/ramsey43-saturated-checkpoint-2026-12-13/special-site-proof-09.tar.gz.part005"
+        },
+        {
+          "name": "special-site-proof-09.tar.gz.part006",
+          "size": 1750000,
+          "sha256": "71ac0f7504a203379a1ddc429a64bf9b866e221178f69d9f19aa905cd17854f3",
+          "url": "https://github.com/PythonProgrammer77/open-math-agents/releases/download/ramsey43-saturated-checkpoint-2026-12-13/special-site-proof-09.tar.gz.part006"
+        },
+        {
+          "name": "special-site-proof-09.tar.gz.part007",
+          "size": 1750000,
+          "sha256": "3583dbe553db1a637a20dc28769642907b9dc5bc54cd2e4d11e413640f75326c",
+          "url": "https://github.com/PythonProgrammer77/open-math-agents/releases/download/ramsey43-saturated-checkpoint-2026-12-13/special-site-proof-09.tar.gz.part007"
+        },
+        {
+          "name": "special-site-proof-09.tar.gz.part008",
+          "size": 293768,
+          "sha256": "d3f4dfd905803d731149aa2882e23ebc4ae9b12c3b5187dc2cc2c0bb856d3b35",
+          "url": "https://github.com/PythonProgrammer77/open-math-agents/releases/download/ramsey43-saturated-checkpoint-2026-12-13/special-site-proof-09.tar.gz.part008"
+        }
+      ]
+    },
+    "saturated-host/saturated-triangle-uniqueness.tar.gz": {
+      "size": 17690131,
+      "sha256": "09acbeeda9e652e7db94b7cf510292d18c9211db7f914af53d2eb2d4f2e358ff",
+      "git_blob": "90918c2e7fb6232470a746accd4ffb3924d31bed",
+      "parts": [
+        {
+          "name": "saturated-triangle-uniqueness.tar.gz.part001",
+          "size": 1750000,
+          "sha256": "1bc620dda148c6023ef98b7492d3e0ba02a3e8c29fe1d40c3985a3f6b089b3fa",
+          "url": "https://github.com/PythonProgrammer77/open-math-agents/releases/download/ramsey43-saturated-checkpoint-2026-12-13/saturated-triangle-uniqueness.tar.gz.part001"
+        },
+        {
+          "name": "saturated-triangle-uniqueness.tar.gz.part002",
+          "size": 1750000,
+          "sha256": "656045e0c52e78d17dd917f06d6f71dcd1af8c5de7aee098e2a278b51c62bb4e",
+          "url": "https://github.com/PythonProgrammer77/open-math-agents/releases/download/ramsey43-saturated-checkpoint-2026-12-13/saturated-triangle-uniqueness.tar.gz.part002"
+        },
+        {
+          "name": "saturated-triangle-uniqueness.tar.gz.part003",
+          "size": 1750000,
+          "sha256": "cba9d4f4578e0e6ffab834490cc68e374088faf5a40bd7e4c183ca9f817add04",
+          "url": "https://github.com/PythonProgrammer77/open-math-agents/releases/download/ramsey43-saturated-checkpoint-2026-12-13/saturated-triangle-uniqueness.tar.gz.part003"
+        },
+        {
+          "name": "saturated-triangle-uniqueness.tar.gz.part004",
+          "size": 1750000,
+          "sha256": "f39c2a517b098a572f2d9e9c34a5138544ea9267bbeb894e899f7120de4ab28d",
+          "url": "https://github.com/PythonProgrammer77/open-math-agents/releases/download/ramsey43-saturated-checkpoint-2026-12-13/saturated-triangle-uniqueness.tar.gz.part004"
+        },
+        {
+          "name": "saturated-triangle-uniqueness.tar.gz.part005",
+          "size": 1750000,
+          "sha256": "984e5583d3adad418d093516a6f6c0dd1453eb772e7b913ad0ec3f9ba9814f0c",
+          "url": "https://github.com/PythonProgrammer77/open-math-agents/releases/download/ramsey43-saturated-checkpoint-2026-12-13/saturated-triangle-uniqueness.tar.gz.part005"
+        },
+        {
+          "name": "saturated-triangle-uniqueness.tar.gz.part006",
+          "size": 1750000,
+          "sha256": "40ba3798fc44ab3ee2d836f12034eabd9ed57a2e5a732fe828ade8792ed86b2d",
+          "url": "https://github.com/PythonProgrammer77/open-math-agents/releases/download/ramsey43-saturated-checkpoint-2026-12-13/saturated-triangle-uniqueness.tar.gz.part006"
+        },
+        {
+          "name": "saturated-triangle-uniqueness.tar.gz.part007",
+          "size": 1750000,
+          "sha256": "35f58d6726976414baefeb0e7e8cc4112af32eeb5e1678fd665a709d7e2aeed6",
+          "url": "https://github.com/PythonProgrammer77/open-math-agents/releases/download/ramsey43-saturated-checkpoint-2026-12-13/saturated-triangle-uniqueness.tar.gz.part007"
+        },
+        {
+          "name": "saturated-triangle-uniqueness.tar.gz.part008",
+          "size": 1750000,
+          "sha256": "432c2d29e74c789a289d8a76c4b529efe0677f5740745940b7af5454e19ba64f",
+          "url": "https://github.com/PythonProgrammer77/open-math-agents/releases/download/ramsey43-saturated-checkpoint-2026-12-13/saturated-triangle-uniqueness.tar.gz.part008"
+        },
+        {
+          "name": "saturated-triangle-uniqueness.tar.gz.part009",
+          "size": 1750000,
+          "sha256": "2ff30dd8d9e4fc6b2906bc5bc046c573c857d7734adf9ea77eed48c99424399f",
+          "url": "https://github.com/PythonProgrammer77/open-math-agents/releases/download/ramsey43-saturated-checkpoint-2026-12-13/saturated-triangle-uniqueness.tar.gz.part009"
+        },
+        {
+          "name": "saturated-triangle-uniqueness.tar.gz.part010",
+          "size": 1750000,
+          "sha256": "a479a35c5262735c97cf8fd63b8a24867f84e528f458e568b8693fe0d1e90b51",
+          "url": "https://github.com/PythonProgrammer77/open-math-agents/releases/download/ramsey43-saturated-checkpoint-2026-12-13/saturated-triangle-uniqueness.tar.gz.part010"
+        },
+        {
+          "name": "saturated-triangle-uniqueness.tar.gz.part011",
+          "size": 190131,
+          "sha256": "f927fd9507d9abe9a23c3677d883ade25fa2393a8764a816ece16b3160acd117",
+          "url": "https://github.com/PythonProgrammer77/open-math-agents/releases/download/ramsey43-saturated-checkpoint-2026-12-13/saturated-triangle-uniqueness.tar.gz.part011"
+        }
+      ]
+    },
+    "two-shore-111/two-shore-111-capacity.tar.gz": {
+      "size": 3111427,
+      "sha256": "429b44708249baa4b7a6ff75dbd8511d7bf0be8382ed78296709dfba2dabbe12",
+      "git_blob": "ecae355b6dbc8c6b2152386a1e92492ae4aacac4",
+      "parts": [
+        {
+          "name": "two-shore-111-capacity.tar.gz",
+          "sha256": "429b44708249baa4b7a6ff75dbd8511d7bf0be8382ed78296709dfba2dabbe12",
+          "size": 3111427,
+          "url": "https://github.com/PythonProgrammer77/open-math-agents/releases/download/ramsey43-saturated-checkpoint-2026-12-13/two-shore-111-capacity.tar.gz"
+        }
+      ]
+    }
+  }
+}

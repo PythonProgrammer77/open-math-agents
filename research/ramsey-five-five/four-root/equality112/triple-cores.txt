@@ -1,0 +1,5 @@
+.oma/coord/ramsey-structure/four-root/equality112/triple-cores/frame0.txt inputs 216000 clean 113008 clean with all donors in preliminary two-shore list 87888
+.oma/coord/ramsey-structure/four-root/equality112/triple-cores/frame1.txt inputs 188160 clean 96686 clean with all donors in preliminary two-shore list 81054
+.oma/coord/ramsey-structure/four-root/equality112/triple-cores/frame2.txt inputs 952560 clean 571816 clean with all donors in preliminary two-shore list 22856
+.oma/coord/ramsey-structure/four-root/equality112/triple-cores/frame3.txt inputs 395136 clean 208567 clean with all donors in preliminary two-shore list 27778
+.oma/coord/ramsey-structure/four-root/equality112/triple-cores/frame4.txt inputs 175616 clean 42295 clean with all donors in preliminary two-shore list 37305

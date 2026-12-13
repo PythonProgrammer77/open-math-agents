@@ -1,0 +1,7 @@
+Weekly budget freeze, 2026-12-13 03:02 UTC. No research jobs remain in this directory.
+
+The public-ready verified material consists of the 28 files listed in package-caseb.txt. sha256-caseb.txt passes for all 28. The verification transcripts are blue-three-verification.txt and caseb-verification.txt. The codegree-13 Case B is open, including H empty.
+
+The experimental dense red-sector query, 022 at red threshold 109 with first donor 0, timed out after 20 seconds. The integer five-deck query with both color caps 10 timed out. The proven feasible five-deck is rational.
+
+At freeze an independent construction program had completed a preliminary description of the two locally positive 20-vertex blue source profiles. The 022 run produced 360 partial donor labelings and 1,100 compatible labeled completions, reduced by labelg to 142 unmarked graphs. The 112 run produced 330 partial donor labelings and 504 compatible labeled completions, reduced to 133 unmarked graphs. The generator and canonical counts have not received an independent exhaustive audit. They are a future pickup and outside the public-ready results. No dense-pair or completion research has been scheduled.

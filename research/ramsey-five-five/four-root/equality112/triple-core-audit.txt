@@ -1,0 +1,5 @@
+PASS all 169911 physical five-sets, identical 113008 surviving triples
+PASS all 169911 physical five-sets, identical 96686 surviving triples
+PASS all 169911 physical five-sets, identical 571816 surviving triples
+PASS all 169911 physical five-sets, identical 208567 surviving triples
+PASS all 169911 physical five-sets, identical 42295 surviving triples
