@@ -1,0 +1,6 @@
+0=Ramsey matching bound; 1=all six actual donors; 2=some donor choices; 3=no four-label matching cover
+0 0 1733 296782 (1, 1, 3, 3, 12, 4, 4, 4, 7, 10)
+0 2 6393 1438764 (1, 2, 3, 3, 12, 5, 5, 4, 6, 10)
+1 0 159533 23718999 (1, 1, 1, 1, 2, 2, 2, 8, 10, 10)
+1 2 300719 86331643 (1, 2, 2, 4, 6, 6, 4, 5, 10, 10)
+matching profiles 96

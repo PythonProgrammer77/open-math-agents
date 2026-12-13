@@ -1,0 +1,1 @@
+331 input histograms; 350 colored deficit subproblems; 321 retained by far-degree count {0: 108, 1: 129, 2: 79, 3: 5}

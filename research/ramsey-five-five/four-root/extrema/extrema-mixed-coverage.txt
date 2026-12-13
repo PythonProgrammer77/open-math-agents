@@ -1,0 +1,14 @@
+12-link 1 sufficient forms 124 labeled subset maps 8164 distinct with sorted exterior labels 4732
+12-link 2 sufficient forms 42 labeled subset maps 4680 distinct with sorted exterior labels 2028
+12-link 3 sufficient forms 123 labeled subset maps 16588 distinct with sorted exterior labels 6877
+12-link 4 sufficient forms 109 labeled subset maps 7124 distinct with sorted exterior labels 4108
+12-link 5 sufficient forms 111 labeled subset maps 7644 distinct with sorted exterior labels 4368
+12-link 6 sufficient forms 41 labeled subset maps 5200 distinct with sorted exterior labels 1976
+12-link 7 sufficient forms 44 labeled subset maps 5200 distinct with sorted exterior labels 1768
+12-link 8 sufficient forms 36 labeled subset maps 5200 distinct with sorted exterior labels 2496
+12-link 9 sufficient forms 3 labeled subset maps 2496 distinct with sorted exterior labels 312
+12-link 10 sufficient forms 23 labeled subset maps 4992 distinct with sorted exterior labels 2080
+12-link 11 sufficient forms 6 labeled subset maps 2496 distinct with sorted exterior labels 312
+12-link 12 sufficient forms 22 labeled subset maps 5408 distinct with sorted exterior labels 3588
+all high-link orders 10 through 13 meet the imposed common-neighbor bounds; unique 13-link agrees with CNF core
+all 12 mixed link catalogs covered; 684 normal forms; 75192 labeled subset maps; 34645 distinct with sorted exterior labels

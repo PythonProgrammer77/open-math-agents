@@ -1,0 +1,1 @@
+The [portable certificate archive](extrema-certificate.tar.gz) contains the nine graph witnesses, 821 signature refutations and 68 local-maximum refutations, the small catalogs, the independent encoders and proof-checking software. Its SHA-256 is `19b7551e512220badda78442f234f4c27e0166154a284e0cc3ee0538a5c8038a`. See the [reproduction instructions](README.md).

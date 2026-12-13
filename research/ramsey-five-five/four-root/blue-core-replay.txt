@@ -1,0 +1,1 @@
+7117 projected graph witnesses, each checked in both colors; every input frame covered

@@ -1,0 +1,38 @@
+realized 10-11-13-13 low8 0
+realized 10-12-12-13 low8 0
+realized 10-12-13-13 low8 1
+realized 11-11-12-13 low8 0
+realized 11-11-13-13 low8 1
+realized 11-12-12-12 low8 0
+realized 11-12-12-13 low8 1
+realized 12-12-12-12 low8 1
+realized 12-13-13 low8 0
+checked cases 40 latest 11-12-13-13/01-0034
+checked cases 80 latest 12-12-13-13/01-0008
+checked cases 120 latest 12-12-13-13/01-0048
+checked cases 160 latest 12-12-12-13/01-0428
+checked cases 200 latest 12-12-12-13/01-0468
+checked cases 240 latest 12-12-12-13/01-0508
+checked cases 280 latest 12-12-12-13/02-0246
+checked cases 320 latest 12-12-12-13/03-0287
+checked cases 360 latest 12-12-12-13/03-0327
+checked cases 400 latest 12-12-12-13/03-0367
+checked cases 440 latest 12-12-12-13/04-0429
+checked cases 480 latest 12-12-12-13/04-0469
+checked cases 520 latest 12-12-12-13/04-0509
+checked cases 560 latest 12-12-12-13/05-0399
+checked cases 600 latest 12-12-12-13/05-0439
+checked cases 640 latest 12-12-12-13/05-0479
+checked cases 680 latest 12-12-12-13/06-0217
+checked cases 720 latest 12-12-12-13/07-0234
+checked cases 760 latest 12-12-12-13/08-0232
+checked cases 800 latest 12-12-12-13/12-0104
+excluded 10-13-13-13 proofs 1
+excluded 11-12-13-13 proofs 66
+excluded 11-13-13-13 proofs 1
+excluded 12-12-12-13 proofs 684
+excluded 12-12-13-13 proofs 66
+excluded 12-13-13-13 proofs 1
+excluded 13-13-13 proofs 1
+excluded 13-13-13-13 proofs 1
+all 17 signatures checked; 9 realized, 8 excluded; 821 independently regenerated CNFs matched; all DRAT verified

@@ -35,7 +35,8 @@ Long fixed(const Four&lo,const Four&hi,int sum,const Four&p){
     };return saved[key]=ways(ways,0,sum);
 }
 struct Stats {Long frames=0,all=0,r20=0,r22=0;};
-Stats result[2];std::ofstream cert;
+Stats result[2];std::ofstream cert,frame_file;
+std::set<std::array<int,3>> full_degree_triangles;
 void record(const Four&t,const Six&c,const std::vector<Sym>&g,bool adjacent){
     std::vector<Four> stab;
     for(const auto&perm:g){Six arr{};for(int i=0;i<6;++i)arr[i]=c[perm.e[i]];
@@ -56,6 +57,23 @@ void record(const Four&t,const Six&c,const std::vector<Sym>&g,bool adjacent){
     auto& out=result[int(adjacent)];++out.frames;
     Long n=0;for(auto&p:stab)n+=fixed(lo,hi,cap,p);
     assert(n%stab.size()==0);out.all+=n/stab.size();
+    if(frame_file.is_open()){
+        Four bounded=hi;
+        for(int i=0;i<4;++i)if(bounded[i]==24){
+            std::array<int,3> flag{};int index=0;
+            for(int j=0;j<4;++j)if(i!=j){
+                int edge=std::find(masks.begin(),masks.end(),(1<<i)|(1<<j))-masks.begin();
+                flag[index++]=4*c[edge]+t[j]-1;
+            }
+            std::sort(flag.begin(),flag.end());
+            if(!full_degree_triangles.count(flag))bounded[i]=23;
+        }
+        Long n24=0;for(auto&p:stab)n24+=fixed(lo,bounded,cap,p);
+        assert(n24%stab.size()==0);
+        frame_file<<int(adjacent)<<' ';
+        for(int v:t)frame_file<<v<<' ';for(int v:c)frame_file<<v<<' ';
+        frame_file<<n/stab.size()<<' '<<n24/stab.size()<<'\n';
+    }
     for(int d:{20,22})if(4*d<=cap && *std::max_element(lo.begin(),lo.end())<=d && *std::min_element(hi.begin(),hi.end())>=d){
         if(d==20)++out.r20;else ++out.r22;
         if(!adjacent){cert<<d;for(int v:t)cert<<' '<<v;for(int v:c)cert<<' '<<v;cert<<'\n';}
@@ -79,7 +97,16 @@ void cases(const Four&t){
     };generate(generate,0,0,0);
 }
 int main(int argc,char**argv){
-    if(argc!=3)return 2;
+    if(argc!=3 && argc!=5)return 2;
+    if(argc==5){
+        std::ifstream input(argv[3]);std::string header;std::getline(input,header);
+        int a,b,c,d,e,f;Long frequency;
+        while(input>>a>>b>>c>>d>>e>>f>>frequency){
+            std::array<int,3> key={4*a+b,4*c+d,4*e+f};std::sort(key.begin(),key.end());full_degree_triangles.insert(key);
+        }
+        assert(full_degree_triangles.size()==761);
+        frame_file.open(argv[4]);frame_file<<"adjacent t0 t1 t2 t3 c01 c02 c03 c12 c13 c23 all H24\n";
+    }
     std::ifstream f(argv[1]);cert.open(argv[2]);std::string line;std::getline(f,line);
     int c,a,b,h;while(f>>c>>a>>b>>h){roles[a][b].insert(c);roles[b][a].insert(c);}
     assert(roles[1][1].count(2));Four p={0,1,2,3};

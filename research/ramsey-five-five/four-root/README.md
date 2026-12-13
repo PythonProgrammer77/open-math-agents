@@ -14,6 +14,8 @@ The [checked Lean theorem](coverage/coverage.md) produces an actual four-clique 
 
 The first row can select a different clique from the next two. The bottom rows use a union of seven families of verified exclusions with overlaps removed. The degree-20 and degree-22 orientations describe the same regular-host problem. [Independent marked census](disjoint-audit.txt) · [Regular case ledger](remaining-summary.txt) · [Global degree restrictions in the opposite branch](extremal-root.md)
 
+The [six-link matching theorem](transversal-theorem.md) explains why fixing all six codegrees cannot remove any frame by searching the four triple cells alone. Four labels give a simultaneous construction for every locally admissible frame. The [joint degree and population ledger](joined-frontier.md) combines 15-cell constraints with degree histograms and the nine [extremal degree sequences](extrema/archive.md). Its stronger integer example satisfies 2,707 rows, while a nearby table forces a red five through the unique exceptional vertex.
+
 ## Why the root is unavoidable
 
 Write c(e) for the number of common neighbors of an edge in its own color and h(e) for the number of monochromatic four-cliques containing it. The common-neighbor graph has no own-color triangle and no opposite-color five-clique. Its number of edges is h(e). Let T count all monochromatic triangles and put S = Σ(d(v)−21)² for the red degrees. Counting bichromatic wedges gives 2T = 5719 + S. The handshake lemma makes S positive and odd. Count both colors in every sum below. [McKay and Radziszowski](https://users.cecs.anu.edu.au/~bdm/papers/r55.pdf) · [Complete common-link catalogs](https://users.cecs.anu.edu.au/~bdm/data/ramsey.html)

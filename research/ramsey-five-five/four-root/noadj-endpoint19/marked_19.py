@@ -1,4 +1,5 @@
 """Exhaust all 85-degree-sum exterior traces, adding each marked blue-edge link."""
+from hashlib import sha256
 from collections import Counter
 from functools import lru_cache
 from itertools import combinations,combinations_with_replacement,permutations,product
@@ -37,6 +38,8 @@ def all_counts(dim,D,match):
                     yield tuple(arr)
     yield from grow(0,b,cap,23,gamma,{})
 
+HASHES={3: '1253627ea234419487dd90660025bdd5057eeda4aef768cc95bc76f10a564816', 4: '654cd1336b6ef4c61c10055c3c429cf3ea07b7a13edea46d96deb815458eac1e', 5: '3a1d59ecda3a831ee23ef8d16aed63800c2120e25830e1d742828b91c7e17d7d', 6: 'e93e46f7100d26157f7a63106f9b32a05480f6fa0c70fd41a940bd124b2b6ec6', 7: 'db838eedffe06069481e392fb6635c616a38a3c42bd130ba945b51b9b47a7ac2', 8: '6832892b9953c2dbb34a2bd9c9e4b3e1c38bad272993925c46a65f21f1d0f807', 9: '3246c40dc444a248ae9199625abe16a984f630cf3d5f1ff1528e4409ff0c80cb', 10: '194d2f95511f562e44a4137b1b91633f182e2adb14e7ea6880fa1b052bcbb3bb', 11: 'd5c52b2209e25080868adeef2dd52fa32835e5143208aceef129332c9184f16e', 12: '322e7a54e67f4201bd37998ab420afb3eee41b1dcd6b277b7f055bda152da95e', 13: 'eb4d3f787f07ed14c0a82a83bee170ed096c24b6a7e971fded185ca1a760798f'}
+
 def raw_graph(row):
     n=row[0]-63;g=[0]*n
     for v in range(n):
@@ -55,7 +58,8 @@ def signature(g,q,ij,rows):
     return sg,tuple(roles[x] for x in range(4))
 @lru_cache(None)
 def donors(folder,n):
-    return tuple(raw_graph(row) for row in (Path(folder)/f'r35_{n}.g6').read_bytes().splitlines())
+    raw=(Path(folder)/f'r35_{n}.g6').read_bytes();assert sha256(raw).hexdigest()==HASHES[n]
+    return tuple(raw_graph(row) for row in raw.splitlines())
 @lru_cache(None)
 def accepts(folder,sg,roles):
     n=sum(roles)+2

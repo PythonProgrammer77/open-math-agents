@@ -1,0 +1,5 @@
+overlap 9 all labelled subset maps 40560 distinct in sorted exterior labels 16588 expanded representatives including arbitrary exterior labels 18720
+overlap 10 all labelled subset maps 14872 distinct in sorted exterior labels 1716 expanded representatives including arbitrary exterior labels 1716
+overlap 11 all labelled subset maps 4056 distinct in sorted exterior labels 156 expanded representatives including arbitrary exterior labels 156
+overlap 12 all labelled subset maps 676 distinct in sorted exterior labels 13 expanded representatives including arbitrary exterior labels 13
+overlap 13 all labelled subset maps 52 distinct in sorted exterior labels 1 expanded representatives including arbitrary exterior labels 1

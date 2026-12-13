@@ -1,0 +1,4 @@
+status geometry_keys opposite_frames opposite_tables adjacent_frames adjacent_tables
+0 0 0 0 0 0
+1 7117 8126 1735546 460252 110050642
+2 0 0 0 0 0

@@ -1,0 +1,11 @@
+(20, False) 363 (119, 141, 90, 13)
+(20, True) 357 (118, 139, 88, 12)
+(19, False) 350 (119, 137, 83, 11)
+(19, True) 343 (118, 134, 81, 10)
+(19, 2) 338 (113, 134, 81, 10)
+445 old histograms; colored star LP and residues retain 331 by far count {0: 108, 1: 133, 2: 81, 3: 9}
+331 input histograms; 350 colored deficit subproblems; 321 retained by far-degree count {0: 108, 1: 129, 2: 79, 3: 5}
+(0, 17, 21, 4, 1) excluded at red deficit 5 after 861 verified nodes
+(1, 3, 37, 0, 2) excluded at red deficit 2 after 5 verified nodes
+319 integral models for distinct degree histograms; far-degree split {0: 108, 1: 128, 2: 79, 3: 4}
+All archived histograms and certificate ledgers matched.

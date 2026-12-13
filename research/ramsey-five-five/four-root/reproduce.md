@@ -92,3 +92,20 @@ python3 learn_star_cuts.py independent-high-examples.g6 star-learning-0-0 --a 0 
 ```
 
 The unconditional coverage theorem has its [own compiler and pinned Mathlib instructions](coverage/coverage.md).
+
+## Simultaneous four-clique and histogram checks
+
+```sh
+c++ -O3 -std=c++20 disjoint_cases.cpp -o disjoint_cases
+./disjoint_cases matching-link-roles.tsv generated-regular.tsv four-root-h24.tsv all-marked-frames.tsv
+python3 blue_core_domains.py catalogs > blue-core-domains.tsv
+c++ -O3 -std=c++20 blue_core_census.cpp -o blue_core_census
+./blue_core_census blue-core-domains.tsv all-marked-frames.tsv regenerated-blue-keys.tsv 10000
+python3 verify_blue_cores.py catalogs all-marked-frames.tsv regenerated-blue-keys.tsv
+python3 transversal_cover.py catalogs all-marked-frames.tsv regenerated-transversal.tsv
+python3 marked_local_maxima.py noadj-endpoint19/catalog-201.tsv extrema/signatures.tsv > marked-local-maxima.tsv
+python3 joint_histogram_inputs.py heavy-histograms > joint-histograms.tsv
+c++ -O3 -std=c++20 joined_roots.cpp -o joined_roots
+./joined_roots matching-frames.tsv joint-histograms.tsv regenerated-joined.tsv marked-local-maxima.tsv
+python3 joined_model.py 21,21,21,21 3,3,4,4 12,9,9,9,9,11 0,1,42,0,0 joined-S1-max.json --marked-maxima --verify
+```

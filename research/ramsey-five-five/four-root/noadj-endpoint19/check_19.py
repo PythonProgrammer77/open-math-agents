@@ -37,6 +37,7 @@ def check_catalog(archive,records):
                 if len(heavy)<=4 and all(not(v&pair_bits[a,b]) for a,b in combinations(heavy,2)):
                     assert len(heavy)==4;got.append((k,g.decode()))
     assert k==5887380 and got==records
+    assert digest.hexdigest()=='c6d7437608a6ff87c969ea1628fead0f885a55cc2c788d458f9eded6c237d8a0'
     print(f'complete 19-vertex 90-edge stratum, {k} graphs, all {len(got)} independent-high links have four high vertices; member sha256 {digest.hexdigest()}',flush=True)
 
 def dimensions(g):

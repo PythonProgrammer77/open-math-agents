@@ -1,0 +1,3 @@
+marked triangle inputs 201 19-vertex extremal graphs 21847 triangles and 9 21-vertex degree sequences
+distinct marked requirements [(19, 82), (21, 39)]
+all surviving histograms and exact deficit lists match 321 of 343

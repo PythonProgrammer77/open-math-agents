@@ -1,0 +1,4 @@
+oriented histograms 642
+read frames 8142; supported population frames 8126
+1735546 1635224 1427874 14456 3655 
+S1 supported in both orientations 2053; in at least one 16058
