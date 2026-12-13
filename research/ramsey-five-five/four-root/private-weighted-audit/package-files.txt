@@ -1,0 +1,9 @@
+README.md
+check_scores.cpp
+check_ledger.cpp
+donor-counts.txt
+score-counts.txt
+ledger-counts.txt
+independent-weights.tsv
+independent-ledger.tsv
+input-sha256.txt

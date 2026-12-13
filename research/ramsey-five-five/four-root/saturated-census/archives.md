@@ -1,0 +1,1 @@
+[Download the complete verification package](adjacent-saturated-census.tar.gz). SHA-256 `327d408bc44b70b76608f159142f675902afac347b73df5095e39a4aae5e0ff7`. [Article and reproduction instructions](README.md) · [Successful portable replay](portable-replay.txt).

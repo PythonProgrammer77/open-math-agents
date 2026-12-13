@@ -1,0 +1,19 @@
+Checking the (3,5;13) catalogue by vertex extension.
+Rebuilding the independent counters and proof checker.
+Replaying 45 graph witnesses, six DRATs, and 18 exact edge polynomials.
+total marked 41712207
+Enumerating the exceptional marks and checking all re-marking multiplicities.
+degree sequence 11 extent 97 112 classes 41522770
+degree sequence 1113 extent 105 108 classes 118
+degree sequence 112 extent 101 110 classes 94463
+degree sequence 2222 extent 104 109 classes 80
+marked exceptional 189437 unmarked exceptional 94661 unmarked graphs 41617431
+mark orbit multiplicities {1: 95, 2: 94388, 3: 146, 4: 32} nauty crosscheck True
+Rebuilding six small complete graph6 catalogs.
+edge count 97 unmarked classes 175
+edge count 98 unmarked classes 3208
+edge count 111 unmarked classes 57
+edge count 112 unmarked classes 1
+high subgraph K1-3 unmarked classes 118
+high subgraph C4 unmarked classes 80
+PASS all marked and unmarked counts, root orbits, witnesses, proofs, small catalogs and controls.

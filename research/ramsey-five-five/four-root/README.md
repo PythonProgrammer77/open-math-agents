@@ -1,5 +1,8 @@
 # Rooting every hypothetical order-43 Ramsey graph at a monochromatic four-clique
 
+The [22-regular saturated-edge split](equality112/frontier.md) gives a pentagon-counting theorem for the twelve-vertex exterior and an exact profile of the unique 112-edge donor. The [population crosswalk](population-scopes.md) reconciles the adjacent, opposite and reciprocal root selections, including their exact same-root overlaps.
+
+
 A good coloring has no monochromatic five-clique. Every good coloring on 43 vertices would contain one of the configurations here. The published Ramsey interval remains 43 through 46. Excluding every compatible extension of these configurations would prove equality. [Angeltveit and McKay](https://doi.org/10.1002/jgt.70029)
 
 The [checked Lean theorem](coverage/coverage.md) produces an actual four-clique in one color, assigns each exterior vertex to its unique proper subset of the clique, and counts all 39 vertices. Some of the 15 cells may be empty. This part of the coverage proof is independent of graph catalogs and SAT certificates.

@@ -1,0 +1,1 @@
+34926 frames; 7734903 input, 310901 tightened, 15301 excluded in 700 frames, 15171 by individual pairs, 7719602 remaining.

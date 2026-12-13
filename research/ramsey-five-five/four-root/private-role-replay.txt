@@ -1,0 +1,2 @@
+3156 catalog-admissible ordered-by-role profiles at orders 16 and 17; 3152 explicit private witnesses verified on 3 graphs.
+All four absent profiles independently checked. Extra degree-three tip role has 5 marked isomorphism types; allowed sets per Paley nonedge {4: 68} ; ordered intersections {3: 136, 5: 680, 8: 272}

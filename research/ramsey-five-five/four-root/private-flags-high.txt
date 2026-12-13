@@ -1,0 +1,3 @@
+96866 exact labeled flagged graphs
+private order 17 graphs 1 eligible roles 1578 compatible 1574 impossible 4
+private order 16 graphs 2 eligible roles 1578 compatible 1578 impossible 0

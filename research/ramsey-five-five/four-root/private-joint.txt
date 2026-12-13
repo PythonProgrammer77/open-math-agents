@@ -1,0 +1,2 @@
+input 7734903 sharper upper score 310901 eliminated 15301 on 700 frames; single pair sufficient 15171 remaining 7719602
+joint finite link-score optimum: excluded 16348 in 749 frames; additional over fractional cuts 1047; remaining 7718555; distinct frame and loss profiles 48549

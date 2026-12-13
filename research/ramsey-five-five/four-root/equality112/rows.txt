@@ -1,0 +1,4 @@
+admissible one-vertex blue rows 662456
+blue tips 0 rows 230836 maximum size 13 maximum rows 52 example 120702
+blue tips 1 rows 320682 maximum size 13 maximum rows 222 example 1165182
+blue tips 2 rows 110938 maximum size 13 maximum rows 314 example 3227243

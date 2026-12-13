@@ -1,0 +1,1 @@
+[Download the complete verification package](saturated-triangle-uniqueness.tar.gz). SHA-256 `09acbeeda9e652e7db94b7cf510292d18c9211db7f914af53d2eb2d4f2e358ff`. [Article and reproduction instructions](README.md) · [Successful portable replay](portable-replay.txt).

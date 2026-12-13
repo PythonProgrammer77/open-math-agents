@@ -140,8 +140,9 @@ bool supported(const RootHost&h,const A&d,const A&caps,const Budget&b,const Term
     return true;
 }
 int main(int argc,char**argv){
-    if(argc!=4 && argc!=5)return 2;
-    if(argc==5){
+    if(argc!=4 && argc!=5 && argc!=6)return 2;
+    std::ofstream members;if(argc==6)members.open(argv[5]);
+    if(argc>=5){
         std::ifstream input(argv[4]);int d;std::array<int,3> q;
         while(input>>d>>q[0]>>q[1]>>q[2]){
             assert(d==19 || d==21);(d==19?maxima19:maxima21).insert(q);
@@ -202,6 +203,7 @@ int main(int argc,char**argv){
                 }
             }
             row[2]+=any;row[3]+=sparse;row[4]+=dense;
+            if(any && members.is_open()){for(auto n:t)members<<n<<' ';for(auto n:c)members<<n<<' ';members<<k<<'\n';}
         }
         if(!row[0])continue;
         ++nf;for(int i=0;i<5;++i)total[i]+=row[i];

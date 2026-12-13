@@ -1,0 +1,2 @@
+Joined status counts {'EARLIER': 31, 'FAR_COUNT': 3, 'MARKED_TRIANGLES': 3, 'OPEN': 283, 'RECEIVER_CORE': 1}
+Remaining by degree-19/23 count {0: 107, 1: 114, 2: 62}

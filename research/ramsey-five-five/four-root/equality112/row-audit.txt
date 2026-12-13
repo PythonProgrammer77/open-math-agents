@@ -1,0 +1,4 @@
+Independent four-set mask check: 112 blue fours; 134 profile counts; 662456 legal rows.
+blue tips 0 maximum size 13 multiplicity 52
+blue tips 1 maximum size 13 multiplicity 222
+blue tips 2 maximum size 13 multiplicity 314

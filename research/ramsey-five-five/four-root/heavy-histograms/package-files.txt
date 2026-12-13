@@ -39,3 +39,9 @@ typed-identities.txt
 two_class_flags.py
 two-class-integers.json
 two-class-verified.txt
+typed_exclusions.py
+typed-certificates.json
+typed-verified.txt
+join_receivers.py
+joined-frontier.tsv
+joined-verified.txt
