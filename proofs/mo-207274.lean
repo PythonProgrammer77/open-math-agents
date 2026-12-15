@@ -1,235 +1,214 @@
 import OMAStatements.S_mo_207274
+import Mathlib
 
--- Problem: mo-207274 (statement written in this run, statements/mo-207274.lean)
--- Credit: @julianibarz
+namespace OMA.P207274
 
 open Finset OMA.S_mo_207274
 
-private theorem pref_succ (a : ℕ → ℝ) (i : ℕ) : pref a (i + 1) = pref a i + a i :=
-  Finset.sum_range_succ a i
+/-- clamp of `u` into `[c, d]`. -/
+noncomputable def clamp (c d u : ℝ) : ℝ := max c (min d u)
 
-private theorem pref_mono {a : ℕ → ℝ} (ha : ∀ i, 0 ≤ a i) : Monotone (pref a) :=
-  monotone_nat_of_le_succ fun i => by
-    rw [pref_succ]
-    exact le_add_of_nonneg_right (ha i)
+theorem clamp_sub (c d e f : ℝ) (hcd : c ≤ d) (hef : e ≤ f) :
+    clamp c d f - clamp c d e = max 0 (min d f - max c e) := by
+  unfold clamp
+  simp only [max_def, min_def]
+  split_ifs <;> linarith
 
-private theorem pref_from_pieces {κ : Type*} (s : Finset κ) (idx : κ → ℕ) (w : κ → ℝ)
-    (a : ℕ → ℝ) {N t : ℕ} (ht : t ≤ N)
-    (hm : ∀ i < N, ∑ k ∈ s, (if idx k = i then w k else 0) = a i) :
-    pref a t = ∑ k ∈ s, (if idx k < t then w k else 0) := by
+theorem pref_mono (a : ℕ → ℝ) (ha : ∀ i, 0 ≤ a i) {i j : ℕ} (h : i ≤ j) : pref a i ≤ pref a j := by
   unfold pref
-  calc
-    _ = ∑ i ∈ range t, ∑ k ∈ s, (if idx k = i then w k else 0) :=
-      sum_congr rfl fun i hi => (hm i (lt_of_lt_of_le (mem_range.mp hi) ht)).symm
-    _ = ∑ k ∈ s, ∑ i ∈ range t, (if idx k = i then w k else 0) := sum_comm
-    _ = _ := by
-      apply sum_congr rfl
-      intro k hk
-      simp only [sum_ite_eq, mem_range]
+  exact Finset.sum_le_sum_of_subset_of_nonneg (Finset.range_mono h) (fun k _ _ => ha k)
 
-private theorem clipped_sub (L U t : ℝ) (hLU : L ≤ U) :
-    min U t - min L t = max 0 (min U t - L) := by
-  by_cases h : t ≤ L
-  · rw [min_eq_right (h.trans hLU), min_eq_right h, sub_self,
-      max_eq_left (sub_nonpos.mpr h)]
-  · have h' := le_of_not_ge h
-    rw [min_eq_left h', max_eq_right (sub_nonneg.mpr (le_min hLU h'))]
+theorem pref_succ (a : ℕ → ℝ) (i : ℕ) : pref a (i + 1) = pref a i + a i := by
+  unfold pref
+  rw [Finset.sum_range_succ]
 
--- The length of the intersection of the two intervals, expressed using minima.
-private noncomputable def overlap (L U l u : ℝ) : ℝ :=
-  (min U u - min L u) - (min U l - min L l)
+theorem pref_zero (a : ℕ → ℝ) : pref a 0 = 0 := by
+  simp [pref]
 
-private theorem overlap_nonneg {L U l u : ℝ} (hLU : L ≤ U) (hlu : l ≤ u) :
-    0 ≤ overlap L U l u := by
-  unfold overlap
-  rw [clipped_sub _ _ _ hLU, clipped_sub _ _ _ hLU]
-  exact sub_nonneg.mpr (max_le_max le_rfl (sub_le_sub_right (min_le_min_left U hlu) L))
+/-- transported moment between `i` and `j` in the north-west corner coupling. -/
+noncomputable def tr (a b : ℕ → ℝ) (i j : ℕ) : ℝ :=
+  clamp (pref a i) (pref a (i + 1)) (pref b (j + 1)) - clamp (pref a i) (pref a (i + 1)) (pref b j)
 
-private theorem overlap_eq_zero {L U l u : ℝ} (hLU : L ≤ U) (hlu : l ≤ u)
-    (h : U ≤ l) : overlap L U l u = 0 := by
-  simp [overlap, min_eq_left (h.trans hlu), min_eq_left (hLU.trans (h.trans hlu)),
-    min_eq_left h, min_eq_left (hLU.trans h)]
+theorem tr_eq (a b : ℕ → ℝ) (ha : ∀ i, 0 ≤ a i) (hb : ∀ i, 0 ≤ b i) (i j : ℕ) :
+    tr a b i j = max 0 (min (pref a (i + 1)) (pref b (j + 1)) - max (pref a i) (pref b j)) := by
+  unfold tr
+  exact clamp_sub _ _ _ _ (pref_mono a ha (by omega)) (pref_mono b hb (by omega))
 
-private theorem overlap_swap (L U l u : ℝ) : overlap L U l u = overlap l u L U := by
-  unfold overlap
-  rw [min_comm u U, min_comm u L, min_comm l U, min_comm l L]
-  ring
+theorem tr_symm (a b : ℕ → ℝ) (ha : ∀ i, 0 ≤ a i) (hb : ∀ i, 0 ≤ b i) (i j : ℕ) :
+    tr a b i j = tr b a j i := by
+  rw [tr_eq a b ha hb, tr_eq b a hb ha, min_comm, max_comm (pref b j)]
 
-private theorem sum_steps (c : ℕ → ℝ) (n : ℕ) :
-    ∑ j ∈ range n, (c (j + 1) - c j) = c n - c 0 := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    rw [sum_range_succ, ih]
-    ring
+theorem tr_nonneg (a b : ℕ → ℝ) (ha : ∀ i, 0 ≤ a i) (hb : ∀ i, 0 ≤ b i) (i j : ℕ) :
+    0 ≤ tr a b i j := by
+  rw [tr_eq a b ha hb]
+  exact le_max_left _ _
 
-private theorem overlap_sum (b : ℕ → ℝ) (n : ℕ) {L U : ℝ}
-    (hL : 0 ≤ L) (hLU : L ≤ U) (hU : U ≤ pref b n) :
-    ∑ j ∈ range n, overlap L U (pref b j) (pref b (j + 1)) = U - L := by
-  have hzero : pref b 0 = 0 := by simp [pref]
-  let c (k : ℕ) := min U (pref b k) - min L (pref b k)
-  change (∑ j ∈ range n, (c (j + 1) - c j)) = U - L
-  rw [sum_steps c n]
-  dsimp [c]
-  rw [hzero, min_eq_left hU, min_eq_left (hLU.trans hU),
-    min_eq_right (hL.trans hLU), min_eq_right hL, sub_self, sub_zero]
+theorem tr_pos (a b : ℕ → ℝ) (ha : ∀ i, 0 ≤ a i) (hb : ∀ i, 0 ≤ b i) (i j : ℕ)
+    (h : 0 < tr a b i j) : pref b j < pref a (i + 1) := by
+  rw [tr_eq a b ha hb] at h
+  by_contra hc
+  push_neg at hc
+  have : min (pref a (i + 1)) (pref b (j + 1)) - max (pref a i) (pref b j) ≤ 0 := by
+    have := min_le_left (pref a (i + 1)) (pref b (j + 1))
+    have := le_max_right (pref a i) (pref b j)
+    linarith
+  rw [max_eq_left this] at h
+  exact lt_irrefl _ h
+
+theorem tr_sum (a b : ℕ → ℝ) (ha : ∀ i, 0 ≤ a i) (hb : ∀ i, 0 ≤ b i) (m n : ℕ)
+    (htot : pref a m = pref b n) (i : ℕ) (hi : i < m) :
+    ∑ j ∈ range n, tr a b i j = a i := by
+  unfold tr
+  rw [Finset.sum_range_sub (fun j => clamp (pref a i) (pref a (i + 1)) (pref b j)) n]
+  rw [pref_zero]
+  unfold clamp
+  have h1 : pref a (i + 1) ≤ pref b n := htot ▸ pref_mono a ha (by omega)
+  have h2 : 0 ≤ pref a i := by simpa [pref_zero] using pref_mono a ha (Nat.zero_le i)
+  have h3 := pref_succ a i
+  have h4 := ha i
+  rw [min_eq_left h1, max_eq_right (by linarith), min_eq_right (by linarith),
+    max_eq_left h2]
+  linarith
+
+theorem sum_ite_I (s : Finset (ℕ × ℕ)) (I : ℕ × ℕ → ℕ) (m : ℕ) (hI : ∀ k ∈ s, I k < m)
+    (w : ℕ → ℝ) (p : ℕ × ℕ → ℝ) (i : ℕ) (hi : i ≤ m) :
+    ∑ i' ∈ range i, w i' * ∑ k ∈ s, (if I k = i' then p k else 0) =
+      ∑ k ∈ s.filter (fun k => I k < i), w (I k) * p k := by
+  simp_rw [Finset.mul_sum]
+  rw [Finset.sum_comm, Finset.sum_filter]
+  refine Finset.sum_congr rfl (fun k _ => ?_)
+  simp_rw [mul_ite, mul_zero]
+  rw [Finset.sum_ite_eq]
+  simp
+
+theorem forward (m n : ℕ) (x y f g : ℕ → ℝ)
+    (hx : ∀ i, x i < 0) (hy : ∀ j, 0 < y j)
+    (hxmono : ∀ i < m, ∀ k < m, i ≤ k → x i ≤ x k)
+    (hymono : ∀ j < n, ∀ k < n, j ≤ k → y j ≤ y k)
+    (D : ℝ) (hD : 0 ≤ D) (h : Pieces m n x y f g D) :
+    pref (fun i => -x i * f i) m = pref (fun j => y j * g j) n ∧
+      diameter m n x y (fun i => -x i * f i) (fun j => y j * g j) ≤ D := by
+  obtain ⟨s, I, J, p, q, hs, hfs, hgs⟩ := h
+  -- prefix identities
+  have hA : ∀ i ≤ m, pref (fun i => -x i * f i) i =
+      ∑ k ∈ s.filter (fun k => I k < i), y (J k) * q k := by
+    intro i hi
+    unfold pref
+    rw [show ∑ i' ∈ range i, -x i' * f i' =
+        ∑ i' ∈ range i, -x i' * ∑ k ∈ s, (if I k = i' then p k else 0) from
+        Finset.sum_congr rfl (fun i' hi' => by rw [hfs i' (by simp at hi'; omega)]),
+      sum_ite_I s I m (fun k hk => (hs k hk).1) (fun i => -x i) p i hi]
+    refine Finset.sum_congr rfl (fun k hk => ?_)
+    have := (hs k (Finset.mem_filter.1 hk).1).2.2.2.2.1
+    linarith
+  have hB : ∀ j ≤ n, pref (fun j => y j * g j) j =
+      ∑ k ∈ s.filter (fun k => J k < j), y (J k) * q k := by
+    intro j hj
+    unfold pref
+    rw [show ∑ j' ∈ range j, y j' * g j' =
+        ∑ j' ∈ range j, y j' * ∑ k ∈ s, (if J k = j' then q k else 0) from
+        Finset.sum_congr rfl (fun j' hj' => by rw [hgs j' (by simp at hj'; omega)])]
+    exact sum_ite_I s J n (fun k hk => (hs k hk).2.1) y q j hj
+  have hsA : s.filter (fun k => I k < m) = s :=
+    Finset.filter_true_of_mem (fun k hk => (hs k hk).1)
+  have hsB : s.filter (fun k => J k < n) = s :=
+    Finset.filter_true_of_mem (fun k hk => (hs k hk).2.1)
+  refine ⟨by rw [hA m le_rfl, hB n le_rfl, hsA, hsB], ?_⟩
+  unfold diameter
+  apply Finset.max'_le
+  intro t ht
+  unfold thresholds at ht
+  rw [Finset.mem_insert, Finset.mem_image] at ht
+  rcases ht with rfl | ⟨⟨i, j⟩, hij, rfl⟩
+  · exact hD
+  rw [Finset.mem_filter, Finset.mem_product, Finset.mem_range, Finset.mem_range] at hij
+  obtain ⟨⟨hi, hj⟩, hlt⟩ := hij
+  simp only at hlt ⊢
+  by_contra hc
+  push_neg at hc
+  rw [hA (i + 1) (by omega), hB j (by omega)] at hlt
+  have hsub : s.filter (fun k => I k < i + 1) ⊆ s.filter (fun k => J k < j) := by
+    intro k hk
+    rw [Finset.mem_filter] at hk ⊢
+    refine ⟨hk.1, ?_⟩
+    by_contra hJ
+    push_neg at hJ
+    obtain ⟨hIm, hJn, -, -, -, hDk⟩ := hs k hk.1
+    have e1 := hxmono (I k) hIm i hi (by omega)
+    have e2 := hymono j hj (J k) hJn hJ
+    linarith
+  have := Finset.sum_le_sum_of_subset_of_nonneg hsub (f := fun k => y (J k) * q k)
+    (fun k hk _ => mul_nonneg (hy _).le (hs k (Finset.mem_filter.1 hk).1).2.2.2.1)
+  linarith
+
+theorem backward (m n : ℕ) (x y f g : ℕ → ℝ)
+    (hx : ∀ i, x i < 0) (hy : ∀ j, 0 < y j)
+    (hf : ∀ i, 0 ≤ f i) (hg : ∀ j, 0 ≤ g j)
+    (D : ℝ)
+    (htot : pref (fun i => -x i * f i) m = pref (fun j => y j * g j) n)
+    (hdiam : diameter m n x y (fun i => -x i * f i) (fun j => y j * g j) ≤ D) :
+    Pieces m n x y f g D := by
+  set a : ℕ → ℝ := fun i => -x i * f i with ha_def
+  set b : ℕ → ℝ := fun j => y j * g j with hb_def
+  have ha : ∀ i, 0 ≤ a i := fun i => mul_nonneg (by linarith [hx i]) (hf i)
+  have hb : ∀ j, 0 ≤ b j := fun j => mul_nonneg (hy j).le (hg j)
+  refine ⟨((range m) ×ˢ (range n)).filter (fun k => 0 < tr a b k.1 k.2), Prod.fst, Prod.snd,
+    fun k => tr a b k.1 k.2 / (-x k.1), fun k => tr a b k.1 k.2 / y k.2, ?_, ?_, ?_⟩
+  · intro k hk
+    rw [Finset.mem_filter, Finset.mem_product, Finset.mem_range, Finset.mem_range] at hk
+    obtain ⟨⟨hi, hj⟩, hpos⟩ := hk
+    have hxk := hx k.1
+    have hyk := hy k.2
+    refine ⟨hi, hj, div_nonneg hpos.le (by linarith), div_nonneg hpos.le hyk.le, ?_, ?_⟩
+    · field_simp
+      simp [hxk.ne]
+    · refine le_trans ?_ hdiam
+      unfold diameter
+      apply Finset.le_max'
+      unfold thresholds
+      rw [Finset.mem_insert, Finset.mem_image]
+      right
+      refine ⟨k, ?_, rfl⟩
+      rw [Finset.mem_filter, Finset.mem_product, Finset.mem_range, Finset.mem_range]
+      exact ⟨⟨hi, hj⟩, tr_pos a b ha hb _ _ hpos⟩
+  · intro i hi
+    rw [Finset.sum_filter_of_ne (fun k _ hk => by
+      by_contra hc
+      apply hk
+      have : tr a b k.1 k.2 = 0 := le_antisymm (not_lt.1 hc) (tr_nonneg a b ha hb _ _)
+      simp [this])]
+    rw [Finset.sum_product]
+    simp only
+    rw [Finset.sum_congr rfl (fun i' _ => show (∑ j ∈ range n,
+        if i' = i then tr a b i' j / -x i' else 0) =
+        if i' = i then ∑ j ∈ range n, tr a b i' j / -x i' else 0 by split_ifs <;> simp)]
+    · rw [Finset.sum_ite_eq' (range m) i, if_pos (Finset.mem_range.2 hi), ← Finset.sum_div,
+        tr_sum a b ha hb m n htot i hi]
+      have hxi := hx i
+      simp only [ha_def]
+      field_simp
+      exact mul_div_cancel_left₀ _ hxi.ne
+  · intro j hj
+    rw [Finset.sum_filter_of_ne (fun k _ hk => by
+      by_contra hc
+      apply hk
+      have : tr a b k.1 k.2 = 0 := le_antisymm (not_lt.1 hc) (tr_nonneg a b ha hb _ _)
+      simp [this])]
+    rw [Finset.sum_product_right]
+    simp only
+    rw [Finset.sum_congr rfl (fun j' _ => show (∑ i ∈ range m,
+        if j' = j then tr a b i j' / y j' else 0) =
+        if j' = j then ∑ i ∈ range m, tr a b i j' / y j' else 0 by split_ifs <;> simp)]
+    · rw [Finset.sum_ite_eq' (range n) j, if_pos (Finset.mem_range.2 hj), ← Finset.sum_div]
+      rw [Finset.sum_congr rfl (fun i _ => tr_symm a b ha hb i j),
+        tr_sum b a hb ha n m htot.symm j hj]
+      have hyj := hy j
+      simp only [hb_def]
+      field_simp
+
+end OMA.P207274
 
 theorem OMA.solution : type_of% @OMA.S_mo_207274.main := by
-  classical
   intro m n x y f g hx hy hf hg hxmono hymono D hD
-  let a (i : ℕ) := -x i * f i
-  let b (j : ℕ) := y j * g j
-  change Pieces m n x y f g D ↔ pref a m = pref b n ∧ diameter m n x y a b ≤ D
-  constructor
-  · rintro ⟨s, I, J, p, q, hpiece, hrows, hcols⟩
-    let w (k : ℕ × ℕ) := -x (I k) * p k
-    have hw (k : ℕ × ℕ) (hk : k ∈ s) : 0 ≤ w k :=
-      mul_nonneg (neg_nonneg.mpr (hx _).le) (hpiece k hk).2.2.1
-    have hbalance (k : ℕ × ℕ) (hk : k ∈ s) : w k = y (J k) * q k := by
-      dsimp [w]
-      linarith only [(hpiece k hk).2.2.2.2.1]
-    have ha (i : ℕ) (hi : i < m) : ∑ k ∈ s, (if I k = i then w k else 0) = a i := by
-      dsimp only [a]
-      rw [← hrows i hi, Finset.mul_sum]
-      apply sum_congr rfl
-      intro k hk
-      by_cases h : I k = i <;> simp [h, w]
-    have hb (j : ℕ) (hj : j < n) : ∑ k ∈ s, (if J k = j then w k else 0) = b j := by
-      dsimp only [b]
-      rw [← hcols j hj, Finset.mul_sum]
-      apply sum_congr rfl
-      intro k hk
-      by_cases h : J k = j <;> simp [h, hbalance k hk]
-    have pa {t : ℕ} (ht : t ≤ m) := pref_from_pieces s I w a ht ha
-    have pb {t : ℕ} (ht : t ≤ n) := pref_from_pieces s J w b ht hb
-    refine ⟨?_, ?_⟩
-    · rw [pa le_rfl, pb le_rfl]
-      apply sum_congr rfl
-      intro k hk
-      simp [(hpiece k hk).1, (hpiece k hk).2.1]
-    · have hcut (i j : ℕ) (hi : i < m) (hj : j < n) (hbad : D < y j - x i) :
-          pref a (i + 1) ≤ pref b j := by
-        rw [pa (Nat.succ_le_of_lt hi), pb (Nat.le_of_lt hj)]
-        apply sum_le_sum
-        intro k hk
-        obtain ⟨hIm, hJn, _, _, _, hdist⟩ := hpiece k hk
-        by_cases hI : I k < i + 1
-        · have hJ : J k < j := by
-            by_contra! hji
-            have hxx := hxmono (I k) hIm i hi (by omega)
-            have hyy := hymono j hj (J k) hJn hji
-            linarith only [hxx, hyy, hdist, hbad]
-          simp [hI, hJ]
-        · by_cases hJ : J k < j
-          · simpa [hI, hJ] using hw k hk
-          · simp [hI, hJ]
-      unfold diameter
-      apply max'_le
-      intro u hu
-      unfold thresholds at hu
-      rcases mem_insert.mp hu with rfl | hu
-      · exact hD
-      · rcases mem_image.mp hu with ⟨⟨i, j⟩, hij, rfl⟩
-        simp only [mem_filter, mem_product, mem_range] at hij
-        exact le_of_not_gt fun h => (not_lt_of_ge (hcut i j hij.1.1 hij.1.2 h)) hij.2
-  · rintro ⟨htotal, hdiam⟩
-    have ha (i : ℕ) : 0 ≤ a i := mul_nonneg (neg_nonneg.mpr (hx i).le) (hf i)
-    have hb (j : ℕ) : 0 ≤ b j := mul_nonneg (hy j).le (hg j)
-    have hma := pref_mono ha
-    have hmb := pref_mono hb
-    have hdist (i j : ℕ) (hi : i < m) (hj : j < n) (h : pref b j < pref a (i + 1)) :
-        y j - x i ≤ D := by
-      have hmem : y j - x i ∈ thresholds m n x y a b := by
-        unfold thresholds
-        apply mem_insert_of_mem
-        exact mem_image.mpr ⟨(i, j), mem_filter.mpr
-          ⟨mem_product.mpr ⟨mem_range.mpr hi, mem_range.mpr hj⟩, h⟩, rfl⟩
-      exact (le_max' _ _ hmem).trans hdiam
-    let w (k : ℕ × ℕ) :=
-      overlap (pref a k.1) (pref a (k.1 + 1)) (pref b k.2) (pref b (k.2 + 1))
-    have hwnonneg (k : ℕ × ℕ) : 0 ≤ w k :=
-      overlap_nonneg (hma (Nat.le_succ _)) (hmb (Nat.le_succ _))
-    have hwzero (i j : ℕ) (hi : i < m) (hj : j < n) (hbad : ¬ y j - x i ≤ D) :
-        w (i, j) = 0 :=
-      overlap_eq_zero (hma (Nat.le_succ i)) (hmb (Nat.le_succ j))
-        (le_of_not_gt fun h => hbad (hdist i j hi hj h))
-    have hrow (i : ℕ) (hi : i < m) : ∑ j ∈ range n, w (i, j) = a i := by
-      have hL : 0 ≤ pref a i := sum_nonneg fun k _ => ha k
-      have hU : pref a (i + 1) ≤ pref b n :=
-        htotal ▸ hma (Nat.succ_le_of_lt hi)
-      change ∑ j ∈ range n, overlap (pref a i) (pref a (i + 1)) (pref b j)
-        (pref b (j + 1)) = a i
-      rw [overlap_sum b n hL (hma (Nat.le_succ i)) hU, pref_succ]
-      ring
-    have hcol (j : ℕ) (hj : j < n) : ∑ i ∈ range m, w (i, j) = b j := by
-      have hL : 0 ≤ pref b j := sum_nonneg fun k _ => hb k
-      have hU : pref b (j + 1) ≤ pref a m :=
-        htotal.symm ▸ hmb (Nat.succ_le_of_lt hj)
-      have hswap (i : ℕ) : w (i, j) = overlap (pref b j) (pref b (j + 1))
-          (pref a i) (pref a (i + 1)) := overlap_swap _ _ _ _
-      simp_rw [hswap]
-      rw [overlap_sum a m hL (hmb (Nat.le_succ j)) hU, pref_succ]
-      ring
-    let s := ((range m) ×ˢ (range n)).filter (fun k => y k.2 - x k.1 ≤ D)
-    have hsum (P : ℕ × ℕ → Prop) [DecidablePred P] :
-        (∑ k ∈ s, (if P k then w k else 0)) =
-          ∑ k ∈ (range m) ×ˢ (range n), (if P k then w k else 0) := by
-      apply sum_subset (filter_subset _ _)
-      intro k hk hks
-      have hk' := mem_product.mp hk
-      have hn : ¬ y k.2 - x k.1 ≤ D := fun h => hks (mem_filter.mpr ⟨hk, h⟩)
-      simp [hwzero k.1 k.2 (mem_range.mp hk'.1) (mem_range.mp hk'.2) hn]
-    refine ⟨s, Prod.fst, Prod.snd, fun k => w k / -x k.1, fun k => w k / y k.2,
-      ?_, ?_, ?_⟩
-    · rintro ⟨i, j⟩ hk
-      have hs : (i < m ∧ j < n) ∧ y j - x i ≤ D := by
-        simpa only [s, mem_filter, mem_product, mem_range] using hk
-      have hxi := neg_pos.mpr (hx i)
-      refine ⟨hs.1.1, hs.1.2, div_nonneg (hwnonneg _) hxi.le,
-        div_nonneg (hwnonneg _) (hy j).le, ?_, hs.2⟩
-      have hp := mul_div_cancel₀ (w (i, j)) hxi.ne'
-      have hq := mul_div_cancel₀ (w (i, j)) (hy j).ne'
-      change x i * (w (i, j) / -x i) + y j * (w (i, j) / y j) = 0
-      linear_combination hq - hp
-    · intro i hi
-      change (∑ k ∈ s, (if k.1 = i then w k / -x k.1 else 0)) = f i
-      have hmarg : ∑ k ∈ s, (if k.1 = i then w k else 0) = a i := by
-        rw [hsum (fun k => k.1 = i), sum_product]
-        calc
-          _ = ∑ r ∈ range m, (if r = i then ∑ j ∈ range n, w (r, j) else 0) := by
-            apply sum_congr rfl
-            intro r hr
-            by_cases he : r = i <;> simp [he]
-          _ = _ := by rw [sum_ite_eq', if_pos (mem_range.mpr hi), hrow i hi]
-      calc
-        _ = (∑ k ∈ s, (if k.1 = i then w k else 0)) / -x i := by
-          rw [Finset.sum_div]
-          apply sum_congr rfl
-          intro k hk
-          by_cases he : k.1 = i <;> simp [he]
-        _ = _ := by
-          rw [hmarg]
-          apply (div_eq_iff (neg_pos.mpr (hx i)).ne').2
-          dsimp [a]
-          ring
-    · intro j hj
-      change (∑ k ∈ s, (if k.2 = j then w k / y k.2 else 0)) = g j
-      have hmarg : ∑ k ∈ s, (if k.2 = j then w k else 0) = b j := by
-        rw [hsum (fun k => k.2 = j), sum_product_right]
-        calc
-          _ = ∑ r ∈ range n, (if r = j then ∑ i ∈ range m, w (i, r) else 0) := by
-            apply sum_congr rfl
-            intro r hr
-            by_cases he : r = j <;> simp [he]
-          _ = _ := by rw [sum_ite_eq', if_pos (mem_range.mpr hj), hcol j hj]
-      calc
-        _ = (∑ k ∈ s, (if k.2 = j then w k else 0)) / y j := by
-          rw [Finset.sum_div]
-          apply sum_congr rfl
-          intro k hk
-          by_cases he : k.2 = j <;> simp [he]
-        _ = _ := by
-          rw [hmarg]
-          apply (div_eq_iff (hy j).ne').2
-          dsimp [b]
-          ring
+  exact ⟨OMA.P207274.forward m n x y f g hx hy hxmono hymono D hD,
+    fun h => OMA.P207274.backward m n x y f g hx hy hf hg D h.1 h.2⟩
