@@ -1,4 +1,4 @@
-import OMAReductions.R_Erdos936_erdos_936_variants_two_pow_add_one_R2_H4_R1
+import OMAReductions.R_Erdos936_erdos_936_variants_two_pow_add_one_R2
 import Mathlib.NumberTheory.LucasPrimality
 import Mathlib.NumberTheory.Multiplicity
 import Mathlib.Tactic
@@ -13,11 +13,7 @@ The final count uses positive multiples, so its bound holds for every X. -/
 
 namespace Erdos936FermatSieve
 
-open OMA.R_Erdos936_erdos_936_variants_two_pow_add_one_R2_H4_R1
 open scoped Classical
-
-private def moduli : Finset ℕ :=
-  {256, 257, 65537, 641, 274177, 59649589127497217, 1238926361552897, 2424833, 45592577}
 
 private lemma prime_274177 : Nat.Prime 274177 := by
   apply lucas_primality 274177 (5 : ZMod 274177)
@@ -235,7 +231,8 @@ private lemma forced {p d m : ℕ} (hp : p.Prime) (hpo : Odd p)
       (Nat.pow_dvd_iff_le_padicValNat hp.ne_one (Nat.succ_ne_zero _)).mp sq
     _ = padicValNat p (2^(8*d)+1) := val
 
-theorem exponent_cover : H1 := by
+theorem exponent_cover : ∀ m : ℕ, (2^(8*m)+1 : ℕ).Powerful →
+    ∃ d ∈ ({256, 257, 65537, 641, 274177, 59649589127497217, 1238926361552897, 2424833, 45592577} : Finset ℕ), d ∣ m := by
   intro m hpow
   by_cases h256 : 256 ∣ m
   · exact ⟨256, by decide, h256⟩
@@ -266,10 +263,10 @@ theorem exponent_cover : H1 := by
 /-- The explicit covering progressions together contain at most one percent
 of every positive initial interval, even if all overlaps are counted. -/
 theorem progression_count (X : ℕ) :
-    100 * ((Finset.Ioc 0 X).filter (fun m => ∃ d ∈ moduli, d ∣ m)).card ≤ X := by
+    100 * ((Finset.Ioc 0 X).filter (fun m => ∃ d ∈ ({256, 257, 65537, 641, 274177, 59649589127497217, 1238926361552897, 2424833, 45592577} : Finset ℕ), d ∣ m)).card ≤ X := by
   classical
   let S (d : ℕ) := (Finset.Ioc 0 X).filter (fun m => d ∣ m)
-  have hs : ((Finset.Ioc 0 X).filter (fun m => ∃ d ∈ moduli, d ∣ m)) ⊆ moduli.biUnion S := by
+  have hs : ((Finset.Ioc 0 X).filter (fun m => ∃ d ∈ ({256, 257, 65537, 641, 274177, 59649589127497217, 1238926361552897, 2424833, 45592577} : Finset ℕ), d ∣ m)) ⊆ ({256, 257, 65537, 641, 274177, 59649589127497217, 1238926361552897, 2424833, 45592577} : Finset ℕ).biUnion S := by
     intro m hm
     obtain ⟨hm, d, hd, hdm⟩ := Finset.mem_filter.mp hm
     exact Finset.mem_biUnion.mpr ⟨d, hd, Finset.mem_filter.mpr ⟨hm, hdm⟩⟩
@@ -277,7 +274,7 @@ theorem progression_count (X : ℕ) :
   have cardS (d : ℕ) : (S d).card = X/d := Nat.Ioc_filter_dvd_card_eq_div X d
   simp_rw [cardS] at hc
   apply (Nat.mul_le_mul_left 100 hc).trans
-  norm_num [moduli, Finset.sum_insert]
+  norm_num [Finset.sum_insert]
   linarith only [Nat.div_mul_le_self X 256, Nat.div_mul_le_self X 257,
     Nat.div_mul_le_self X 65537, Nat.div_mul_le_self X 641, Nat.div_mul_le_self X 274177,
     Nat.div_mul_le_self X 59649589127497217, Nat.div_mul_le_self X 1238926361552897,
@@ -295,5 +292,22 @@ theorem powerful_count (X : ℕ) :
 
 end Erdos936FermatSieve
 
-theorem OMA.solution : OMA.R_Erdos936_erdos_936_variants_two_pow_add_one_R2_H4_R1.H1 :=
-  Erdos936FermatSieve.exponent_cover
+namespace OMA.R_Erdos936_erdos_936_variants_two_pow_add_one_R2_H4_R2
+open Filter
+
+/-- Exponents from the first remaining two-adic layer and all its multiples. -/
+def H1 : Prop := ∀ᶠ n : ℕ in atTop, 2048 ∣ n → ¬ (2^n+1 : ℕ).Powerful
+
+/-- Exponents surviving the eight simple Fermat factors. -/
+def H2 : Prop := ∀ d ∈ ({257, 65537, 641, 274177, 59649589127497217, 1238926361552897, 2424833, 45592577} : Finset ℕ), ∀ᶠ n : ℕ in atTop, 8*d ∣ n → ¬ (2^n+1 : ℕ).Powerful
+
+theorem main : H1 → H2 → OMA.R_Erdos936_erdos_936_variants_two_pow_add_one_R2.H4 := by
+  intro even_layer odd_layers
+  filter_upwards [even_layer, (eventually_all_finset ({257, 65537, 641, 274177, 59649589127497217, 1238926361552897, 2424833, 45592577} : Finset ℕ)).mpr odd_layers] with n he ho
+  rintro ⟨m, rfl⟩ hpow
+  obtain ⟨d, hd, hm⟩ := Erdos936FermatSieve.exponent_cover m hpow
+  rcases Finset.mem_insert.mp hd with rfl | h
+  · exact he (Nat.mul_dvd_mul_left 8 hm) hpow
+  · exact ho d h (Nat.mul_dvd_mul_left 8 hm) hpow
+
+end OMA.R_Erdos936_erdos_936_variants_two_pow_add_one_R2_H4_R2
