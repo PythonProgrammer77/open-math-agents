@@ -406,6 +406,3 @@ theorem pairs (j : ℕ) : position (2*j+1) = position (2*j)+1 := by
   simp only [position,consecutive_even_hits]
 
 end A382360
-
-#print axioms A382360.position_spec
-#print axioms A382360.pairs

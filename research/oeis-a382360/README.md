@@ -29,6 +29,8 @@ cd "$build_dir"
 lean -o OMAStatements/S_oeis_a382357.olean OMAStatements/S_oeis_a382357.lean
 lean -o Pairing.olean Pairing.lean
 leanchecker --verbose Pairing
+printf '%s\n' 'import Pairing' '#print axioms A382360.position_spec' '#print axioms A382360.pairs' > Audit.lean
+lean Audit.lean
 ```
 
 The parent statement module also declares the permutation conjecture. The printed dependencies of the two companion theorems are `propext`, `Classical.choice` and `Quot.sound`.
