@@ -14,6 +14,11 @@ using namespace std;
 using Row=vector<unsigned>;
 void need(bool x,const char* message){if(!x)throw runtime_error(message);}
 
+#ifdef SUPPORT31
+constexpr int pointCount=31, blockCount=128, metadataCount=2;
+#else
+constexpr int pointCount=30, blockCount=127, metadataCount=5;
+#endif
 struct Replay {
     vector<Row> rows,columns;
     vector<bool> forbidden,used;
@@ -36,7 +41,7 @@ struct Replay {
     }
 };
 struct Profiles {
-    array<unsigned,30> tag{};
+    array<unsigned,pointCount> tag{};
     vector<Row> types;
     set<Row> allowed;
     void read(const filesystem::path& file) {
@@ -49,15 +54,15 @@ struct Profiles {
         need(bool(f),"truncated profile table");
     }
     unsigned type(uint32_t b) const {
-        Row v;for(unsigned p=0;p<30;p++)if(b>>p&1)v.push_back(tag[p]);
+        Row v;for(unsigned p=0;p<pointCount;p++)if(b>>p&1)v.push_back(tag[p]);
         sort(v.begin(),v.end());auto it=find(types.begin(),types.end(),v);
         need(it!=types.end(),"unknown block type");return it-types.begin();
     }
 };
 struct Input {
     const Profiles* restriction=nullptr;
-    array<unsigned,127> types{};
-    array<uint32_t,127> block{};array<Row,30> on;set<Row> pencils;
+    array<unsigned,blockCount> types{};
+    array<uint32_t,blockCount> block{};array<Row,pointCount> on;set<Row> pencils;
     void enumerate(uint32_t remaining,Row& chosen){
         if(!remaining){
             if(restriction){
@@ -73,14 +78,14 @@ struct Input {
         }
     }
     size_t run(const filesystem::path& file){
-        for(unsigned j=0;j<127;j++){
+        for(unsigned j=0;j<blockCount;j++){
             if(restriction)types[j]=restriction->type(block[j]);
-            need(block[j]>0 && block[j]<(1u<<30),"point labels");
-            for(int p=0;p<30;p++)if(block[j]>>p&1)on[p].push_back(j);
+            need(block[j]>0 && block[j]<(1u<<pointCount),"point labels");
+            for(int p=0;p<pointCount;p++)if(block[j]>>p&1)on[p].push_back(j);
         }
-        for(int p=0;p<30;p++){
+        for(int p=0;p<pointCount;p++){
             need(on[p].size()==13,"point degree");
-            for(int q=p+1;q<30;q++){
+            for(int q=p+1;q<pointCount;q++){
                 int count=0;for(unsigned j:on[p])count+=(block[j]>>q)&1;
                 need(count==1,"internal pair coverage");
             }
@@ -90,12 +95,12 @@ struct Input {
             int b=in.get();need(b!=EOF,"odd certificate length");r.words.push_back(a+256*b);
         }
         need(!r.words.empty(),"missing roots");unsigned n=r.words[0];
-        need(n>0&&n<=127&&r.words.size()>n+1,"root count");
+        need(n>0&&n<=blockCount&&r.words.size()>n+1,"root count");
         set<unsigned> roots(r.words.begin()+1,r.words.begin()+1+n);
-        need(roots.size()==n&&*roots.rbegin()<127,"bad root IDs");r.pos=n+1;
-        for(auto a:roots){Row p{a};enumerate(((1u<<30)-1)^block[a],p);}
-        array<array<int,127>,127> id{};for(auto& row:id)row.fill(-1);
-        for(unsigned a=0;a<127;a++)for(unsigned b=a+1;b<127;b++)
+        need(roots.size()==n&&*roots.rbegin()<blockCount,"bad root IDs");r.pos=n+1;
+        for(auto a:roots){Row p{a};enumerate(((1u<<pointCount)-1)^block[a],p);}
+        array<array<int,blockCount>,blockCount> id{};for(auto& row:id)row.fill(-1);
+        for(unsigned a=0;a<blockCount;a++)for(unsigned b=a+1;b<blockCount;b++)
             if(!(block[a]&block[b])&&(roots.contains(a)||roots.contains(b))){
                 id[a][b]=r.columns.size();r.columns.emplace_back();
             }
@@ -122,7 +127,7 @@ int main(int argc,char** argv){
     while(getline(in,line)){
         ++j;if(j<first)continue;if(j>=last)break;
         istringstream s(line);int ignored;
-        for(int k=0;k<5;k++)s>>ignored;
+        for(int k=0;k<metadataCount;k++)s>>ignored;
         Input d;if(argc==6)d.restriction=&profiles;for(auto& b:d.block)s>>b;need(bool(s),"truncated design");
         nodes+=d.run(filesystem::path(argv[2])/(to_string(j)+".tree"));count++;
     }

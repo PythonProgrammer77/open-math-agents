@@ -30,7 +30,7 @@ def coordinates(o,y,points):
     keys += [('pair',i,j) for i,j in combinations_with_replacement(range(types),2)]
     keys += [('choice',x) for x in points]
     ix={k:i for i,k in enumerate(keys)}
-    rhs=[127]+[(13-len(b))*v for v,b in zip(y,bs)]
+    rhs=[157-sum(o['multiplicities'])]+[(13-len(b))*v for v,b in zip(y,bs)]
     rhs += [comb(y[i],2) if i==j else y[i]*y[j]
             for i,j in combinations_with_replacement(range(types),2)]
     rhs += [1]*len(points)

@@ -4,23 +4,28 @@
 #include <cassert>
 #include <sstream>
 
+#ifdef SUPPORT31
+constexpr int pointCount=31, blockCount=128, metadataCount=2;
+#else
+constexpr int pointCount=30, blockCount=127, metadataCount=5;
+#endif
 struct Boundary30 {
-    array<uint32_t,127> block;
+    array<uint32_t,blockCount> block;
     vector<vector<int>> partitions;
-    array<vector<int>,30> through;
-    array<int,127> small{},degree{};
-    explicit Boundary30(const array<uint32_t,127>& b):block(b){
+    array<vector<int>,pointCount> through;
+    array<int,blockCount> small{},degree{};
+    explicit Boundary30(const array<uint32_t,blockCount>& b):block(b){
         int total=0;
-        for(int i=0;i<127;i++){
+        for(int i=0;i<blockCount;i++){
             total+=popcount(b[i]);
             assert(popcount(b[i])>=2 && popcount(b[i])<=4);
-            for(int p=0;p<30;p++)if(b[i]>>p&1)through[p].push_back(i);
+            for(int p=0;p<pointCount;p++)if(b[i]>>p&1)through[p].push_back(i);
             for(int j=0;j<i;j++)assert(popcount(b[j]&b[i])<=1);
         }
-        assert(total==390);
+        assert(total==13*pointCount);
         for(auto& t:through)assert(t.size()==13);
         vector<int> row;
-        generate((1u<<30)-1,row);
+        generate((1u<<pointCount)-1,row);
         sort(partitions.begin(),partitions.end());
         for(auto& t:partitions)for(int j:t){degree[j]++;if(t.size()<=9)small[j]++;}
     }
@@ -35,10 +40,10 @@ struct Boundary30 {
 };
 
 bool project(const Boundary30& g,vector<int> marked,int limit,const filesystem::path& dest){
-    array<bool,127> active{};
+    array<bool,blockCount> active{};
     for(int b:marked)active[b]=true;
-    int ids[127][127],n=0;
-    for(int i=0;i<127;i++)for(int j=i+1;j<127;j++)
+    int ids[blockCount][blockCount],n=0;
+    for(int i=0;i<blockCount;i++)for(int j=i+1;j<blockCount;j++)
         ids[i][j]=ids[j][i]=(active[i]||active[j]) && !(g.block[i]&g.block[j]) ? n++ : -1;
     DLX solver(n,limit);
     vector<int> row;
@@ -67,17 +72,17 @@ int main(int argc,char** argv){
         auto dest=filesystem::path(argv[2])/(to_string(idx)+".tree");
         if(filesystem::exists(dest))continue;
         istringstream s(line);int ignored;
-        for(int k=0;k<5;k++)s>>ignored;
-        array<uint32_t,127> b{};for(auto& v:b)s>>v;
+        for(int k=0;k<metadataCount;k++)s>>ignored;
+        array<uint32_t,blockCount> b{};for(auto& v:b)s>>v;
         if(!s)throw runtime_error("bad input");
-        Boundary30 g(b);vector<int> order(127);iota(order.begin(),order.end(),0);
+        Boundary30 g(b);vector<int> order(blockCount);iota(order.begin(),order.end(),0);
         stable_sort(order.begin(),order.end(),[&](int a,int b){
             return make_tuple(-popcount(g.block[a]),g.small[a],g.degree[a])<
                    make_tuple(-popcount(g.block[b]),g.small[b],g.degree[b]);});
         bool done=false;
-        for(int a=0;a<(strength?127:12) && !done;a++)
+        for(int a=0;a<(strength?blockCount:12) && !done;a++)
             done=project(g,{order[a]},strength?50000:2200,dest);
-        for(int k:{2,3,4,7,12,23,45,84,127}){
+        for(int k:{2,3,4,7,12,23,45,84,blockCount}){
             if(done)break;
             done=project(g,vector<int>(order.begin(),order.begin()+k),strength?350000:3500,dest);
         }

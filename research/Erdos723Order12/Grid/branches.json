@@ -31,7 +31,8 @@
     "variable_third_spectrum": "a second integer replacement jointly satisfies the 262 cubic projections and the full rational two-point rank interval at 73 to 75; other levels remain open"
   },
   "lean_reductions": {
-    "exactTargetIffArray": "both directions kernel-replayed in Lean 4.33.1"
+    "exactTargetIffArray": "both directions kernel-replayed in Lean 4.33.1",
+    "threeOnOneLineFirst_and_Second": "kernel replayed in Lean 4.33.1, no axioms"
   },
   "latin_nets": {
     "abelian_developed_pair": "all 16512 normalized pairs over C6 x C2 excluded as subnets of every plane, allowing arbitrary further squares",
@@ -56,5 +57,14 @@
       13,
       16
     ]
+  },
+  "support_31": {
+    "first_signed_population": "excluded across 1374 ordinary incidence isomorphism classes",
+    "second_signed_population": "open, 232 point-signature orbits reduced to 298 gauge packets"
+  },
+  "pencil_quotient": {
+    "unconditional": "self-dual dimension 65; zero fiber contains exactly the 144 nonradial lines, each of 1716 single-coordinate defects has size 12",
+    "under_H": "all other fibers empty or singleton; pointwise Fourier convolution identity; five-block shortenings zero, six-block dimension at most five",
+    "contradiction": "open"
   }
 }
