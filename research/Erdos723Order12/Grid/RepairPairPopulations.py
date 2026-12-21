@@ -75,13 +75,20 @@ def verify(path):
     for k,(a,b,n) in enumerate(rows):
         assert sum(z[k*2] for z in vs)==a*n and sum(z[k*2+1] for z in vs)==b*n
         assert all(min(z[k*2:k*2+2])>=0 and sum(z[k*2:k*2+2])<=n for z in vs)
-    t=list(map(lambda v:totals(rows,v),vs));q=x['common_positive_pair'];cross=x['exceptional_pairs'];edge=set(map(tuple,x['extra_pairs']));assert len(cross)==156 and all(0<=i<j<156 for i,j in edge)
+    t=list(map(lambda v:totals(rows,v),vs))
+    if 'positive_pairs' in x:
+        pair_values=x['positive_pairs']
+        assert len(pair_values)==comb(157,2) and all(isinstance(pp,int) for pp in pair_values)
+    else:
+        q=x['common_positive_pair'];cross=x['exceptional_pairs'];edge=set(map(tuple,x['extra_pairs']))
+        assert len(cross)==156 and all(0<=i<j<156 for i,j in edge)
+        pair_values=[cross[i] if j==156 else q+int((i,j) in edge) for i,j in combinations(range(157),2)]
     old=json.loads((HERE.parent/'Overlap/joint-family/signed-johnson-local-integer.json').read_text())['point_populations'];failed=sum((a[0]+b[0])%4!=0 for a,b in combinations(old,2));assert failed==11946
     form,fs,fu=tables();sp,base,v,_,_=data();us=sparse();marked=census();dc=[sum(y for (a,b,k),y in marked.items() if k==j) for j in range(157)]
     branches={};rowsums=[[0,0] for _ in vs];mixed={};M=sum(n for a,b,n in rows)
     assert all(p+n==4*K for p,n,du,dv in t)
-    for i,j in combinations(range(157),2):
-        p,qj=t[i][0],t[j][0];assert (p+qj)%4==0;scaled=(p+qj)//4;pp=cross[i] if j==156 else q+int((i,j) in edge)
+    for (i,j),pp in zip(combinations(range(157),2),pair_values):
+        p,qj=t[i][0],t[j][0];assert (p+qj)%4==0;scaled=(p+qj)//4
         mm=pp+K-scaled;key=(min(p,qj),max(p,qj),pp)
         if key not in branches:
             both=[x+scaled*y+pp*z for x,y,z in zip(form,fs,fu)];u,du=both[:157],both[157:];A=[x+2*p*y for x,y in zip(base,v)];B=[x+2*qj*y for x,y in zip(base,v)]

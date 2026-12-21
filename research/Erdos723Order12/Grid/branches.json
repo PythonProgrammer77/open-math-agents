@@ -110,5 +110,11 @@
     "profile_9_completed_orbits": 35,
     "profile_9_completed_signed_mass": 10224,
     "profile_9_passed_filters": 0
+  },
+  "common_point_incidence": {
+    "without_H": "Signed and unsigned two-mark weighted identities for all nonsparse words through weight forty.",
+    "under_H_old_packing_pair_assignment": "excluded by five composition rows and by ternary Gram ranks 157,156,156",
+    "under_H_packing_spectrum": "survives all four signed two-mark neighbor projections and actual-line Gram congruences modulo nine for a designated pair of intersecting lines; incidence-pair-mod9.json",
+    "lean": "commonPointGrams follows from the order-12 axioms; independent kernel replay"
   }
 }
