@@ -2453,6 +2453,464 @@ theorem local_rows {P : Finset ℝ²} (s : DistancesSeparated P)
   have bound := few B sub small
   omega
 
+
+/-- A dense family of lists over a linear-size alphabet has a list
+with substantial overlaps with a positive fraction of all the others. -/
+lemma popular_lists {α β : Type*} [DecidableEq β] (P : Finset α) (L : α → Finset β)
+    (F : Finset β) {n t : ℝ} (hn : 0 < n) (ht : 1 ≤ t)
+    (ne : P.Nonempty) (bound : (F.card : ℝ) ≤ t*n)
+    (sub : ∀ p ∈ P, L p ⊆ F) (large : ∀ p ∈ P, n ≤ t*(L p).card)
+    (cap : ∀ p ∈ P, ((L p).card : ℝ) ≤ n) :
+    ∃ p ∈ P, ∃ U ⊆ P, (P.card : ℝ) ≤ 2*t^3*U.card ∧
+      ∀ q ∈ U, n ≤ 2*t^3*((L p ∩ L q).card : ℝ) := by
+  classical
+  have pt : 0 < t := by linarith
+  have pm : (0:ℝ) < P.card := by exact_mod_cast card_pos.mpr ne
+  let f := fun (p : α) (z : β) => if z ∈ L p then (1 : ℝ) else 0
+  let w := fun z => ∑ p ∈ P, f p z
+  have count (S : Finset β) (hs : S ⊆ F) :
+      (∑ z ∈ F, if z ∈ S then (1 : ℝ) else 0) = (S.card : ℝ) := by
+    rw [← sum_filter,filter_mem_eq_inter,inter_eq_right.mpr hs]
+    simp
+  have low : (P.card : ℝ)*n ≤ t * ∑ z ∈ F, w z := by
+    unfold w
+    rw [sum_comm,mul_sum]
+    have h := sum_le_sum (s:=P) (f:=fun _ => n) (g:=fun p => t * ∑ z ∈ F, f p z)
+      (fun p hp => by
+        unfold f
+        rw [count (L p) (sub p hp)]
+        exact large p hp)
+    simpa only [sum_const,nsmul_eq_mul] using h
+  have eq : (∑ z ∈ F, w z ^ 2) = ∑ p ∈ P, ∑ q ∈ P, ((L p ∩ L q).card : ℝ) := by
+    have expn : (∑ z ∈ F, w z ^ 2) = ∑ p ∈ P, ∑ q ∈ P, ∑ z ∈ F, f p z * f q z := by
+      simp only [w,sq,sum_mul]
+      simp only [mul_sum]
+      rw [sum_comm]
+      exact sum_congr rfl (fun _ _ => sum_comm)
+    rw [expn]
+    refine sum_congr rfl fun p hp => sum_congr rfl fun q _ => ?_
+    rw [← count (L p ∩ L q) ((inter_subset_left).trans (sub p hp))]
+    apply sum_congr rfl
+    intro z _
+    simp only [f,mem_inter]
+    split_ifs <;> simp_all only [and_self, and_true, and_false,
+      mul_zero,mul_one,not_true_eq_false]
+  have cs := (sq_sum_le_card_mul_sum_sq (s:=F) (f:=w)).trans
+    (mul_le_mul_of_nonneg_right bound (sum_nonneg fun _ _ => sq_nonneg _))
+  by_contra! no
+  have per (p) (hp : p ∈ P) :
+      2*t^3 * (∑ q ∈ P, ((L p ∩ L q).card : ℝ)) < P.card*(2*n) := by
+    let B := fun q => n ≤ 2*t^3*((L p ∩ L q).card : ℝ)
+    let U := P.filter B
+    have few : 2*t^3*(U.card : ℝ) < P.card := by
+      by_contra! many
+      obtain ⟨q,hq,bad⟩ := no p hp U (filter_subset _ _) many
+      exact bad.not_ge (mem_filter.mp hq).2
+    have perq (q) (hq : q ∈ P) :
+        2*t^3*((L p ∩ L q).card : ℝ) ≤ n + if B q then 2*t^3*n else 0 := by
+      split_ifs with u
+      · have h : ((L p ∩ L q).card : ℝ) ≤ n :=
+          (Nat.cast_le.mpr (card_le_card inter_subset_left)).trans (cap p hp)
+        exact (mul_le_mul_of_nonneg_left h (by positivity : 0 ≤ 2*t^3)).trans
+          (le_add_of_nonneg_left hn.le)
+      · rw [add_zero]; exact (lt_of_not_ge u).le
+    have sum := sum_le_sum perq
+    rw [← mul_sum,sum_add_distrib,← sum_filter,sum_const,sum_const,nsmul_eq_mul,nsmul_eq_mul] at sum
+    unfold U at few
+    linarith only [sum,mul_lt_mul_of_pos_right few hn]
+  have up := sum_lt_sum_of_nonempty ne per
+  rw [← mul_sum,← eq,sum_const,nsmul_eq_mul] at up
+  have a := pow_le_pow_left₀ (show 0 ≤ (P.card : ℝ)*n by positivity) low 2
+  linarith only [a,mul_le_mul_of_nonneg_left cs (sq_nonneg t),mul_lt_mul_of_pos_right up hn]
+
+/-- Dot product and oriented area determine the image relative to a nonzero base. -/
+lemma base_rotation {x y u v : ℝ} (h : 0 < x^2+y^2) (eq : u^2+v^2=x^2+y^2) :
+    ∃ c s : ℝ, c^2+s^2=1 ∧ u=c*x-s*y ∧ v=s*x+c*y ∧
+      ∀ X Y U V : ℝ, X^2+Y^2=U^2+V^2 → (X-x)^2+(Y-y)^2=(U-u)^2+(V-v)^2 →
+      (x*Y-y*X<0 ↔ u*V-v*U<0) → U=c*X-s*Y ∧ V=s*X+c*Y := by
+  let c := (x*u+y*v)/(x^2+y^2)
+  let s := (x*v-y*u)/(x^2+y^2)
+  have hc : c^2+s^2=1 := by
+    unfold c s
+    field_simp
+    linear_combination (x^2+y^2)*eq
+  have hu : u=c*x-s*y := by unfold c s; field_simp; ring
+  have hv : v=s*x+c*y := by unfold c s; field_simp; ring
+  refine ⟨c,s,hc,hu,hv,?_⟩
+  intro X Y U V da db sign
+  have dot : x*X+y*Y=u*U+v*V := by linarith only [eq,da,db]
+  have det : x*Y-y*X=u*V-v*U := by
+    apply abs_inj _ sign
+    calc
+      _ = (x^2+y^2)*(X^2+Y^2)-(x*X+y*Y)^2 := by ring
+      _ = _ := by rw [← eq,da,dot]; ring
+  constructor
+  · unfold c s
+    field_simp
+    linear_combination -u*dot+v*det-U*eq
+  · unfold c s
+    field_simp
+    linear_combination -v*dot-u*det-V*eq
+
+/-- A signed pair of distances to a directed base identifies a unique
+point. Collinear witnesses use the nonnegative sign. -/
+lemma rigid_code (p q : ℝ² × ℝ²) (d : 0 < dist p.1 p.2)
+    (base : dist q.1 q.2 = dist p.1 p.2)
+    (code : (ℝ² × ℝ²) → ℝ² → ℝ × ℝ × Bool)
+    (spec : ∀ e z, code e z =
+      (dist z e.1,dist z e.2,decide ((e.2 0-e.1 0)*(z 1-e.1 1)-(e.2 1-e.1 1)*(z 0-e.1 0)<0))) :
+    ∃ g : ℝ² → ℝ², g p.1=q.1 ∧ g p.2=q.2 ∧
+      (∃ c s a b : ℝ, c^2+s^2=1 ∧ ∀ z, g z 0 = c*z 0-s*z 1+a ∧ g z 1 = s*z 0+c*z 1+b) ∧
+      ∀ z w, code p z=code q w → g z=w := by
+  have e := congrArg (fun x : ℝ => x^2) base
+  change dist q.1 q.2^2 = dist p.1 p.2^2 at e
+  rw [dist_comm,dist_comm p.1,sqdist,sqdist] at e
+  have pos : 0 < (p.2 0-p.1 0)^2+(p.2 1-p.1 1)^2 := by
+    rw [← sqdist,dist_comm]; positivity
+  obtain ⟨c,s,hc,hu,hv,act⟩ := base_rotation pos e
+  let g := fun z : ℝ² => !₂[c*(z 0-p.1 0)-s*(z 1-p.1 1)+q.1 0,
+    s*(z 0-p.1 0)+c*(z 1-p.1 1)+q.1 1]
+  have apply_g (z w : ℝ²)
+      (a : w 0-q.1 0=c*(z 0-p.1 0)-s*(z 1-p.1 1))
+      (b : w 1-q.1 1=s*(z 0-p.1 0)+c*(z 1-p.1 1)) : g z=w := by
+    apply PiLp.ext
+    intro i
+    fin_cases i
+    · exact (eq_sub_iff_add_eq.mp a.symm)
+    · exact (eq_sub_iff_add_eq.mp b.symm)
+  refine ⟨g,apply_g _ _ (by ring) (by ring),apply_g _ _ hu hv,?_,?_⟩
+  · refine ⟨c,s,q.1 0-c*p.1 0+s*p.1 1,q.1 1-s*p.1 0-c*p.1 1,hc,?_⟩
+    intro z
+    constructor
+    · change c*(z 0-p.1 0)-s*(z 1-p.1 1)+q.1 0 = _
+      ring
+    · change s*(z 0-p.1 0)+c*(z 1-p.1 1)+q.1 1 = _
+      ring
+  intro z w same
+  rw [spec,spec] at same
+  simp only [Prod.mk.injEq,decide_eq_decide] at same
+  have a := congrArg (fun x : ℝ => x^2) same.1
+  have b := congrArg (fun x : ℝ => x^2) same.2.1
+  rw [sqdist,sqdist] at a b
+  have pair := act (z 0-p.1 0) (z 1-p.1 1) (w 0-q.1 0) (w 1-q.1 1) a
+    (by linarith only [b]) same.2.2
+  exact apply_g _ _ pair.1 pair.2
+
+lemma distance_records {P : Finset ℝ²} (s : DistancesSeparated P)
+    (bad : diam (P : Set ℝ²) < (P.card : ℝ)-1) :
+    ∃ F : Finset ℝ, F.card ≤ P.card ∧ (∀ x ∈ P, ∀ y ∈ P, dist x y ∈ F) ∧
+      ∀ u ∈ F, ∀ v ∈ F, u ≠ v → 1 ≤ |u-v| := by
+  classical
+  let F := (P ×ˢ P).image (fun e => dist e.1 e.2)
+  have sep (u) (hu : u ∈ F) (v) (hv : v ∈ F) (h : u ≠ v) : 1 ≤ |u-v| := by
+    obtain ⟨⟨x,y⟩,a,rfl⟩ := mem_image.mp hu
+    obtain ⟨⟨z,w⟩,b,rfl⟩ := mem_image.mp hv
+    exact s x y z w (mem_product.mp a).1 (mem_product.mp a).2
+      (mem_product.mp b).1 (mem_product.mp b).2 h
+  refine ⟨F,?_,fun x hx y hy => mem_image.mpr ⟨(x,y),mem_product.mpr ⟨hx,hy⟩,rfl⟩,sep⟩
+  have cnt := interval F id zero_lt_one sep 0 (diam (P : Set ℝ²))
+    (by linarith [show 0 ≤ diam (P : Set ℝ²) from diam_nonneg]) (by
+      intro u hu
+      obtain ⟨⟨x,y⟩,a,rfl⟩ := mem_image.mp hu
+      exact ⟨dist_nonneg,dist_le_diam_of_mem P.finite_toSet.isBounded
+        (mem_product.mp a).1 (mem_product.mp a).2⟩)
+  exact_mod_cast (show (F.card : ℝ) ≤ P.card by linarith)
+
+lemma many_bases {P A B : Finset ℝ²} {F : Finset ℝ}
+    (sa : A ⊆ P) (sb : B ⊆ P)
+    (bound : F.card ≤ P.card) (allF : ∀ x ∈ P, ∀ y ∈ P, dist x y ∈ F)
+    (n : 0 < P.card) {t : ℕ} (a : P.card ≤ t*A.card) (b : P.card ≤ t*B.card) :
+    ∃ U ⊆ A ×ˢ B, ∃ d : ℝ, (∀ e ∈ U, dist e.1 e.2 = d) ∧ P.card ≤ t^2 * U.card := by
+  classical
+  let E := A ×ˢ B
+  let f := fun e : ℝ² × ℝ² => dist e.1 e.2
+  have maps (e) (he : e ∈ E) : f e ∈ F :=
+    allF _ (sa (mem_product.mp he).1) _ (sb (mem_product.mp he).2)
+  obtain ⟨p,hp⟩ := card_pos.mp n
+  obtain ⟨d,_,maxi⟩ := F.exists_max_image (fun d => (E.filter (fun e => f e=d)).card)
+    ⟨_,allF p hp p hp⟩
+  let U := E.filter (fun e => f e=d)
+  have cnt : E.card ≤ U.card*F.card := card_le_mul_card_image_of_maps_to maps _ maxi
+  refine ⟨U,filter_subset _ _,d,fun e he => (mem_filter.mp he).2,?_⟩
+  apply Nat.le_of_mul_le_mul_right _ n
+  calc
+    _ ≤ t*A.card*(t*B.card) := Nat.mul_le_mul a b
+    _ = t^2*E.card := by unfold E; rw [card_product]; ring
+    _ ≤ t^2*(U.card*P.card) := Nat.mul_le_mul_left _ (cnt.trans (Nat.mul_le_mul_left _ bound))
+    _ = _ := by ring
+
+lemma triangle_book {F : Finset ℝ} (sep : ∀ u ∈ F, ∀ v ∈ F, u ≠ v → 1 ≤ |u-v|)
+    (d : ℝ) (K : ℕ) :
+    ∃ T : Finset (ℝ × ℝ × Bool), T.card ≤ 2*(K+1)*F.card ∧
+      ∀ u ∈ F, ∀ v ∈ F, d ≤ u+v → u+v ≤ d+K → ∀ b : Bool, (u,v,b) ∈ T := by
+  classical
+  let T := (F ×ˢ (F ×ˢ (univ : Finset Bool))).filter
+    (fun z => d ≤ z.1+z.2.1 ∧ z.1+z.2.1 ≤ d+K)
+  refine ⟨T,?_,fun u hu v hv l r b => mem_filter.mpr
+    ⟨mem_product.mpr ⟨hu,mem_product.mpr ⟨hv,mem_univ b⟩⟩,l,r⟩⟩
+  apply card_le_mul_card_image_of_maps_to (f:=Prod.fst)
+    (fun _ h => (mem_product.mp (mem_filter.mp h).1).1)
+  intro u _
+  let S := F.filter (fun v => d ≤ u+v ∧ u+v ≤ d+K)
+  have num : S.card ≤ K+1 := by
+    have cnt := interval S id zero_lt_one (fun v hv w hw =>
+      sep v (mem_filter.mp hv).1 w (mem_filter.mp hw).1) (d-u) (d+K-u)
+      (by linarith [(Nat.cast_nonneg (α:=ℝ) K)]) (by
+        intro v hv
+        have a := (mem_filter.mp hv).2
+        change _ ≤ v ∧ v ≤ _
+        constructor <;> linarith)
+    exact_mod_cast (show (S.card : ℝ) ≤ (K : ℝ)+1 by linarith)
+  let B := T.filter (fun z => z.1 = u)
+  have sub : B ⊆ {u} ×ˢ (S ×ˢ (univ : Finset Bool)) := by
+    rintro ⟨x,y,i⟩ h
+    obtain ⟨h,e⟩ := mem_filter.mp h
+    change x=u at e
+    subst x
+    obtain ⟨mem,a⟩ := mem_filter.mp h
+    exact mem_product.mpr ⟨mem_singleton_self _,mem_product.mpr
+      ⟨mem_filter.mpr ⟨(mem_product.mp (mem_product.mp mem).2).1,a⟩,mem_univ _⟩⟩
+  apply (card_le_card sub).trans
+  simpa [card_product,mul_comm] using Nat.mul_le_mul_left 2 num
+
+/-- Three separated boxes suffice. For every target base in U a different
+direct rigid motion maps the same source base to that target, and matches
+a positive proportion of the points of C to C. K bounds the triangle excess. -/
+theorem rich_motions {P A B C : Finset ℝ²} (s : DistancesSeparated P)
+    (bad : diam (P : Set ℝ²) < (P.card : ℝ)-1)
+    (sa : A ⊆ P) (sb : B ⊆ P) (sc : C ⊆ P)
+    {K t : ℕ} (ht : 2*(K+1) ≤ t)
+    (ha : P.card ≤ t*A.card) (hb : P.card ≤ t*B.card) (hc : P.card ≤ t*C.card)
+    (apart : ∀ a ∈ A, ∀ b ∈ B, a ≠ b)
+    (excess : ∀ a ∈ A, ∀ b ∈ B, ∀ z ∈ C,
+      dist z a + dist z b ≤ dist a b + K) :
+    ∃ p ∈ A ×ˢ B, ∃ U ⊆ A ×ˢ B, P.card ≤ 2*t^5*U.card ∧
+      ∃ G : (ℝ² × ℝ²) → ℝ² → ℝ², Set.InjOn G (U : Set (ℝ² × ℝ²)) ∧ ∀ q ∈ U,
+        G q p.1=q.1 ∧ G q p.2=q.2 ∧
+        (∃ c s a b : ℝ, c^2+s^2=1 ∧ ∀ z, G q z 0=c*z 0-s*z 1+a ∧ G q z 1=s*z 0+c*z 1+b) ∧
+        P.card ≤ 2*t^3*(C.filter (fun z => G q z ∈ C)).card := by
+  classical
+  have hn : 0 < (P.card : ℝ) := by linarith [show 0 ≤ diam (P : Set ℝ²) from diam_nonneg]
+  have pos : 0 < P.card := by exact_mod_cast hn
+  obtain ⟨F,bound,allF,sep⟩ := distance_records s bad
+  obtain ⟨E,sub,d,base,large⟩ := many_bases sa sb bound allF pos ha hb
+  have ne : E.Nonempty := card_pos.mp (Nat.pos_of_ne_zero fun h => by rw [h,mul_zero] at large; omega)
+  let code := fun (e : ℝ² × ℝ²) (z : ℝ²) =>
+    (dist z e.1,dist z e.2,decide ((e.2 0-e.1 0)*(z 1-e.1 1)-(e.2 1-e.1 1)*(z 0-e.1 0)<0))
+  let L := fun e => C.image (code e)
+  obtain ⟨T,small,member⟩ := triangle_book sep d K
+  have tb : (T.card : ℝ) ≤ (t : ℝ)*P.card :=
+    by exact_mod_cast small.trans (Nat.mul_le_mul ht bound)
+  have ls (e) (he : e ∈ E) : L e ⊆ T := by
+    obtain ⟨a,b⟩ := mem_product.mp (sub he)
+    intro i hi
+    obtain ⟨z,hz,rfl⟩ := mem_image.mp hi
+    apply member _ (allF _ (sc hz) _ (sa a)) _ (allF _ (sc hz) _ (sb b))
+    · rw [← base e he,dist_comm z e.1]; exact dist_triangle _ _ _
+    · rw [← base e he]; exact excess _ a _ b z hz
+  have ep (e) (he : e ∈ E) : 0 < dist e.1 e.2 :=
+    dist_pos.mpr (apart _ (mem_product.mp (sub he)).1 _ (mem_product.mp (sub he)).2)
+  have lc (e) (he : e ∈ E) : (L e).card = C.card := by
+    obtain ⟨g,_,_,_,act⟩ := rigid_code e e (ep e he) rfl code (fun _ _ => rfl)
+    exact card_image_of_injOn (fun z _ w _ same => (act z z rfl).symm.trans (act z w same))
+  obtain ⟨p,hp,U,subU,num,hits⟩ := popular_lists E L T hn
+    (by exact_mod_cast (show 1 ≤ t by omega)) ne tb ls
+    (fun e he => by rw [lc e he]; exact_mod_cast hc)
+    (fun e he => by rw [lc e he]; exact_mod_cast card_le_card sc)
+  have move (q) (hq : q ∈ U) := rigid_code p q (ep p hp)
+    ((base q (subU hq)).trans (base p hp).symm) code (fun _ _ => rfl)
+  choose! G first second rigid act using move
+  refine ⟨p,sub hp,U,subU.trans sub,?_,G,?_,?_⟩
+  · have c : E.card ≤ 2*t^3*U.card := by exact_mod_cast num
+    apply large.trans
+    exact (Nat.mul_le_mul_left _ c).trans_eq (by ring)
+  · intro q hq z hz eq
+    exact Prod.ext (by rw [← first q hq,← first z hz,eq])
+      (by rw [← second q hq,← second z hz,eq])
+  intro q hq
+  refine ⟨first q hq,second q hq,rigid q hq,?_⟩
+  let V := C.filter (fun z => G q z ∈ C)
+  have inc : L p ∩ L q ⊆ V.image (code p) := by
+    intro i hi
+    obtain ⟨u,v⟩ := mem_inter.mp hi
+    obtain ⟨z,hz,rfl⟩ := mem_image.mp u
+    obtain ⟨y,hy,h⟩ := mem_image.mp v
+    exact mem_image.mpr ⟨z,mem_filter.mpr ⟨hz,by rw [act q hq z y h.symm]; exact hy⟩,rfl⟩
+  exact (show P.card ≤ 2*t^3*(L p ∩ L q).card by exact_mod_cast hits q hq).trans
+    (Nat.mul_le_mul_left _ ((card_le_card inc).trans card_image_le))
+
+/-- A cut leaving k points on one side and losing at most 2k on the other. -/
+lemma sparse_cut {α : Type*} (S : Finset α) (X : α → ℝ) {G : ℝ}
+    {k : ℕ} (positive : 1 ≤ k) (size : k ≤ S.card)
+    (windows : ∀ l : ℝ, (S.filter (fun p => l ≤ X p ∧ X p ≤ l+G)).card ≤ k) :
+    ∃ A ⊆ S, ∃ B ⊆ S, k ≤ A.card ∧ S.card ≤ B.card+2*k ∧
+      ∀ a ∈ A, ∀ b ∈ B, X a+G < X b := by
+  classical
+  let pref := fun (p : α) => S.filter (fun z => X z ≤ X p)
+  let good := S.filter (fun p => k ≤ (pref p).card)
+  obtain ⟨u,hu,um⟩ := S.exists_max_image X (card_pos.mp (positive.trans size))
+  have ok : u ∈ good := mem_filter.mpr ⟨hu,size.trans (card_le_card (fun z hz =>
+    mem_filter.mpr ⟨hz,um z hz⟩))⟩
+  obtain ⟨p,hp,low⟩ := good.exists_min_image X ⟨u,ok⟩
+  let L := S.filter (fun z => X z < X p)
+  have few : L.card < k := by
+    by_contra! many
+    obtain ⟨q,hq,hqm⟩ := L.exists_max_image X (card_pos.mp (positive.trans many))
+    have inc : L ⊆ pref q := fun z hz => mem_filter.mpr ⟨(mem_filter.mp hz).1,hqm z hz⟩
+    exact (mem_filter.mp hq).2.not_ge (low q (mem_filter.mpr
+      ⟨(mem_filter.mp hq).1,many.trans (card_le_card inc)⟩))
+  let B := S.filter (fun z => ¬ X z ≤ X p+G)
+  refine ⟨pref p,filter_subset _ _,B,filter_subset _ _,(mem_filter.mp hp).2,?_,?_⟩
+  · have inc : S.filter (fun z => X z ≤ X p+G) ⊆
+        L ∪ S.filter (fun z => X p ≤ X z ∧ X z ≤ X p+G) := by
+      intro z hz
+      obtain ⟨hz,le⟩ := mem_filter.mp hz
+      rcases lt_or_ge (X z) (X p) with h|h
+      · exact mem_union_left _ (mem_filter.mpr ⟨hz,h⟩)
+      exact mem_union_right _ (mem_filter.mpr ⟨hz,h,le⟩)
+    have lim := (card_le_card inc).trans (card_union_le _ _)
+    have sum := card_filter_add_card_filter_not (s:=S) (fun z => X z ≤ X p+G)
+    have w := windows (X p)
+    unfold B
+    omega
+  intro a ha b hb
+  exact lt_of_le_of_lt (add_le_add_left (mem_filter.mp ha).2 G)
+    (lt_of_not_ge (mem_filter.mp hb).2)
+
+lemma height_slice {α : Type*} (S : Finset α) (Y : α → ℝ) {l W : ℝ}
+    (pw : 0 < W) (ys : ∀ p ∈ S, l ≤ Y p ∧ Y p ≤ l+W)
+    (j : ℕ) (hj : 1 ≤ j) :
+    ∃ U ⊆ S, S.card ≤ 2*j*U.card ∧ ∃ u : ℝ, ∀ p ∈ U, u ≤ Y p ∧ Y p ≤ u+W/j := by
+  classical
+  have pj : 0 < (j : ℝ) := by exact_mod_cast hj
+  let T := W/(j : ℝ)
+  have pt : 0 < T := by unfold T; positivity
+  let f := fun z => ⌊(Y z-l)/T⌋₊
+  have mem (p) (hp : p ∈ S) : f p ∈ range (j+1) := by
+    have le : (Y p-l)/T ≤ (j : ℝ) := by
+      rw [div_le_iff₀ pt,show (j:ℝ)*T = W by unfold T; field_simp]
+      linarith [(ys p hp).2]
+    apply mem_range.mpr
+    exact Nat.lt_succ_of_le ((Nat.floor_mono le).trans_eq (Nat.floor_natCast _))
+  obtain ⟨i,hi,m⟩ := (range (j+1)).exists_max_image (fun i => (S.filter (fun z => f z = i)).card)
+    ⟨0,mem_range.mpr (by omega)⟩
+  let U := S.filter (fun z => f z = i)
+  have cnt : S.card ≤ U.card*(range (j+1)).card := card_le_mul_card_image_of_maps_to mem _ m
+  rw [card_range,mul_comm] at cnt
+  refine ⟨U,filter_subset _ _,cnt.trans (Nat.mul_le_mul_right _ (by omega)),l+(i:ℝ)*T,?_⟩
+  intro p hp
+  obtain ⟨h,e⟩ := mem_filter.mp hp
+  rw [← e]
+  have low : (f p : ℝ)*T ≤ Y p-l := (le_div_iff₀ pt).mp
+    (Nat.floor_le (div_nonneg (sub_nonneg.mpr (ys p h).1) pt.le))
+  have high : Y p-l < (f p+1 : ℝ)*T := (div_lt_iff₀ pt).mp (Nat.lt_floor_add_one _)
+  change _ ≤ _ ∧ _ ≤ _ + T
+  constructor <;> linarith
+
+/-- In a sufficiently narrow strip containing U one can extract three
+large groups with horizontal separation greater than twice the squared width. -/
+lemma strip_groups {U : Finset ℝ²} (s : DistancesSeparated U)
+    (X Y : ℝ² → ℝ) (xy : ∀ p q, dist p q ^ 2 = (X p-X q)^2+(Y p-Y q)^2)
+    {l W : ℝ} (pw : 0 ≤ W) (ys : ∀ p ∈ U, l ≤ Y p ∧ Y p ≤ l+W)
+    (thin : 1000*W^2+50 ≤ U.card) :
+    ∃ A ⊆ U, ∃ B ⊆ U, ∃ C ⊆ U, U.card ≤ 10*A.card ∧ U.card ≤ 10*B.card ∧
+      U.card ≤ 10*C.card ∧ (∀ a ∈ A, ∀ b ∈ B, a ≠ b) ∧
+      ∀ a ∈ A, ∀ b ∈ B, ∀ z ∈ C, dist z a + dist z b ≤ dist a b + 1 := by
+  classical
+  let k := U.card / 5
+  have N : 50 ≤ U.card := by exact_mod_cast (show 50 ≤ (U.card : ℝ) by nlinarith)
+  have m : 1 ≤ k := by unfold k; omega
+  let G := 2*W^2+1
+  have pg : 0 < G := by unfold G; positivity
+  have windows (S) (sub : S ⊆ U) (a : ℝ) :
+      (S.filter (fun p => a ≤ X p ∧ X p ≤ a+G)).card ≤ k := by
+    let V := S.filter (fun p => a ≤ X p ∧ X p ≤ a+G)
+    have incl : V ⊆ U := (filter_subset _ _).trans sub
+    have vs : DistancesSeparated V := fun i j p q hi hj hp hq =>
+      s i j p q (incl hi) (incl hj) (incl hp) (incl hq)
+    have cnt := rectangle vs X Y xy pg.le pw (l:=a)
+      (fun _ hp => (mem_filter.mp hp).2) (fun z hz => ys z (incl hz))
+    have h : 5*(V.card : ℝ) ≤ U.card := by
+      unfold G at cnt
+      rcases max_choice (4*(2*W^2+1)+2) (100*W^2+2) with e|e <;> rw [e] at cnt <;> nlinarith
+    exact Nat.le_div_iff_mul_le (by decide : 0 < 5) |>.mpr
+      (by rw [mul_comm]; exact_mod_cast h)
+  obtain ⟨A,sa,D,sd,al,dl,ad⟩ := sparse_cut U X m (by unfold k; omega) (windows U (Subset.refl U))
+  obtain ⟨C,cd,B,bd,cl,bl,cb⟩ := sparse_cut D X m (by unfold k at *; omega) (windows D sd)
+  have sa' := cd.trans sd
+  have sb := bd.trans sd
+  refine ⟨A,sa,B,sb,C,sa',?_,?_,?_,?_,?_⟩
+  · unfold k at al; omega
+  · unfold k at dl bl; omega
+  · unfold k at cl; omega
+  · intro a ha b hb e
+    have h := ad a ha b (bd hb)
+    rw [e] at h
+    linarith
+  intro a ha b hb z hz
+  have left := ad a ha z (cd hz)
+  have right := cb z hz b hb
+  have za : 2*W^2 ≤ X z-X a := by unfold G at left; linarith
+  have bz : 2*W^2 ≤ X b-X z := by unfold G at right; linarith
+  have ab : 2*W^2 ≤ X b-X a := by unfold G at left right; linarith
+  have proj (u) (hu : u ∈ U) (v) (hv : v ∈ U) (gap : 2*W^2 ≤ X v-X u) :
+      X v-X u ≤ dist v u ∧ dist v u < X v-X u+1/4 := by
+    have nn : 0 ≤ X v-X u := by nlinarith
+    have eq := abs_of_nonneg nn
+    have h := box_projection xy (ys v hv) (ys u hu) (by rw [eq]; exact gap)
+    rwa [eq] at h
+  rw [dist_comm z b,dist_comm a b]
+  linarith only [(proj a (sa ha) z (sa' hz) za).2,(proj z (sa' hz) b (sb hb) bz).2,
+    (proj a (sa ha) b (sb hb) ab).1]
+
+/-- An arbitrary positive proportion in a square-root strip forces
+linearly many direct isometries with linearly many matches. Both lower
+bounds are explicit and no external linear diameter theorem is used. -/
+theorem strip_motions {P S : Finset ℝ²} (s : DistancesSeparated P)
+    (bad : diam (P : Set ℝ²) < (P.card : ℝ)-1) (sub : S ⊆ P)
+    (X Y : ℝ² → ℝ) (xy : ∀ p q, dist p q^2 = (X p-X q)^2+(Y p-Y q)^2)
+    {l W : ℝ} (pw : 0 < W) (ys : ∀ p ∈ S, l ≤ Y p ∧ Y p ≤ l+W)
+    (t j : ℕ) (ht : 1 ≤ t) (hj : 1 ≤ j) (many : P.card ≤ t*S.card)
+    (width : 4000*(t:ℝ)*W^2 ≤ (j:ℝ)*P.card) (size : 200*t*j ≤ P.card) :
+    ∃ V : Finset (ℝ² → ℝ²), P.card ≤ 2*(20*t*j)^5*V.card ∧ ∀ g ∈ V,
+      (∃ c s a b : ℝ, c^2+s^2=1 ∧ ∀ z, g z 0=c*z 0-s*z 1+a ∧ g z 1=s*z 0+c*z 1+b) ∧
+      P.card ≤ 2*(20*t*j)^3*(S.filter (fun z => g z ∈ S)).card := by
+  classical
+  obtain ⟨U,inc,num,b,band⟩ := height_slice S Y pw ys j hj
+  have h : P.card ≤ 2*t*j*U.card :=
+    (many.trans (Nat.mul_le_mul_left _ num)).trans_eq (by ring)
+  have tj : 1 ≤ t*j := by simpa using Nat.mul_le_mul ht hj
+  have un : 100 ≤ U.card := by
+    apply Nat.le_of_mul_le_mul_left _ (show 0 < 2*t*j by positivity)
+    exact le_trans (le_of_eq (by ring)) (size.trans h)
+  have pt : 0 < (t:ℝ) := by exact_mod_cast ht
+  have pj : 0 < (j:ℝ) := by exact_mod_cast hj
+  have thin : 1000*(W/j)^2+50 ≤ U.card := by
+    have h1 : (P.card : ℝ) ≤ 2*t*j*U.card := by exact_mod_cast h
+    have m : 2000*(W/j)^2 ≤ U.card := by
+      rw [div_pow,← mul_div_assoc,div_le_iff₀ (by positivity)]
+      apply le_of_mul_le_mul_left _ (show 0 < 2*(t:ℝ) by positivity)
+      linarith only [width,mul_le_mul_of_nonneg_left h1 pj.le]
+    linarith [show 100 ≤ (U.card:ℝ) by exact_mod_cast un]
+  have iu := inc.trans sub
+  have su : DistancesSeparated U := fun i k p q hi hk hp hq =>
+    s i k p q (iu hi) (iu hk) (iu hp) (iu hq)
+  obtain ⟨A,sa,B,sb,C,sc,a,c,d,apart,ex⟩ :=
+    strip_groups su X Y xy (by positivity) band thin
+  have big (m : ℕ) (u : U.card ≤ 10*m) : P.card ≤ 20*t*j*m :=
+    (h.trans (Nat.mul_le_mul_left _ u)).trans_eq (by ring)
+  have mult : 2*(1+1) ≤ 20*t*j := by rw [mul_assoc]; omega
+  obtain ⟨p,_,D,_,lim,G,inj,acts⟩ :=
+    rich_motions s bad (sa.trans iu) (sb.trans iu) (sc.trans iu) mult
+      (big _ a) (big _ c) (big _ d) apart (by simpa using ex)
+  refine ⟨D.image G,by rw [card_image_of_injOn inj]; exact lim,?_⟩
+  intro g hg
+  obtain ⟨q,hq,rfl⟩ := mem_image.mp hg
+  obtain ⟨_,_,rg,ct⟩ := acts q hq
+  refine ⟨rg,ct.trans (Nat.mul_le_mul_left _ (card_le_card ?_))⟩
+  intro z hz
+  obtain ⟨v,w⟩ := mem_filter.mp hz
+  exact mem_filter.mpr ⟨inc (sc v),inc (sc w)⟩
 /-- Sparse spectrum, with a segment shorter than two. -/
 def H1 : Prop :=
   ∃ c : ℕ, 1 ≤ c ∧ ∀ᶠ n in Filter.atTop, ∀ P : Finset ℝ², P.card = n → DistancesSeparated P →
