@@ -3582,6 +3582,516 @@ theorem displacement_cluster {P : Finset ℝ²} (s : DistancesSeparated P)
     linarith only [fy]
   · exact (sq_eq_sq₀ dist_nonneg pr.le).mp e.1
   exact (sq_eq_sq₀ dist_nonneg pr.le).mp e.2
+
+
+/- A fixed-axis proof by projecting intervals and packing the
+remaining orientations in a semicircle at each realized length. -/
+namespace E100Proj
+open Real MeasureTheory
+lemma abs_pack {α : Type*} (S : Finset α) (f : α → ℝ)
+    (sep : ∀ x ∈ S, ∀ y ∈ S, x ≠ y → 1 ≤ |f x-f y|) :
+    (S.card : ℝ)^2 ≤ 1+4*∑ x ∈ S, |f x| := by
+  classical
+  induction S using Finset.strongInductionOn with
+  | _ S ih =>
+    by_cases sz : S.card ≤ 1
+    · have a : (S.card : ℝ) ≤ 1 := by exact_mod_cast sz
+      have b : 0 ≤ ∑ x ∈ S, |f x| := by positivity
+      nlinarith [Nat.cast_nonneg (α:=ℝ) S.card]
+    have ne := card_pos.mp (show 0 < S.card by omega)
+    obtain ⟨x,hx,lo⟩ := S.exists_min_image f ne
+    obtain ⟨y,hy,hi⟩ := S.exists_max_image f ne
+    have count := pack S f zero_lt_one (sub_nonneg.mpr (lo y hy)) sep (by
+      intro i a j b
+      exact abs_le.mpr ⟨by linarith [lo i a,hi j b],by linarith [lo j b,hi i a]⟩)
+    have big : (2:ℝ) ≤ S.card := by exact_mod_cast (show 2 ≤ S.card by omega)
+    have yx : y ≠ x := by rintro rfl; linarith
+    have yh := mem_erase.mpr ⟨yx,hy⟩
+    have sub : (S.erase x).erase y ⊂ S :=
+      lt_of_le_of_lt (erase_subset _ _) (erase_ssubset hx)
+    have a := ih _ sub (fun i u j v => sep i (sub.1 u) j (sub.1 v))
+    have card : (((S.erase x).erase y).card : ℝ) + 2 = S.card := by
+      exact_mod_cast (show ((S.erase x).erase y).card+2=S.card by
+        rw [card_erase_of_mem yh,card_erase_of_mem hx]; omega)
+    rw [sum_erase_eq_sub yh,sum_erase_eq_sub hx] at a
+    rw [show (((S.erase x).erase y).card : ℝ) = S.card-2 by linarith] at a
+    nlinarith [le_abs_self (f y),neg_le_abs (f x)]
+
+lemma color_strip {α : Type*} (S : Finset α) (f : α → ℝ) (b : ℕ)
+    (cap : ∀ T ⊆ S, (∀ x ∈ T, ∀ y ∈ T, |f x-f y| < 1) → T.card ≤ b) :
+    ∃ c : α → ℕ, (∀ x ∈ S, c x < b) ∧
+      ∀ x ∈ S, ∀ y ∈ S, x ≠ y → c x = c y → 1 ≤ |f x-f y| := by
+  classical
+  induction S using Finset.strongInductionOn with
+  | _ S ih =>
+    rcases S.eq_empty_or_nonempty with emp|ne
+    · subst S; exact ⟨fun _ => 0, by simp⟩
+    obtain ⟨x,hx,lo⟩ := S.exists_min_image f ne
+    obtain ⟨c,small,good⟩ := ih _ (erase_ssubset hx) (fun T h => cap T (h.trans (erase_subset _ _)))
+    let T := S.filter (fun y => f y < f x+1)
+    have xt : x ∈ T := mem_filter.mpr ⟨hx,by linarith⟩
+    have count := cap T (filter_subset _ _) (by
+      intro i a j d
+      obtain ⟨u,v⟩ := mem_filter.mp a
+      obtain ⟨w,z⟩ := mem_filter.mp d
+      exact abs_lt.mpr ⟨by linarith [lo i u],by linarith [lo j w]⟩)
+    obtain ⟨k,hk,out⟩ : ∃ k ∈ range b, k ∉ (T.erase x).image c := by
+      by_contra! h
+      have hsub : range b ⊆ (T.erase x).image c := fun _ => h _
+      have le := (card_le_card hsub).trans card_image_le
+      rw [card_range,card_erase_of_mem xt] at le
+      have := card_pos.mpr (show T.Nonempty from ⟨_,xt⟩)
+      omega
+    have gap (i) (a : i ∈ S) (w : i ≠ x) (v : c i = k) : 1 ≤ |f x-f i| := by
+      by_contra! h
+      exact out (mem_image.mpr ⟨i,mem_erase.mpr ⟨w,mem_filter.mpr
+        ⟨a,by linarith [(abs_lt.mp h).1]⟩⟩,v⟩)
+    refine ⟨fun i => if i=x then k else c i,?_,?_⟩
+    · intro i a
+      dsimp only; split
+      · exact mem_range.mp hk
+      · rename_i hi; exact small _ (mem_erase.mpr ⟨hi,a⟩)
+    intro i a j d h v
+    by_cases ix : i=x
+    · subst i
+      exact gap j d h.symm (by simpa [h.symm] using v.symm)
+    by_cases jx : j=x
+    · subst j
+      rw [abs_sub_comm]
+      exact gap i a ix (by simpa [ix] using v)
+    exact good _ (mem_erase.mpr ⟨ix,a⟩) _ (mem_erase.mpr ⟨jx,d⟩) h (by simpa [ix,jx] using v)
+
+lemma tent_pack {α : Type*} (S : Finset α) (f : α → ℝ) (b : ℕ) (u : ℝ)
+    (cap : ∀ T ⊆ S, (∀ x ∈ T, ∀ y ∈ T, |f x-f y| < 1) → T.card ≤ b) :
+    ∑ x ∈ S, (u-|f x|) ≤ b*(u^2+1/4) := by
+  obtain ⟨c,sm,good⟩ := color_strip S f b cap
+  rw [← sum_fiberwise_of_maps_to (t:=range b) (g:=c) (fun i hi => mem_range.mpr (sm i hi))]
+  refine (sum_le_sum (g:=fun _ => u^2+1/4) ?_).trans (by simp [mul_add])
+  intro j _
+  let T := S.filter (fun i => c i=j)
+  have a := abs_pack T f (by
+    intro i hi k hk h
+    exact good i (mem_filter.mp hi).1 k (mem_filter.mp hk).1 h
+      ((mem_filter.mp hi).2.trans (mem_filter.mp hk).2.symm))
+  change ∑ x ∈ T, (u-|f x|) ≤ _
+  rw [sum_sub_distrib,sum_const,nsmul_eq_mul]
+  nlinarith [sq_nonneg ((T.card:ℝ)-2*u)]
+end E100Proj
+
+namespace E100Proj
+open Real MeasureTheory
+
+lemma as_bound {x : ℝ} (hx : |x| ≤ 1) :
+    |arcsin x| ≤ |x| + 0.7*|x|^3 := by
+  have sz := abs_le.mp hx
+  have bound := mul_abs_le_abs_sin (x:=arcsin x)
+    (abs_le.mpr ⟨by linarith [neg_pi_div_two_le_arcsin x],arcsin_le_pi_div_two x⟩)
+  rw [sin_arcsin sz.1 sz.2,div_mul_eq_mul_div,div_le_iff₀ pi_pos] at bound
+  have h : |arcsin x| ≤ 1.6*|x| := by nlinarith [abs_nonneg x,pi_lt_d2]
+  have u := Real.sin_ge_sub_cube (abs_nonneg (arcsin x))
+  have e : sin |arcsin x| ≤ |x| := by
+    rcases le_total 0 (arcsin x) with k|k
+    · rw [abs_of_nonneg k,sin_arcsin sz.1 sz.2]; exact le_abs_self _
+    · rw [abs_of_nonpos k,sin_neg,sin_arcsin sz.1 sz.2]; exact neg_le_abs _
+  have a := pow_le_pow_left₀ (abs_nonneg _) h 3
+  nlinarith [show 0 ≤ |x|^3 by positivity]
+
+lemma stretch_pos (t d : ℝ) : 1 ≤ (1+0.7*min 1 ((t/d)^2)) := by
+  have : 0 ≤ min 1 ((t/d)^2) := le_min zero_le_one (sq_nonneg _)
+  linarith
+
+lemma slope {d t x : ℝ} (pd : 0 < d) (w : |x| ≤ d) (p : |x| ≤ t) :
+    |d*arcsin (x/d)| ≤ (1+0.7*min 1 ((t/d)^2)) * |x| := by
+  have a : |x/d| ≤ 1 := by rw [abs_div,abs_of_pos pd]; exact (div_le_one pd).mpr w
+  have b : |x/d| ≤ t/d := by rw [abs_div,abs_of_pos pd]; exact div_le_div_of_nonneg_right p pd.le
+  have h : |x/d|^2 ≤ min 1 ((t/d)^2) :=
+    le_min (by nlinarith [abs_nonneg (x/d)]) (pow_le_pow_left₀ (abs_nonneg _) b 2)
+  have k : |arcsin (x/d)| ≤ (1+0.7*min 1 ((t/d)^2)) * |x/d| := by
+    nlinarith [mul_le_mul_of_nonneg_right h (abs_nonneg (x/d)),as_bound a]
+  rw [abs_mul,abs_of_pos pd]
+  refine (mul_le_mul_of_nonneg_left k pd.le).trans_eq ?_
+  rw [abs_div,abs_of_pos pd]
+  field_simp
+
+lemma polar_y {x y d : ℝ} (pd : 0 < d) (py : 0 ≤ y) (eq : x^2+y^2=d^2) :
+    |x| ≤ d ∧ d * sin (arcsin (x/d)) = x ∧ d * cos (arcsin (x/d)) = y := by
+  have a : |x| ≤ d := by nlinarith [sq_abs x,abs_nonneg x,sq_nonneg y]
+  have b : |x/d| ≤ 1 := by rw [abs_div,abs_of_pos pd]; exact (div_le_one pd).mpr a
+  have h := abs_le.mp b
+  refine ⟨a,by rw [sin_arcsin h.1 h.2]; field_simp,?_⟩
+  rw [cos_arcsin]
+  apply (sq_eq_sq₀ (by positivity) py).mp
+  rw [mul_pow,Real.sq_sqrt (by nlinarith [sq_abs (x/d),abs_nonneg (x/d)])]
+  field_simp
+  nlinarith
+
+lemma arc_lipschitz {x y u v d : ℝ} (pd : 0 < d) (py : 0 ≤ y) (pv : 0 ≤ v)
+    (e : x^2+y^2=d^2) (f : u^2+v^2=d^2) :
+    (x-u)^2+(y-v)^2 ≤ (d*arcsin (x/d)-d*arcsin (u/d))^2 := by
+  obtain ⟨_,h1,h2⟩ := polar_y pd py e
+  obtain ⟨_,h3,h4⟩ := polar_y pd pv f
+  let z := arcsin (x/d) - arcsin (u/d)
+  have a := pow_le_pow_left₀ (abs_nonneg _) (abs_sin_le_abs (x:=z/2)) 2
+  rw [sq_abs,sq_abs,Real.sin_sq] at a
+  have b := Real.cos_two_mul (z/2)
+  rw [show 2*(z/2)=z by ring] at b
+  have k : 2-2*cos z ≤ z^2 := by linarith
+  have g : d^2*cos z=y*v+x*u := by
+    unfold z
+    rw [cos_sub]
+    linear_combination d*cos (arcsin (u/d))*h2 + y*h4 + d*sin (arcsin (u/d))*h1+x*h3
+  have l := mul_le_mul_of_nonneg_left k (sq_nonneg d)
+  rw [← mul_sub]
+  change _ ≤ (d*z)^2
+  nlinarith only [l,g,e,f]
+end E100Proj
+
+namespace E100Proj
+open Real MeasureTheory
+
+lemma shadow {α : Type*} (A : Finset α) (f : α → ℝ) {t : ℝ} (pt : 0 < t)
+    (ne : A.Nonempty) (span : ∀ i ∈ A, ∀ j ∈ A, f i-f j ≤ A.card) :
+    A.card*t^2-t^3 ≤ ∑ i ∈ A, ∑ j ∈ A, max (t-|f i-f j|) 0 := by
+  obtain ⟨p,hp,lo⟩ := A.exists_min_image f ne
+  let S := Set.Icc (f p) (f p + A.card + t)
+  let B := fun i => Set.Icc (f i) (f i + t)
+  let F := fun i => (B i).indicator (fun _ : ℝ => (1:ℝ))
+  have bm (i) : MeasurableSet (B i) := measurableSet_Icc
+  have bs (i) (hi : i ∈ A) : B i ⊆ S :=
+    Set.Icc_subset_Icc (lo i hi) (by linarith [span i hi p hp])
+  have finite : volume S ≠ ⊤ := measure_Icc_lt_top.ne
+  have intg (U : Set ℝ) (meas : MeasurableSet U) :
+      IntegrableOn (U.indicator (fun _ => (1:ℝ))) S volume :=
+    (integrableOn_const finite).indicator meas
+  have value (U : Set ℝ) (meas : MeasurableSet U) (sub : U ⊆ S) :
+      ∫ x in S, U.indicator (fun _ => (1:ℝ)) x = volume.real U := by
+    rw [setIntegral_indicator meas,Set.inter_eq_right.mpr sub,setIntegral_const]
+    simp
+  have fin (i : α) : IntegrableOn (F i) S volume := intg _ (bm i)
+  have pair (i j : α) :
+      (fun x => F i x * F j x) = (B i ∩ B j).indicator (fun _ => (1:ℝ)) := by
+    ext x
+    simp only [F,Set.indicator,Set.mem_inter_iff]
+    split_ifs <;> simp_all only [mul_one,zero_mul,mul_zero] <;> tauto
+  have rect (i j) : IntegrableOn (fun x => F i x * F j x) S volume := by
+    rw [pair]; exact intg _ ((bm i).inter (bm j))
+  have lengths (i) (hi : i ∈ A) : ∫ x in S, F i x = t := by
+    dsimp only [F]
+    rw [value _ (bm i) (bs i hi),Real.volume_real_Icc,add_sub_cancel_left,max_eq_left pt.le]
+  have common (i) (hi : i ∈ A) (j) :
+      ∫ x in S, F i x * F j x = max (t-|f i-f j|) 0 := by
+    rw [pair,value _ ((bm i).inter (bm j)) (Set.inter_subset_left.trans (bs i hi))]
+    dsimp only [B]
+    rw [Set.Icc_inter_Icc,Real.volume_real_Icc]
+    change max (min (f i+t) (f j+t) - max (f i) (f j)) 0 = _
+    congr 1
+    rcases le_total (f i) (f j) with l|l
+    · rw [max_eq_right l,min_eq_left (add_le_add_left l t),abs_of_nonpos (sub_nonpos.mpr l)]; ring
+    · rw [max_eq_left l,min_eq_right (add_le_add_left l t),abs_of_nonneg (sub_nonneg.mpr l)]; ring
+  have ints : IntegrableOn (fun x => ∑ i ∈ A, F i x) S volume :=
+    integrable_finsetSum A (fun i _ => fin i)
+  have intd (i) : IntegrableOn (fun x => ∑ j ∈ A, F i x * F j x) S volume :=
+    integrable_finsetSum A (fun j _ => rect i j)
+  have triple : IntegrableOn (fun x => ∑ i ∈ A, ∑ j ∈ A, F i x * F j x) S volume :=
+    integrable_finsetSum A (fun i _ => intd i)
+  have inc := integral_mono (μ:=volume.restrict S)
+    ((ints.const_mul (2*t)).sub (integrableOn_const (C:=t^2) finite)) triple
+    (show (fun x => 2*t*(∑ i ∈ A, F i x)-t^2) ≤ (fun x => ∑ i ∈ A, ∑ j ∈ A, F i x * F j x) by
+      intro x
+      simp only [← Finset.mul_sum,← Finset.sum_mul]
+      nlinarith [sq_nonneg ((∑ i ∈ A, F i x)-t)])
+  simp only [Pi.sub_apply] at inc
+  rw [integral_sub (ints.const_mul (2*t)) (integrableOn_const finite), integral_const_mul,
+    integral_finsetSum A (fun i _ => fin i),setIntegral_const, smul_eq_mul,
+    integral_finsetSum A (fun i _ => intd i)] at inc
+  have len : volume.real S = A.card+t := by
+    dsimp only [S]; rw [Real.volume_real_Icc,max_eq_left] <;> linarith [Nat.cast_nonneg (α:=ℝ) A.card]
+  rw [len,sum_congr rfl lengths,sum_const,nsmul_eq_mul] at inc
+  apply le_trans _ (inc.trans (le_of_eq (sum_congr rfl ?_)))
+  · apply le_of_eq; ring
+  intro i hi
+  rw [integral_finsetSum A (fun j _ => rect i j)]
+  exact sum_congr rfl (fun j _ => common i hi j)
+end E100Proj
+
+namespace E100Proj
+open Real MeasureTheory
+
+
+lemma tail_step {t a d : ℝ} (pt : 0 < t) (pa : 0 ≤ a) (ad : a+1 ≤ d) :
+    min 1 ((t/d)^2) + (if d ≤ t then 2*t-d else t^2/d) ≤ (if a ≤ t then 2*t-a else t^2/a) := by
+  have pd : 0 < d := by linarith
+  by_cases dt : d ≤ t
+  · rw [if_pos dt,if_pos (show a ≤ t by linarith)]
+    linarith [min_le_left (1:ℝ) ((t/d)^2)]
+  rw [if_neg dt]
+  refine le_trans (add_le_add_left (min_le_right _ _) _) ?_
+  rw [div_pow]
+  have step : t^2/d^2 ≤ (d-a)*(t^2/d^2) := le_mul_of_one_le_left (by positivity) (by linarith)
+  refine le_trans (add_le_add_left step _) ?_
+  split
+  · rename_i h
+    field_simp
+    have k := mul_nonneg (sub_nonneg.mpr h) (sub_nonneg.mpr (sq_le_sq₀ pt.le pd.le |>.mpr (le_of_not_ge dt)))
+    nlinarith only [k,mul_nonneg pt.le (sq_nonneg (d-t))]
+  · have p : 0 < a := by linarith
+    field_simp
+    nlinarith [sq_nonneg (d-a)]
+
+lemma radial_budget {F : Finset ℝ} {t : ℝ} (pt : 0 < t)
+    (pos : ∀ x ∈ F, 1 ≤ x)
+    (sep : ∀ x ∈ F, ∀ y ∈ F, x ≠ y → 1 ≤ |x-y|) :
+    ∑ d ∈ F, (1+0.7*min 1 ((t/d)^2)) ≤ F.card+1.4*t := by
+  classical
+  have part (S : Finset ℝ) (sub : S ⊆ F) (a : ℝ) (pa : 0 ≤ a) (lo : ∀ x ∈ S, a+1 ≤ x) :
+      ∑ d ∈ S, min 1 ((t/d)^2) ≤ (if a ≤ t then 2*t-a else t^2/a) := by
+    induction S using Finset.strongInductionOn generalizing a with
+    | _ S ih =>
+      rcases S.eq_empty_or_nonempty with em|ne
+      · rw [em,sum_empty]
+        split
+        · linarith
+        · exact div_nonneg (sq_nonneg _) pa
+      obtain ⟨x,hx,minx⟩ := S.exists_min_image id ne
+      have px := lo x hx
+      have z := ih _ (erase_ssubset hx) ((erase_subset _ _).trans sub) x
+        (show 0 ≤ x by linarith) (by
+          intro i hi
+          obtain ⟨ne,mem⟩ := mem_erase.mp hi
+          have v := sep _ (sub mem) _ (sub hx) ne
+          rw [abs_of_nonneg (sub_nonneg.mpr (show x ≤ i from minx i mem))] at v
+          linarith)
+      rw [← add_sum_erase S _ hx]
+      exact (add_le_add_right z _).trans (tail_step pt pa px)
+  have e := part F (by exact fun _ h => h) 0 le_rfl (by simpa using pos)
+  rw [if_pos pt.le] at e
+  simp only [sum_add_distrib,sum_const,nsmul_eq_mul,← Finset.mul_sum]
+  linarith
+end E100Proj
+
+namespace E100Proj
+open Real MeasureTheory
+
+/-- One orientation of each unordered edge. -/
+lemma direction (x y : ℝ²) (n : x ≠ y) : (x 1 < y 1 ∨ x 1 = y 1 ∧ x 0 < y 0) ∨ (y 1 < x 1 ∨ y 1 = x 1 ∧ y 0 < x 0) := by
+  by_contra! a
+  obtain ⟨a,b⟩ := a
+  simp only [not_or,not_lt,not_and] at a b
+  have l := le_antisymm b.1 a.1
+  have h := le_antisymm (b.2 l.symm) (a.2 l)
+  exact n (by ext i; fin_cases i <;> assumption)
+
+
+lemma greedy (E : Finset (ℝ² × ℝ²)) (b : ℕ) :
+    ∃ (R : Finset (ℝ² × ℝ²)) (G : Finset (Finset (ℝ² × ℝ²))),
+    R ⊆ E ∧ (∀ T ⊆ R, (∀ e ∈ T, ∀ f ∈ T, dist (e.2-e.1) (f.2-f.1) < 1) → T.card ≤ b) ∧
+    (∀ T ∈ G, T ⊆ E ∧ T.card = b+1 ∧ (∀ e ∈ T, ∀ f ∈ T, dist (e.2-e.1) (f.2-f.1) < 1)) ∧
+    (∀ T ∈ G, ∀ U ∈ G, T ≠ U → Disjoint T U) ∧
+    E.card=R.card+G.card*(b+1) := by
+  classical
+  induction E using Finset.strongInductionOn with
+  | _ E ih =>
+    by_cases cap : ∀ T ⊆ E, (∀ e ∈ T, ∀ f ∈ T, dist (e.2-e.1) (f.2-f.1) < 1) → T.card ≤ b
+    · exact ⟨E,∅,fun _ h => h,cap,by simp⟩
+    push Not at cap
+    obtain ⟨T,hT,cl,ct⟩ := cap
+    obtain ⟨U,hU,cu⟩ := exists_subset_card_eq (show b+1 ≤ T.card from ct)
+    have sub := hU.trans hT
+    have cc := card_sdiff_add_card_eq_card sub
+    have lt : E \ U ⊂ E := ssubset_iff_of_subset (sdiff_subset) |>.mpr (by
+      obtain ⟨x,hx⟩ := card_pos.mp (show 0 < U.card by omega)
+      exact ⟨x,sub hx,fun h => (mem_sdiff.mp h).2 hx⟩)
+    obtain ⟨R,G,r,cap,good,dis,c⟩ := ih _ lt
+    have outside (V) (h : V ∈ G) : Disjoint V U :=
+      disjoint_left.mpr (fun _ p => (mem_sdiff.mp ((good V h).1 p)).2)
+    have fresh : U ∉ G := by
+      intro h
+      have e := disjoint_self.mp (outside _ h)
+      simp [e] at cu
+    refine ⟨R,insert U G,r.trans lt.1,cap,?_,?_,?_⟩
+    · intro V h
+      rcases mem_insert.mp h with rfl|v
+      · exact ⟨sub,cu,fun e p f q => cl e (hU p) f (hU q)⟩
+      · exact ⟨(good V v).1.trans lt.1,(good V v).2⟩
+    · intro X x Y y n
+      rcases mem_insert.mp x with rfl|a <;> rcases mem_insert.mp y with rfl|d
+      · exact False.elim (n rfl)
+      · exact (outside _ d).symm
+      · exact outside _ a
+      · exact dis _ a _ d n
+    · rw [card_insert_of_notMem fresh,add_mul,one_mul]
+      omega
+
+lemma radial_score (S : Finset (ℝ² × ℝ²)) {t d : ℝ}
+    (_pt : 0 < t) (pd : 0 < d) (b : ℕ)
+    (vec : ∀ e ∈ S, (e.1 1 < e.2 1 ∨ e.1 1 = e.2 1 ∧ e.1 0 < e.2 0) ∧ dist e.1 e.2=d)
+    (cap : ∀ T ⊆ S, (∀ e ∈ T, ∀ f ∈ T, dist (e.2-e.1) (f.2-f.1) < 1) → T.card ≤ b) :
+    ∑ e ∈ S, (max (t-|e.2 0-e.1 0|) 0) ≤ b*((1+0.7*min 1 ((t/d)^2))*t^2+1/4) := by
+  classical
+  let x := fun e : ℝ² × ℝ² => e.2 0-e.1 0
+  let f := fun e => d*Real.arcsin (x e/d)
+  have form (e) (he : e ∈ S) : 0 ≤ e.2 1-e.1 1 ∧ (x e)^2+(e.2 1-e.1 1)^2=d^2 := by
+    obtain ⟨h,v⟩ := vec e he
+    exact ⟨sub_nonneg.mpr (h.elim le_of_lt (fun a => a.1.le)),
+      (sqdist e.2 e.1).symm.trans (by rw [dist_comm,v])⟩
+  let U := S.filter (fun e => |x e| ≤ t)
+  have sub : U ⊆ S := filter_subset _ _
+  have count := tent_pack U f b ((1+0.7*min 1 ((t/d)^2))*t) (by
+    intro T st lt
+    refine cap T (st.trans sub) ?_
+    intro e p g q
+    have h := form e (sub (st p))
+    have k := form g (sub (st q))
+    have z := arc_lipschitz pd h.1 k.1 h.2 k.2
+    have gap := lt e p g q
+    apply lt_of_pow_lt_pow_left₀ 2 zero_le_one
+    rw [sqdist]
+    exact z.trans_lt (by rw [← sq_abs]; exact pow_lt_pow_left₀ gap (abs_nonneg _) (by decide))
+    )
+  have c := stretch_pos t d
+  have pos : 0 < (1+0.7*min 1 ((t/d)^2)) := by linarith
+  have eq : ∑ e ∈ U, (max (t-|e.2 0-e.1 0|) 0) = ∑ e ∈ S, (max (t-|e.2 0-e.1 0|) 0) :=
+    sum_subset sub (by
+      intro e p h
+      have : t ≤ |x e| := le_of_not_ge (fun k => h (mem_filter.mpr ⟨p,k⟩))
+      exact max_eq_right (sub_nonpos.mpr this))
+  rw [← eq]
+  apply le_of_mul_le_mul_left _ pos
+  rw [Finset.mul_sum]
+  refine le_trans (b:=∑ e ∈ U, ((1+0.7*min 1 ((t/d)^2))*t-|f e|)) (sum_le_sum ?_) (count.trans ?_)
+  · intro e he
+    obtain ⟨p,k⟩ := mem_filter.mp he
+    have z := slope pd (polar_y pd (form e p).1 (form e p).2).1 k
+    change (1+0.7*min 1 ((t/d)^2)) * max (t-|x e|) 0 ≤ (1+0.7*min 1 ((t/d)^2))*t-|d*Real.arcsin (x e/d)|
+    rw [max_eq_left (sub_nonneg.mpr k)]
+    linarith
+  · nlinarith only [mul_le_mul_of_nonneg_left c (Nat.cast_nonneg (α:=ℝ) b)]
+end E100Proj
+
+namespace E100Proj
+open Real MeasureTheory
+
+lemma all_edges (P : Finset ℝ²) (top : diam (P : Set ℝ²) ≤ (P.card:ℝ)) {t : ℝ} (pt : 0 < t)
+    (E : Finset (ℝ² × ℝ²)) (h : ∀ e, e ∈ E ↔ e ∈ P ×ˢ P ∧ (e.1 1 < e.2 1 ∨ e.1 1 = e.2 1 ∧ e.1 0 < e.2 0)) :
+    P.card*t^2-t^3 ≤ P.card*t+2*∑ e ∈ E, (max (t-|e.2 0-e.1 0|) 0) := by
+  classical
+  rcases P.eq_empty_or_nonempty with empty|ne
+  · subst P; simp only [card_empty,Nat.cast_zero,zero_mul,zero_add,zero_sub]; exact le_trans (neg_nonpos.mpr (by positivity)) (mul_nonneg (by norm_num) (sum_nonneg fun _ _ => le_max_right _ _))
+  have lb := shadow P (fun x => x 0) pt ne (by
+    intro i hi j hj
+    have d := (dist_le_diam_of_mem P.finite_toSet.isBounded hi hj).trans top
+    have m := sqdist i j
+    dsimp only
+    nlinarith [dist_nonneg (x:=i) (y:=j),sq_nonneg (i 1-j 1)])
+  let f := fun x y : ℝ² => if (x 1 < y 1 ∨ x 1 = y 1 ∧ x 0 < y 0) then (max (t-|y 0-x 0|) 0) else 0
+  have eq : ∑ i ∈ P, ∑ j ∈ P, f i j = ∑ e ∈ E, (max (t-|e.2 0-e.1 0|) 0) := by
+    have en : E = (P ×ˢ P).filter (fun e => (e.1 1 < e.2 1 ∨ e.1 1 = e.2 1 ∧ e.1 0 < e.2 0)) := by ext e; rw [mem_filter]; exact h e
+    rw [en,sum_filter,sum_product]
+  have upper (i j : ℝ²) :
+      max (t-|i 0-j 0|) 0 ≤ (if i=j then t else 0)+f i j+f j i := by
+    have u (x y : ℝ²) : 0 ≤ f x y := by
+      dsimp only [f]; split
+      · exact le_max_right _ _
+      · exact le_rfl
+    by_cases q : i=j
+    · subst j
+      rw [if_pos rfl,sub_self,abs_zero,sub_zero,max_eq_left pt.le]
+      linarith [u i i]
+    rw [if_neg q,zero_add]
+    rcases direction i j q with a|a
+    · have e : f i j = max (t-|i 0-j 0|) 0 := by simp [f,a,abs_sub_comm]
+      rw [← e]; exact le_add_of_nonneg_right (u j i)
+    · have e : f j i = max (t-|i 0-j 0|) 0 := by simp [f,a]
+      rw [← e]; exact le_add_of_nonneg_left (u i j)
+  refine lb.trans ((sum_le_sum (fun i _ => sum_le_sum (fun j _ => upper i j))).trans ?_)
+  simp only [sum_add_distrib]
+  rw [eq,sum_comm (f:=fun i j => f j i),eq]
+  have e : ∑ i ∈ P, ∑ j ∈ P, (if i=j then t else 0) = P.card*t := by
+    rw [sum_congr rfl (g:=fun _ => t) (by intro i hi; simp [hi]),sum_const,nsmul_eq_mul]
+  rw [e]; linarith
+
+lemma residual (P : Finset ℝ²) (s : DistancesSeparated P) {t : ℝ} (pt : 0 < t)
+    (b : ℕ) (R : Finset (ℝ² × ℝ²)) (sub : ∀ e ∈ R, e ∈ P ×ˢ P ∧ (e.1 1 < e.2 1 ∨ e.1 1 = e.2 1 ∧ e.1 0 < e.2 0))
+    (cap : ∀ T ⊆ R, (∀ e ∈ T, ∀ f ∈ T, dist (e.2-e.1) (f.2-f.1) < 1) → T.card ≤ b)
+    (k : ℕ) (ke : {d : ℝ | ∃ p ∈ P, ∃ q ∈ P, p ≠ q ∧ d = dist p q}.ncard = k) :
+    ∑ e ∈ R, (max (t-|e.2 0-e.1 0|) 0) ≤ b*((k+1.4*t)*t^2+k/4) := by
+  classical
+  let F := (finite_spectrum P).toFinset
+  let d := fun e : ℝ² × ℝ² => dist e.1 e.2
+  have pp (u) (hu : u ∈ F) : 1 ≤ u := by
+    obtain ⟨x,hx,y,hy,n,rfl⟩ := ((finite_spectrum P).mem_toFinset).mp hu
+    exact positive_gap s hx hy n
+  have sep (u) (hu : u ∈ F) (v) (hv : v ∈ F) (ne : u ≠ v) : 1 ≤ |u-v| := by
+    obtain ⟨x,hx,y,hy,_,rfl⟩ := ((finite_spectrum P).mem_toFinset).mp hu
+    obtain ⟨z,hz,w,hw,_,rfl⟩ := ((finite_spectrum P).mem_toFinset).mp hv
+    exact s _ _ _ _ hx hy hz hw ne
+  have mem (e) (he : e ∈ R) : d e ∈ F := by
+    obtain ⟨m,h⟩ := sub e he
+    obtain ⟨a,c⟩ := mem_product.mp m
+    refine ((finite_spectrum P).mem_toFinset).mpr ⟨_,a,_,c,?_,rfl⟩
+    intro q
+    simp [q] at h
+  rw [← sum_fiberwise_of_maps_to mem]
+  refine le_trans (b:=∑ u ∈ F, b*((1+0.7*min 1 ((t/u)^2))*t^2+1/4)) (sum_le_sum ?_) ?_
+  · intro u hu
+    exact radial_score _ pt (zero_lt_one.trans_le (pp u hu)) b
+      (fun e he => ⟨(sub _ (mem_filter.mp he).1).2,(mem_filter.mp he).2⟩)
+      (fun T h => cap T (h.trans (filter_subset _ _)))
+  have val : F.card = k := by rw [Set.ncard_eq_toFinset_card _ (finite_spectrum P)] at ke; exact ke
+  have w := radial_budget pt pp sep
+  rw [val] at w
+  rw [← Finset.mul_sum,sum_add_distrib,← Finset.sum_mul,sum_const,nsmul_eq_mul,val]
+  apply mul_le_mul_of_nonneg_left _ (Nat.cast_nonneg _)
+  linarith [mul_le_mul_of_nonneg_right w (sq_nonneg t)]
+
+
+theorem projection (P : Finset ℝ²) (s : DistancesSeparated P)
+    (top : diam (P : Set ℝ²) ≤ (P.card:ℝ))
+    (k : ℕ) (ke : {d : ℝ | ∃ p ∈ P, ∃ q ∈ P, p ≠ q ∧ d = dist p q}.ncard = k)
+    (b : ℕ) {t : ℝ} (pt : 0 < t) :
+    ∃ G : Finset (Finset (ℝ² × ℝ²)), ((∀ T ∈ G, (∀ e ∈ T, e ∈ P ×ˢ P ∧ (e.1 1 < e.2 1 ∨ e.1 1 = e.2 1 ∧ e.1 0 < e.2 0)) ∧ T.card = b+1 ∧ (∀ e ∈ T, ∀ f ∈ T, dist (e.2-e.1) (f.2-f.1) < 1)) ∧
+      ∀ T ∈ G, ∀ U ∈ G, T ≠ U → Disjoint T U) ∧
+      P.card*t^2-t^3 ≤ P.card*t+2*(G.card*(b+1:ℝ)*t+b*((k+1.4*t)*t^2+k/4)) := by
+  classical
+  let E := (P ×ˢ P).filter (fun e => (e.1 1 < e.2 1 ∨ e.1 1 = e.2 1 ∧ e.1 0 < e.2 0))
+  obtain ⟨R,G,sub,cap,form,dis,c⟩ := greedy E b
+  refine ⟨G,⟨?_,dis⟩,?_⟩
+  · intro T h
+    exact ⟨fun e u => mem_filter.mp ((form T h).1 u),(form T h).2⟩
+  have low := all_edges P top pt E (fun _ => mem_filter)
+  have high := residual P s pt b R (fun _ h => mem_filter.mp (sub h)) cap k ke
+  have cost : ∑ e ∈ E \ R, (max (t-|e.2 0-e.1 0|) 0) ≤ G.card*(b+1:ℝ)*t := by
+    have nc : (E \ R).card = G.card*(b+1) := by rw [card_sdiff_of_subset sub]; omega
+    refine (sum_le_sum (g:=fun _ => t) (fun _ _ =>
+      max_le (sub_le_self _ (abs_nonneg _)) pt.le)).trans ?_
+    rw [sum_const,nsmul_eq_mul,nc,Nat.cast_mul,Nat.cast_add,Nat.cast_one]
+  rw [← sum_sdiff sub] at low
+  linarith only [low,cost,high]
+
+/-- The explicit triple bound, including all small cardinalities. -/
+theorem triples (P : Finset ℝ²) (s : DistancesSeparated P)
+    (top : diam (P : Set ℝ²) ≤ (P.card:ℝ))
+    (few : 5*{d : ℝ | ∃ p ∈ P, ∃ q ∈ P, p ≠ q ∧ d = dist p q}.ncard ≤ P.card) :
+    ∃ G : Finset (Finset (ℝ² × ℝ²)), ((∀ T ∈ G, (∀ e ∈ T, e ∈ P ×ˢ P ∧ (e.1 1 < e.2 1 ∨ e.1 1 = e.2 1 ∧ e.1 0 < e.2 0)) ∧ T.card = 2+1 ∧ (∀ e ∈ T, ∀ f ∈ T, dist (e.2-e.1) (f.2-f.1) < 1)) ∧
+      ∀ T ∈ G, ∀ U ∈ G, T ≠ U → Disjoint T U) ∧ (P.card:ℝ)^2/5400-P.card/6 ≤ G.card := by
+  let n := (P.card:ℝ)
+  by_cases sm : n ≤ 900
+  · exact ⟨∅,by simp,by change n^2/5400-n/6 ≤ _; simp; nlinarith [show 0 ≤ n by positivity]⟩
+  let k := {d : ℝ | ∃ p ∈ P, ∃ q ∈ P, p ≠ q ∧ d = dist p q}.ncard
+  have h : 5*(k:ℝ) ≤ n := by dsimp only [n,k]; exact_mod_cast few
+  have pn : 0 < n := by linarith
+  obtain ⟨G,g,u⟩ := projection P s top k rfl 2 (t:=n/80) (by positivity)
+  refine ⟨G,g,?_⟩
+  norm_num only [Nat.cast_ofNat] at u
+  change n^2/5400-n/6 ≤ G.card
+  apply le_of_mul_le_mul_left _ pn
+  have z : 900^2 ≤ n^2 := by nlinarith
+  dsimp only [n] at *
+  nlinarith only [u,h,mul_le_mul_of_nonneg_left h (sq_nonneg (P.card:ℝ)),
+    mul_le_mul_of_nonneg_left z pn.le,pn]
+end E100Proj
+
+
 /-- Sparse spectrum, with a segment shorter than two. -/
 def H1 : Prop :=
   ∃ c : ℕ, 1 ≤ c ∧ ∀ᶠ n in Filter.atTop, ∀ P : Finset ℝ², P.card = n → DistancesSeparated P →
