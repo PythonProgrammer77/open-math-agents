@@ -1,0 +1,4 @@
+MersenneFamily.lean:87:8: warning: exponent 2211 exceeds the threshold 256, exponentiation operation was not evaluated, use `set_option exponentiation.threshold <num>` to set a new threshold
+'Sun.mersenne_family' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sun.mersenne_many' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sun.large_inputs' depends on axioms: [propext, Classical.choice, Quot.sound]

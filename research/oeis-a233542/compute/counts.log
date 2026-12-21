@@ -1,0 +1,9 @@
+Through 32768, S<=b in 9 cases, last 2005. T>b in 175 cases, last 25426.
+Through 50000, S<=b in 9 cases, last 2005. T>b in 175 cases, last 25426.
+Through 250000, S<=b in 9 cases, last 2005. T>b in 175 cases, last 25426.
+Above 32768, min(S-b)=9 at n=36186, min(b-T)=1 at n=34889.
+n=7 S=1 T=0 b=1
+n=2005 S=4 T=0 b=4
+n=25426 S=41 T=12 b=11
+n=36186 S=21 T=4 b=12
+n=34889 S=44 T=11 b=12
