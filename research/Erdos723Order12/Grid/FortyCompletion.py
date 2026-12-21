@@ -1,10 +1,11 @@
 """Recover the forced 40-point configuration of support-30 case 2, representative 147."""
 from ForcedExterior import *
 from itertools import combinations
-def build(directory):
-    nums=list(map(int,(directory/'rep30-2.txt').read_text().splitlines()[147].split()))[5:]
+def build(directory,first_input=False):
+    source=('exception0.txt',0,'forced0.json') if first_input else ('rep30-2.txt',147,'forced147.json')
+    nums=list(map(int,(directory/source[0]).read_text().splitlines()[source[1]].split()))[5:]
     b,_=geometry([[x for x in range(30) if m>>x&1] for m in nums]);arr=sorted(partitions(b))
-    data=json.loads((directory/'forced147.json').read_text());ids=data['chosen'];active=data['active']
+    data=json.loads((directory/source[2]).read_text());ids=data['chosen'];active=data['active']
     ext=[set(arr[h]) for h in ids];adj=[{j for j in range(10) if i!=j and e.isdisjoint(ext[j])} for i,e in enumerate(ext)]
     cliques={tuple(sorted({i}|a)) for i,a in enumerate(adj) if len(ext[i])==12}
     # Each generating size-12 pencil has exactly one line disjoint from S.
@@ -30,11 +31,11 @@ def subplanes(B):
 def ternary_rank(B):
     from FiberAffine import reduce_rows
     return len(reduce_rows([[int(i in b) for i in range(40)] for b in B],3))
-def main(d):
-    B=build(d);Ps=subplanes(B)
+def main(d,first_input=False):
+    B=build(d,first_input);Ps=subplanes(B)
     by_line=[sum(b<=set(p) for p in Ps) for b in B]
     print('ternary rank',ternary_rank(B),'subplanes',len(Ps),'through lines',dict(Counter(by_line)),flush=True)
     print('subplane points multiplicities',dict(Counter(sum(x in p for p in Ps) for x in range(40))),flush=True)
     cert=dict(blocks=[sorted(b) for b in B],subplanes=sorted(Ps),line_multiplicities=by_line)
-    (d/'forty-147.json').write_text(json.dumps(cert,separators=(',',':'))+'\n')
-if __name__=='__main__':main(Path(sys.argv[1]))
+    (d/('forty-0.json' if first_input else 'forty-147.json')).write_text(json.dumps(cert,separators=(',',':'))+'\n')
+if __name__=='__main__':main(Path(sys.argv[1]),'--first' in sys.argv)

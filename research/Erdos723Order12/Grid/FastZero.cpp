@@ -89,4 +89,5 @@ int main(int argc,char**argv){
         if(ok)cert++;else {open++;cout<<"open "<<index<<'\n'<<flush;}
     }
     cout<<"range "<<first<<" "<<last<<" newly certified "<<cert<<" open "<<open<<endl;
+    return 0;
 }

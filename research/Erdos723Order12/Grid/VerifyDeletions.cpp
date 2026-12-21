@@ -4,7 +4,7 @@
 #undef main
 unsigned read16(istream& in){int a=in.get(),b=in.get();need(a>=0&&b>=0,"truncated deletion tree");return a+256*b;}
 int main(int argc,char** argv){
-    if(argc!=5)return 2;
+    if(argc!=5&&argc!=6)return 2;
     ifstream masks(argv[1]);string line;
     for(int i=0;i<=stoi(argv[2]);i++)need(bool(getline(masks,line)),"bad system ID");
     istringstream fields(line);int ignored;for(int i=0;i<5;i++)fields>>ignored;
@@ -12,6 +12,10 @@ int main(int argc,char** argv){
     for(unsigned p=0;p<30;p++)for(unsigned b=0;b<127;b++)if(d.block[b]>>p&1)d.on[p].push_back(b);
     Row buf;d.enumerate((1u<<30)-1,buf);
     vector<Row> all(d.pencils.begin(),d.pencils.end());vector<char> alive(all.size(),1);
+    if(argc==6){
+        ifstream initial(argv[5],ios::binary);vector<char> admitted((istreambuf_iterator<char>(initial)),{});
+        need(admitted.size()==alive.size(),"wrong initial mask");alive=move(admitted);
+    }
     ifstream cert(argv[3],ios::binary);need(bool(cert),"missing deletion file");
     uint64_t nodes=0;int batches=0,removed=0;
     while(cert.peek()!=EOF){

@@ -128,4 +128,5 @@ int main(int argc,char** argv){
     }
     need(count==last-first,"short file of designs");
     cout<<count<<" internal systems, "<<nodes<<" independently replayed proof nodes\n";
+    return 0;
 }

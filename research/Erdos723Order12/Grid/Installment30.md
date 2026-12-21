@@ -50,3 +50,31 @@ Close every noncollinear triple under the joining four-point lines. Exactly 40 d
     python3 FortyCompletion.py .
 
 The alternative rank computation in the last command gives ternary incidence rank 30 for K. It is unnecessary for the contradiction. For input 0 the complete algebraic enumeration gives 1,492,528 fiber representatives, 1,476 slope orbits under the group of order 24, then 70,641 candidates before residual sign stabilizers and 63,739 uncolored isomorphism classes.
+
+## Exclusion of the first signed input and the bound d₃ ≥ 31
+
+For the 63,739 ordinary isomorphism classes in input 0, the 36 proved exterior profiles permit a direct projected exact-cover search. FastZero.cpp discovers branching certificates and VerifySupport.cpp independently reconstructs the rows, including the signed-profile filter. For every class except zero-based representative 63,426 this supplies a refutation. Independent replay of these **63,738** certificates visited **125,671,816** nodes.
+
+Representative 63,426 has 33,868 candidate pencils, of which 27,433 meet the signed-profile test. In 63 batches, conditional single-block resolutions eliminate 18,999 further pencils, independently verified in **3,450,805** nodes. The surviving 8,434 force ten exterior points, namely the common fiber point with pencil size ten and nine points with pencil size twelve. Each of the 127 internal blocks again has nine exterior positions left. The forced ten and S give the same decisive incidence counts as in input 2: there are 130 four-point lines, 40 thirteen-point subplanes and four such subplanes through each line. This violates Tomar's Theorem A. The two reconstructions were computed from their respective pencils independently.
+
+Every one of the five signed profiles for support thirty has now been excluded without H. Combining this with the earlier lower bound and the four-axis upper bound gives **31 ≤ d₃ ≤ 46**. The ambient existence question remains open. The enumeration and the geometric application of the external theorem are not Lean formalizations.
+
+    python3 AffineZero.py systems0.txt
+    python3 ZeroPencils.py profile0.txt
+    python3 InitialZero.py .
+    /tmp/verify-order12-deletions exception0.txt 0 zero-prune.deletions zero-prune.alive zero-initial.bin
+    python3 ForcedExterior.py . --first
+    python3 FortyCompletion.py . --first
+
+The canonical representative uses the same graph6 conversion and nauty-labelg -tq rule as the other profiles. With the full tree archive the independent replay is
+
+    /tmp/verify-support30 systems0.iso support0-cert 0 63426 profile0.txt
+    /tmp/verify-support30 systems0.iso support0-cert 63427 63739 profile0.txt
+
+For each archive stored as ordered .part files in Certificates, concatenate all parts with its prefix in lexicographic order and extract the resulting tar.xz. The full search trees and the compact root lists carry the same individual representative numbers.
+
+The compact zero-input archive contains the ordered block masks, the permitted profiles, the certificate roots and exact node counts, and the individual deletion proof for the exceptional system. RestoreZero.cpp reconstructs the same full branching trees from those short records; VerifySupport.cpp independently replays them. The following two commands restore an arbitrary half-open interval (shown for the first fifty systems).
+
+    c++ -std=c++20 -O3 RestoreZero.cpp -o /tmp/restore-order12-trees
+    /tmp/restore-order12-trees systems0.iso profile0.txt zero-root-certificates.txt trees 0 50
+    /tmp/verify-support30 systems0.iso trees 0 50 profile0.txt

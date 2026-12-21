@@ -1,9 +1,10 @@
 """Propagate degree-one disjoint pairs after verified deletions and inspect the residual design."""
 from Exterior30 import *
-def run(directory):
-    vals=list(map(int,(directory/'rep30-2.txt').read_text().splitlines()[147].split()))[5:]
+def run(directory,first_input=False):
+    source=('exception0.txt',0,'zero-prune.alive','forced0.json') if first_input else ('rep30-2.txt',147,'support2-cert/147.prune.alive','forced147.json')
+    vals=list(map(int,(directory/source[0]).read_text().splitlines()[source[1]].split()))[5:]
     b,P=geometry([[x for x in range(30) if m>>x&1] for m in vals])
-    arr=sorted(partitions(b));keep=(directory/'support2-cert/147.prune.alive').read_bytes()
+    arr=sorted(partitions(b));keep=(directory/source[2]).read_bytes()
     family={i:set(combinations(r,2)) for i,(r,ok) in enumerate(zip(arr,keep)) if ok}
     pc={p:set() for p in P}
     for i,row in family.items():
@@ -30,5 +31,5 @@ def run(directory):
         for u,v in combinations(G[h],2):
             if v not in G[u]:
                 print('CONTRADICTION at point with one empty line',h,u,v);return
-    (directory/'forced147.json').write_text(json.dumps(dict(chosen=chosen,active=sorted(active),uncovered=sorted(remain)),separators=(',',':'))+'\n')
-if __name__=='__main__':run(Path(sys.argv[1]))
+    (directory/source[3]).write_text(json.dumps(dict(chosen=chosen,active=sorted(active),uncovered=sorted(remain)),separators=(',',':'))+'\n')
+if __name__=='__main__':run(Path(sys.argv[1]),'--first' in sys.argv)

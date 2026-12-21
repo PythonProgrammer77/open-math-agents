@@ -45,7 +45,7 @@ def admissible(w,n):
     return sorted(t for t,s,h in options if t and not any(s))
 
 
-def surviving(w,n):
+def surviving(w,n,check_thirty=True):
     blocks=admissible(w,n);signs=[i for i,c in enumerate(n) if c]
     opts={}
     for x in signs:
@@ -80,9 +80,10 @@ def surviving(w,n):
             if not (possible>>need&1):high[k]=0
     if any(u>v for u,v in zip(low,high)):return
     live=sorted(b for b,v in zip(blocks,high) if v)
-    assert all(2<=len(b)<=4 for b in live)
-    assert all(not any((j+13)%26 in b for j in b) for b in live if len(b)>2)
-    assert sum(a*b for a,b in zip(n[:13],n[13:]))==27
+    if check_thirty:
+        assert all(2<=len(b)<=4 for b in live)
+        assert all(not any((j+13)%26 in b for j in b) for b in live if len(b)>2)
+        assert sum(a*b for a,b in zip(n[:13],n[13:]))==27
     return live
 
 

@@ -14,7 +14,7 @@
     "ordinary_real_gram": "rational factor for every compatible boundary, without positivity"
   },
   "support_30": {
-    "input_0": "63739 nonisomorphic internal designs. A zero-cost rational dual on exterior types forces a common point on all ten fibers, giving four order-three subplanes in a common maximal four-arc. Labeled coverage is in progress.",
+    "input_0": "fully excluded: 63738 projected exact covers with 125671816 independently replayed nodes. Representative 63426 gives a forbidden 40-arc via 3450805 replayed conditional nodes.",
     "input_1": "excluded for every internal realization: 21888 affine fiber representatives, 2008 isomorphism types, 572507 independently replayed nodes",
     "input_2": "fully excluded; last case forces a maximal 40-arc with four order-three subplanes on each line, contradicting Tomar Theorem A",
     "input_3": "excluded for every internal realization",
@@ -28,7 +28,7 @@
   "coordinate_ranks": {
     "prior_all_genus_witness": "excluded by a universal two-element square inequality",
     "all_tables_with_same_first_three_spectra": "excluded via a cubic containment-moment certificate",
-    "variable_third_spectrum": "a replacement integer spectrum passes 262 projected cuts with the old first two spectra; no full subset table asserted"
+    "variable_third_spectrum": "a second integer replacement jointly satisfies the 262 cubic projections and the full rational two-point rank interval at 73 to 75; other levels remain open"
   },
   "lean_reductions": {
     "exactTargetIffArray": "both directions kernel-replayed in Lean 4.33.1"
@@ -37,5 +37,24 @@
     "abelian_developed_pair": "all 16512 normalized pairs over C6 x C2 excluded as subnets of every plane, allowing arbitrary further squares",
     "general_pair": "open",
     "group_developed_pair": "all five groups of order twelve covered, 26688 normalized maps over all five groups, 84 explicit relabeling orbits; arbitrary completion excluded"
+  },
+  "generalized_weight_interval": [
+    31,
+    46
+  ],
+  "triangle_charts": {
+    "universally_selectable": "at least 23 mismatches of the radial and intercept Latin squares in some chart; both are noncyclic",
+    "positive_controls": [
+      2,
+      3,
+      4,
+      5,
+      7,
+      8,
+      9,
+      11,
+      13,
+      16
+    ]
   }
 }

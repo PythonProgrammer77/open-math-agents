@@ -41,3 +41,9 @@ The lower moment projections alone have not yielded a contradiction for all allo
 The replacement integer spectrum satisfies all 262 projected cubic inequalities and the discrete moment-cone facet tests separately at every Boolean layer, even using the H-conditional support floors. On the actual two-point interval from 73 to 75, it fails the joint system with those floors. A 108-row rational Farkas certificate has constant −1 and all variable coefficients nonpositive; each inequality multiplier is nonnegative. The same interval is rationally feasible with just the first two ordinary spectra fixed. This distinction survives independent exact evaluation of all rows. The question of varying the third spectrum inside the joint system remains a separate step.
 
     python3 LayerDual.py check . local-square-dual Grid/revised-genus-three.json 0 3 73 73 1
+
+Allowing all 55 degrees of freedom in the third spectrum inside the joint interval yields another, distinct integer spectrum that passes both the 262 projections and all the local square inequalities on 73, 74 and 75 simultaneously. The saved interval populations and loop flags are rational. RobustSquare.py protects the three moment equalities against rounding the spectrum parameters by using four copies of the local system at vertices of a simplex containing the entire rounding-error box. The convex combination representing the rounded parameters supplies the exact rational flags. The standalone check regenerates the equations and evaluates this witness.
+
+    python3 VerifyJointLocal.py
+
+This interval does not refute the entire sparsity branch. Simultaneous integral populations and coordinate-level compatibility across other intervals remain open.

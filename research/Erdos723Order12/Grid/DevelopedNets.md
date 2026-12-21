@@ -21,3 +21,9 @@ These are the five groups of order twelve. GroupNets.py uses exact enumeration a
     python3 GroupNets.py
 
 The two historical sets of five squares yield the same conclusion for every one of their ten constituent pairs. FiveSquares.py reconstructs the entries from Table 2 and verifies the Latin and orthogonality conditions. Every four of either five have exactly one normalized common transversal, and all five have none. BCKPairs.py checks a signed combination of the pair-coverage equations for the exceptional pair in each table.
+
+An independent C++ verifier enumerates every normalized pair directly, with no group-orbit reduction. It enumerates normalized transversals by a fixed row order and outputs the twelve exceptional systems. Independent fraction arithmetic on each reduces its 48 unknowns to one free variable; the lower and upper bounds for that variable are incompatible in all twelve. The verifier checks its group laws and every individual exceptional system.
+
+    c++ -std=c++20 -O3 VerifyNets.cpp -o /tmp/verify-order12-nets
+    /tmp/verify-order12-nets /tmp/order12-remaining-nets.txt
+    python3 VerifyNetExceptions.py /tmp/order12-remaining-nets.txt

@@ -57,12 +57,18 @@ void writeTree(ostream& out,const vector<uint16_t>& t){
     put(out,t.size()&65535);put(out,t.size()>>16);for(auto b:t)put(out,b);
 }
 int main(int argc,char** argv){
-    if(argc!=5)return 2;
+    if(argc!=5&&argc!=6)return 2;
     ifstream in(argv[1]);int index=stoi(argv[3]),lim=stoi(argv[4]);string line;
     for(int j=0;j<=index;j++)if(!getline(in,line))return 2;
     istringstream s(line);int ignored;for(int j=0;j<5;j++)s>>ignored;
     array<uint32_t,127> masks;for(auto& b:masks)s>>b;
     Boundary30 d(masks);vector<char> alive(d.partitions.size(),1);
+    if(argc==6){
+        ifstream initial(argv[5],ios::binary);
+        vector<char> admitted((istreambuf_iterator<char>(initial)),{});
+        if(admitted.size()!=alive.size())throw runtime_error("wrong initial pencil mask");
+        alive=move(admitted);
+    }
     if(alive.size()>=65535)throw runtime_error("row index exceeds certificate encoding");
     filesystem::path dest=argv[2];auto tmp=dest.string()+".new";
     ofstream out(tmp,ios::binary);
