@@ -243,5 +243,38 @@
       "NetQuarter.quarterCollision"
     ],
     "complete_target": false
+  },
+  "seven_direction_placements": {
+    "hypothesis": "the specified six binary masks and five ternary label functions, with arbitrary common point rows and arbitrary constants",
+    "rank65": {
+      "constant_orbits": 24,
+      "viable_orbits": 1,
+      "placements_in_viable_orbit": 4,
+      "eligible_rows": 192,
+      "additional_lines": 0
+    },
+    "rank57": {
+      "constant_orbits": 8,
+      "viable_orbits": 1,
+      "placements_in_viable_orbit": 1024,
+      "eligible_rows": 512,
+      "additional_lines": 0
+    },
+    "ternary_only_mckay": {
+      "orthogonal_candidates": 3,
+      "direction_upper_bound": 10
+    },
+    "variable_five_profiles": {
+      "classes": 19,
+      "pair_equations_inconsistent": 10,
+      "coarse_basis_witness": 8,
+      "undecided": [
+        5
+      ]
+    },
+    "universal_forcing_status": "unproved",
+    "proof_status": "exact finite computations and written incidence arguments",
+    "archived": "SevenDirectionPlacements.md",
+    "research_status": "stopped at owner request, exact target unresolved"
   }
 }
