@@ -186,5 +186,13 @@
       ],
       "universal_forcing": "open"
     }
+  },
+  "eighth_direction": {
+    "fixed_rank_57_coarse_lines": 0,
+    "fixed_rank_65_coarse_lines": 0,
+    "exact_implementations": 2,
+    "integer_row_lattice_feasible": true,
+    "varied_six_relation_eighth_class": "12 rows of size 12 balanced at merged labels; not a full 8-net",
+    "universal_extension_question": "open"
   }
 }
