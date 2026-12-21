@@ -6933,6 +6933,249 @@ theorem light_tail (A : Finset ℝ²) (non : A.Nonempty) (G : Finset (Finset (�
 end E100Sym
 
 
+namespace E100Ref
+open scoped EuclideanGeometry RealInnerProductSpace Pointwise Classical
+open Metric Finset Erdos100 E100Proj
+
+
+/-- For two distinct nearby displacements, reflecting the second edge
+places the midpoint of the first on the perpendicular bisector of their
+difference through the center. -/
+lemma local_mirror_det {P : Finset ℝ²} (s : DistancesSeparated P)
+    {o : ℝ²}
+    {p q a b : ℝ²} (hp : p ∈ P) (hq : q ∈ P) (ha : a ∈ P) (hb : b ∈ P)
+    (ra : o+o-a ∈ P) (rb : o+o-b ∈ P)
+    (ne : q-p ≠ b-a) (small : dist (q-p) (b-a)<1) :
+    4*((p 0-o 0)*(q 1-o 1)-(p 1-o 1)*(q 0-o 0))^2 ≤ (max (dist p o) (dist q o))^2 := by
+  let c := (q-p) 0-(b-a) 0
+  let d := (q-p) 1-(b-a) 1
+  obtain ⟨len,_,first⟩ := mirror_close_edges s hp hq ha hb small
+  have swap : (o+o-a)-(o+o-b)=b-a := by abel
+  have second := (mirror_close_edges s hp hq rb ra
+    (by rw [swap]; exact small)).2.2
+  rw [swap] at second
+  simp only [PiLp.sub_apply,PiLp.add_apply] at first second
+  have bc : ((p 0-o 0)+(q 0-o 0))*c+((p 1-o 1)+(q 1-o 1))*d=0 := by
+    unfold c d
+    simp only [PiLp.sub_apply]
+    linarith only [first,second]
+  have diff : 2*(((q 0-o 0)-(p 0-o 0))*c+((q 1-o 1)-(p 1-o 1))*d)=c^2+d^2 := by
+    have e := congrArg (fun t : ℝ => t^2) len
+    rw [sqdist,sqdist] at e
+    unfold c d
+    simp only [PiLp.sub_apply]
+    linear_combination e
+  have nz : c^2+d^2 ≠ 0 := by
+    have h := (sq_pos_of_pos (dist_pos.mpr ne)).ne'
+    rw [sqdist] at h
+    exact h
+  have eq := mirror_det_core bc diff nz
+  have tiny : c^2+d^2 ≤ 1 := by
+    have h := pow_le_pow_left₀ dist_nonneg small.le 2
+    rw [sqdist,one_pow] at h
+    exact h
+  let t := max (dist p o) (dist q o)
+  have l := pow_le_pow_left₀ dist_nonneg (le_max_left (dist p o) (dist q o)) 2
+  have r := pow_le_pow_left₀ dist_nonneg (le_max_right (dist p o) (dist q o)) 2
+  rw [sqdist] at l r
+  let x := (p 0-o 0)+(q 0-o 0)
+  let y := (p 1-o 1)+(q 1-o 1)
+  have side : x^2+y^2 ≤ 4*t^2 := by
+    unfold x y t
+    linarith only [l,r,sq_nonneg (p 0-q 0),sq_nonneg (p 1-q 1)]
+  have bound : (x*d-y*c)^2 ≤ 4*t^2 := by
+    linarith only [mul_le_mul_of_nonneg_left tiny (add_nonneg (sq_nonneg x) (sq_nonneg y)),
+      side,sq_nonneg (x*c+y*d)]
+  change _ = x*d-y*c at eq
+  rw [←eq] at bound
+  unfold t at bound
+  linarith only [bound]
+
+lemma selected_cover {P : Finset ℝ²} (sep : DistancesSeparated P) (H : Finset ℝ²)
+    {L : ℕ}
+    (strip : ∀ X Y : ℝ² → ℝ, (∀ p q, dist p q^2=(X p-X q)^2+(Y p-Y q)^2) →
+      ∀ S ⊆ P, (∀ y ∈ S, |Y y| ≤ 1/2) → S.card ≤ L) :
+    ∃ C : Finset (ℝ² × ℝ²), C.card ≤ H.card*(P.card*L) ∧
+      ∀ s ∈ H, ∀ e ∈ P ×ˢ P, (e.1 1 < e.2 1 ∨ e.1 1 = e.2 1 ∧ e.1 0 < e.2 0) →
+      ∀ f ∈ P ×ˢ P, s-f.1 ∈ P → s-f.2 ∈ P → e.2-e.1 ≠ f.2-f.1 →
+      dist (e.2-e.1) (f.2-f.1) < 1 → e ∈ C := by
+  classical
+  let o := fun s : ℝ² => (!₂[s 0/2,s 1/2] : ℝ²)
+  have twice (s : ℝ²) : o s+o s=s := by
+    apply PiLp.ext
+    intro i
+    fin_cases i
+    · change s 0/2+s 0/2=s 0
+      ring
+    change s 1/2+s 1/2=s 1
+    ring
+  choose C cap hit using fun s => central_cover (o s) strip
+  refine ⟨H.biUnion C,card_biUnion_le_card_mul _ _ _ (fun s _ => cap s),?_⟩
+  intro s hs e he dir f hf x y ne near
+  obtain ⟨hp,hq⟩ := mem_product.mp he
+  obtain ⟨ha,hb⟩ := mem_product.mp hf
+  refine mem_biUnion.mpr ⟨s,hs,hit s _ hp _ hq dir ?_⟩
+  exact local_mirror_det sep hp hq ha hb (by rw [twice]; exact x)
+    (by rw [twice]; exact y) ne near
+
+/-- Charge two orientations for each allowed edge. The contribution of a
+sum having only one unordered representation vanishes. -/
+lemma label_pool (P H X : Finset ℝ²) :
+    ∃ U : Finset (ℝ² × ℝ²), 2*U.card ≤ X.card^2 +
+      ∑ s ∈ (P+P) \ H, (((P.filter (fun x => s-x ∈ P)).offDiag).filter
+        (fun e => e.1+e.2 ≠ s)).card ∧
+      (∀ e : ℝ² × ℝ², (e.1 1 < e.2 1 ∨ e.1 1 = e.2 1 ∧ e.1 0 < e.2 0) →
+         e.1 ∈ X → e.2 ∈ X → e ∈ U) ∧
+      (∀ s ∈ (P+P) \ H, ∀ e ∈ P ×ˢ P, (e.1 1 < e.2 1 ∨ e.1 1 = e.2 1 ∧ e.1 0 < e.2 0) →
+         s-e.1 ∈ P → s-e.2 ∈ P → e.1+e.2 ≠ s → e ∈ U) := by
+  classical
+  let I := (P+P) \ H
+  let E := fun s : ℝ² => ((P.filter (fun x => s-x ∈ P)).offDiag).filter
+    (fun e => e.1+e.2 ≠ s)
+  let B := (X ×ˢ X) ∪ I.biUnion E
+  let U := B.filter (fun e => (e.1 1 < e.2 1 ∨ e.1 1 = e.2 1 ∧ e.1 0 < e.2 0) ∧ e.swap ∈ B)
+  refine ⟨U,?_,?_,?_⟩
+  · have d : Disjoint U (U.image Prod.swap) := by
+      refine disjoint_left.mpr ?_
+      intro e he hg
+      obtain ⟨f,hf,rfl⟩ := mem_image.mp hg
+      exact up_not_rev (mem_filter.mp hf).2.1 (mem_filter.mp he).2.1
+    have sub : U ∪ U.image Prod.swap ⊆ B := by
+      intro e he
+      rcases mem_union.mp he with h|h
+      · exact (mem_filter.mp h).1
+      obtain ⟨f,hf,rfl⟩ := mem_image.mp h
+      exact (mem_filter.mp hf).2.2
+    have cnt := card_le_card sub
+    rw [card_union_of_disjoint d,card_image_of_injective _ Prod.swap_injective,←two_mul] at cnt
+    refine cnt.trans ((card_union_le _ _).trans (Nat.add_le_add ?_ card_biUnion_le))
+    rw [card_product,sq]
+  · intro e dir a b
+    exact mem_filter.mpr ⟨mem_union_left _ (mem_product.mpr ⟨a,b⟩),dir,
+      mem_union_left _ (mem_product.mpr ⟨b,a⟩)⟩
+  intro s hs e he dir a b ne
+  obtain ⟨p,q⟩ := mem_product.mp he
+  have nn : e.1 ≠ e.2 := by
+    intro h
+    simp [h] at dir
+  have y : e.1 ∈ P.filter (fun x => s-x ∈ P) := mem_filter.mpr ⟨p,a⟩
+  have z : e.2 ∈ P.filter (fun x => s-x ∈ P) := mem_filter.mpr ⟨q,b⟩
+  refine mem_filter.mpr ⟨mem_union_right _ (mem_biUnion.mpr ⟨s,hs,?_⟩),dir,
+    mem_union_right _ (mem_biUnion.mpr ⟨s,hs,?_⟩)⟩
+  · exact mem_filter.mpr ⟨mem_offDiag.mpr ⟨y,z,nn⟩,ne⟩
+  exact mem_filter.mpr ⟨mem_offDiag.mpr ⟨z,y,nn.symm⟩,(add_comm e.2 e.1).trans_ne ne⟩
+
+lemma matching_charges {α : Type*} [DecidableEq α] (G : Finset (Finset α)) (U C : Finset α)
+    (dis : ∀ T ∈ G, ∀ V ∈ G, T ≠ V → Disjoint T V)
+    (cost : ∀ T ∈ G, 2 ≤ (T ∩ U).card ∨ (T ∩ C).Nonempty) :
+    2*G.card ≤ U.card+2*C.card := by
+  have cap (D : Finset α) : (∑ T ∈ G, (T ∩ D).card) ≤ D.card := by
+    have d : (G : Set (Finset α)).PairwiseDisjoint (fun T => T ∩ D) := by
+      intro T hT V hV ne
+      exact (dis T hT V hV ne).mono inter_subset_left inter_subset_left
+    rw [←card_biUnion d]
+    apply card_le_card
+    intro e he
+    obtain ⟨T,_,h⟩ := mem_biUnion.mp he
+    exact (mem_inter.mp h).2
+  have each (T) (hT : T ∈ G) : 2 ≤ (T ∩ U).card+2*(T ∩ C).card := by
+    rcases cost T hT with h|h
+    · omega
+    have z := card_pos.mpr h
+    omega
+  have bound := sum_le_sum each
+  rw [sum_const,smul_eq_mul,mul_comm _,sum_add_distrib,←Finset.mul_sum] at bound
+  exact bound.trans (Nat.add_le_add (cap U) (Nat.mul_le_mul_left 2 (cap C)))
+
+lemma common_label {P : Finset ℝ²} {e f : ℝ² × ℝ²}
+    (he : e ∈ P ×ˢ P) (hf : f ∈ P ×ˢ P)
+    (ne : e ≠ f) (eq : e.2-e.1=f.2-f.1) :
+    let s := e.1+f.2
+    s=f.1+e.2 ∧ s ∈ P+P ∧ s-e.1 ∈ P ∧ s-e.2 ∈ P ∧ e.1+e.2 ≠ s := by
+  obtain ⟨a,b⟩ := mem_product.mp he
+  obtain ⟨c,d⟩ := mem_product.mp hf
+  have h : e.1+f.2=f.1+e.2 := by
+    calc
+      _ = e.1+(f.2-f.1)+f.1 := by abel
+      _ = _ := by rw [←eq]; abel
+  refine ⟨h,add_mem_add a d,by simpa using d,?_,?_⟩
+  · rw [h,add_sub_cancel_right]; exact c
+  intro k
+  have t := add_left_cancel k
+  rw [t] at eq
+  exact ne (Prod.ext (sub_right_inj.mp eq) t)
+
+/-- Bound all matched groups of size at least three containing a repeated
+vector, with no assumptions about distinct endpoints. A low-multiplicity
+label pays for its two edges in both orientations. A selected label forces
+a different displacement into a strip through its center. The remaining
+all-parallel groups consist of edges between exceptional points. -/
+theorem two_vector_bound {P : Finset ℝ²} (sep : DistancesSeparated P) (H X : Finset ℝ²)
+    (exceptional : ∀ x ∈ P, ∀ s ∈ H, ∀ t ∈ H, s ≠ t → s-x ∈ P → t-x ∈ P → x ∈ X)
+    {L : ℕ}
+    (strip : ∀ W Y : ℝ² → ℝ, (∀ p q, dist p q^2=(W p-W q)^2+(Y p-Y q)^2) →
+      ∀ S ⊆ P, (∀ y ∈ S, |Y y| ≤ 1/2) → S.card ≤ L)
+    {G : Finset (Finset (ℝ² × ℝ²))}
+    (form : ∀ T ∈ G, (∀ e ∈ T, e ∈ P ×ˢ P ∧
+        (e.1 1 < e.2 1 ∨ e.1 1 = e.2 1 ∧ e.1 0 < e.2 0)) ∧
+      3 ≤ T.card ∧ ∀ e ∈ T, ∀ f ∈ T, dist (e.2-e.1) (f.2-f.1) < 1)
+    (dis : ∀ T ∈ G, ∀ V ∈ G, T ≠ V → Disjoint T V)
+    (repeated : ∀ T ∈ G, ∃ e ∈ T, ∃ f ∈ T, e ≠ f ∧ e.2-e.1=f.2-f.1) :
+    4*G.card ≤ X.card^2 +
+      (∑ s ∈ (P+P) \ H, (((P.filter (fun x => s-x ∈ P)).offDiag).filter
+        (fun e => e.1+e.2 ≠ s)).card) + 4*(H.card*(P.card*L)) := by
+  classical
+  obtain ⟨C,cc,cover⟩ := selected_cover sep H strip
+  obtain ⟨U,cu,inside,light⟩ := label_pool P H X
+  have charge (T) (hT : T ∈ G) : 2 ≤ (T ∩ U).card ∨ (T ∩ C).Nonempty := by
+    obtain ⟨ok,cnt,close⟩ := form T hT
+    have pay (e) (he : e ∈ T) (f) (hf : f ∈ T) (ne : e ≠ f)
+        (eq : e.2-e.1=f.2-f.1) (lt : e.1+f.2 ∉ H) : e ∈ U := by
+      obtain ⟨_,mem,a,b,d⟩ := common_label (ok _ he).1 (ok _ hf).1 ne eq
+      exact light _ (mem_sdiff.mpr ⟨mem,lt⟩) e (ok _ he).1 (ok _ he).2 a b d
+    obtain ⟨a,ha,b,hb,ne,eq⟩ := repeated T hT
+    obtain ⟨ab,_,p,q,_⟩ := common_label (ok _ ha).1 (ok _ hb).1 ne eq
+    by_cases hs : a.1+b.2 ∈ H
+    · by_cases same : ∀ e ∈ T, e.2-e.1=a.2-a.1
+      · left
+        have sub : T ⊆ U := by
+          intro e he
+          have ct : 1 < (T.erase e).card := by rw [card_erase_of_mem he]; omega
+          obtain ⟨f,hf,g,hg,fg⟩ := one_lt_card.mp ct
+          obtain ⟨fe,hf⟩ := mem_erase.mp hf
+          obtain ⟨ge,hg⟩ := mem_erase.mp hg
+          have ef := (same _ he).trans (same _ hf).symm
+          have eg := (same _ he).trans (same _ hg).symm
+          by_cases st : e.1+f.2 ∈ H
+          · by_cases tt : e.1+g.2 ∈ H
+            · obtain ⟨_,_,x,y,_⟩ := common_label (ok _ he).1 (ok _ hf).1 fe.symm ef
+              obtain ⟨_,_,z,w,_⟩ := common_label (ok _ he).1 (ok _ hg).1 ge.symm eg
+              have diff : e.1+f.2 ≠ e.1+g.2 := by
+                intro match'
+                have h := add_left_cancel match'
+                have k := ef.symm.trans eg
+                rw [h] at k
+                exact fg (Prod.ext (sub_right_inj.mp k) h)
+              obtain ⟨first,last⟩ := mem_product.mp (ok _ he).1
+              exact inside e (ok _ he).2 (exceptional _ first _ st _ tt diff x z)
+                (exceptional _ last _ st _ tt diff y w)
+            exact pay e he g hg ge.symm eg tt
+          exact pay e he f hf fe.symm ef st
+        rw [inter_eq_left.mpr sub]
+        omega
+      push Not at same
+      obtain ⟨e,he,diff⟩ := same
+      exact Or.inr ⟨e,mem_inter.mpr ⟨he,cover _ hs e (ok _ he).1 (ok _ he).2
+        a (ok _ ha).1 p q diff (close e he a ha)⟩⟩
+    have h1 := pay a ha b hb ne eq hs
+    have h2 := pay b hb a ha ne.symm eq.symm (by rwa [←ab])
+    exact Or.inl (one_lt_card.mpr ⟨a,mem_inter.mpr ⟨ha,h1⟩,b,mem_inter.mpr ⟨hb,h2⟩,ne⟩)
+  have cost := matching_charges G U C dis charge
+  omega
+
+end E100Ref
+
+
 /-- Sparse spectrum, with a segment shorter than two. -/
 def H1 : Prop :=
   ∃ c : ℕ, 1 ≤ c ∧ ∀ᶠ n in Filter.atTop, ∀ P : Finset ℝ², P.card = n → DistancesSeparated P →
