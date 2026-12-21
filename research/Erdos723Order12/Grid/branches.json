@@ -175,6 +175,16 @@
       "second": "no nonzero-syndrome or kernel word of weight below 40 from the 705 short sources translated by at most three signed lines of the seven-net and its infinity line",
       "second_full_short_classification": "open",
       "full_unmerged_seven_net": "contains short relations; not an example of H"
+    },
+    "new_axis": {
+      "law": "12 minus the signature fiber size on the new axis, plus the indicator that its old direction was active",
+      "sample_four_pencil_nullity_zero": 60060,
+      "known_plane_controls": [
+        4,
+        8,
+        16
+      ],
+      "universal_forcing": "open"
     }
   }
 }

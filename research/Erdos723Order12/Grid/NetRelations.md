@@ -62,3 +62,17 @@ In the second assignment *every* ternary sign combination from each of the 63 in
     python3 NetOverlay.py
 
 The saved six-generator lists, projections, actual-coordinate membership checks and signed-line enumeration require only standard Python. [Exact labeled calculations](NetOverlay.py)
+
+## Changing the line at infinity
+
+There is a transition law for any nontrivial even relation supported on k≤11 affine directions. Remove whole classes from its description and absorb a constant into one genuine class so that the sign product is +1. Each affine point has a binary signature of its membership in the k selected line subsets. Choose an affine line D and a signature σ occurring m times on D. Complement those classes selected by σ. On an affine point p the new projective even line set has pencil size equal to the Hamming distance from its signature to σ. The flip has even parity and preserves the projective even-set condition (complementing an even number of whole parallel classes changes all finite incidences by an even number, and 12 is even at infinity). The new set omits D.
+
+Make D the new infinity line. Each of its twelve old affine points gives a constant class precisely when its original signature is σ: a nonzero pencil size there is even and at most 10. Its old infinity point gives one more nonconstant class precisely when D belonged to one of the k directions. Hence the exact number of nonconstant directions after this change is
+
+    12 − m + [direction of D was active].
+
+Full classes initially removed to choose a representative do not change the existence of the new relation. If the indicator is zero and all twelve signatures were σ, every selected line would miss D, which would force the set to be empty. Thus the four-direction theorem under H forbids eight occurrences of a signature on a line outside the k directions, or nine on a line in them. A balanced active direction limits each signature to six points on every transverse line.
+
+The 84 known affine lines in the seven-net give minimum eight active directions after all per-relation changes in both sample assignments. A stronger test considers the *full*, unmerged 85 projective lines of the sample. With any of the 84 chosen as the new axis, the known lines through its 13 points form twelve partial pencils of six lines and one full pencil of twelve. Omit the redundant last line of the full pencil, adjoin the constant off-axis vector, and test the binary independence for each choice of four pencils. All 60,060 tests give nullity zero. Thus a new three- or four-direction relation in one of these charts would need additional lines. The same chart-transition formula agrees directly with the incidences in field planes of orders 4, 8 and 16. [Chart-change verifier](NetChartChange.py)
+
+    python3 NetChartChange.py
