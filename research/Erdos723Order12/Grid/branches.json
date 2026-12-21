@@ -229,5 +229,19 @@
     ],
     "next": "simultaneous quaternary and ternary label fibers of every seven-direction cut; realizability of variable rows",
     "status": "open"
+  },
+  "integral_tuple_fibers": {
+    "unconditional": {
+      "1": "12^13-20736",
+      "12": 1716,
+      "144": 1
+    },
+    "quarter_fiber_pair_distance": 12,
+    "quarter_extra_pairs": "12 per oriented aligned ternary weight-18 word missing the axis",
+    "kernel_checked": [
+      "NetTuple.mixedCollision",
+      "NetQuarter.quarterCollision"
+    ],
+    "complete_target": false
   }
 }

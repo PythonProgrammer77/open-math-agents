@@ -38,6 +38,12 @@ private theorem lineTotal (f : Reading) (orth : Orthogonal f)
   simp_rw [h]
   simp
 
+theorem fiberEvalTotal (f : Reading) (orth : Orthogonal f)
+    (a : Direction → Symbol → ℤ) (zero : ∀ j, ∑ t, a j t = 0)
+    (d : Direction) (s : Symbol) :
+    (∑ x : {x : Cell // f d x = s}, ∑ j, a j (f j x.val)) = 12 * a d s :=
+  lineTotal f orth a zero d s
+
 /-- A relation modulo twelve has an integral point weighting with exactly the
     specified line marginals, up to the common constant. -/
 theorem integerMarginals (f : Reading) (orth : Orthogonal f)
