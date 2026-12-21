@@ -193,6 +193,41 @@
     "exact_implementations": 2,
     "integer_row_lattice_feasible": true,
     "varied_six_relation_eighth_class": "12 rows of size 12 balanced at merged labels; not a full 8-net",
-    "universal_extension_question": "open"
+    "universal_extension_question": "open",
+    "varied_class_total_lines": 12,
+    "any_further_line": false
+  },
+  "complementary_directions": {
+    "unconditional": "G7(w) = -32 G6(w) for every common labeled syndrome; K over Z/12 is self-dual",
+    "seven_with_six_binary_relations": {
+      "complement_binary_ranks": [
+        0,
+        1,
+        2
+      ],
+      "corresponding_polar_ranks": [
+        2,
+        0,
+        0
+      ],
+      "corresponding_signed_sums": [
+        -32,
+        0,
+        64
+      ],
+      "required_quaternary_lifts": [
+        4,
+        5,
+        6
+      ]
+    },
+    "all_three_visible_on_coarse_samples": true,
+    "coarse_sample_extension_counts": [
+      0,
+      0,
+      0
+    ],
+    "next": "simultaneous quaternary and ternary label fibers of every seven-direction cut; realizability of variable rows",
+    "status": "open"
   }
 }

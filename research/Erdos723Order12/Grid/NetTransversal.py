@@ -7,29 +7,42 @@ def count_halves(rows, targets):
     # and target label multiplicities are at most twelve. Test quotas before
     # subtraction so complementary signatures never borrow between fields.
     directions = list(zip(*rows))
-    axis = next(j for j, values in enumerate(directions) if len(set(values)) == 12)
-    groups = [tuple(row for row in rows if row[axis] == key) for key in sorted(set(directions[axis]))]
-    assert len(groups) == 12 and all(len(group) == 12 for group in groups)
+    from itertools import combinations
+    # Split the least merged direction into two sets of labels with total
+    # multiplicity six apiece. All choices of the required points in a label
+    # are unordered, and repeated rows still represent distinct cells.
+    axis = max(range(len(directions)),key=lambda j: len(set(directions[j])))
+    keys = sorted(set(directions[axis]))
+    groups = {key:[row for row in rows if row[axis] == key] for key in keys}
+    assert all(len(groups[key]) == 12*targets[key] for key in keys)
+    if len(keys) == 12:
+        selected = tuple(keys[::2])
+    else:
+        selected = next(p for size in range(1,len(keys)) for p in combinations(keys,size)
+                        if sum(targets[key] for key in p) == 6)
     top = sum(x << (4*j) for j,x in enumerate(targets))
     weights = {row: sum(1 << (4*j) for j in row) for row in rows}
     def profiles(half):
         counts = Counter()
         rest = list(targets)
+        parts = [list(combinations(groups[key],targets[key])) for key in half]
+        parts.sort(key=len)
         def visit(level, signature):
-            if level == 6:
+            if level == len(parts):
                 counts[signature] += 1
                 return
-            for row in half[level]:
-                if all(rest[j] for j in row):
-                    for j in row:
-                        rest[j] -= 1
-                    visit(level + 1, signature + weights[row])
-                    for j in row:
-                        rest[j] += 1
+            for pick in parts[level]:
+                labels = [j for row in pick for j in row]
+                for j in labels:
+                    rest[j] -= 1
+                if all(rest[j]>=0 for j in labels):
+                    visit(level+1,signature + sum(weights[row] for row in pick))
+                for j in labels:
+                    rest[j] += 1
         visit(0,0)
         return counts
-    first = profiles(groups[::2])
-    last = profiles(groups[1::2])
+    first = profiles(selected)
+    last = profiles([key for key in keys if key not in selected])
     count = sum(n*last.get(top-sig,0) for sig,n in first.items())
     return count, tuple(map(sum, (first.values(),last.values()))), (len(first),len(last))
 
@@ -77,7 +90,12 @@ def new_class():
     for line in lines:
         h = Counter(c for k,row in enumerate(rows) if line>>k&1 for c in row)
         assert [h[j] for j in range(len(t))] == t
-    return dict(sorted(width.items())),[len(set(a)) for a in zip(*rows)]
+    all_lines = count_halves(rows,t)
+    assert all_lines[0] == 12
+    marked_rows = [r+(len(t)+next(j for j,l in enumerate(lines) if l>>i&1),)
+                   for i,r in enumerate(rows)]
+    assert count_halves(marked_rows,t+[1]*12)[0] == 0
+    return dict(sorted(width.items())),[len(set(a)) for a in zip(*rows)],all_lines
 
 if __name__ == '__main__':
     import argparse
