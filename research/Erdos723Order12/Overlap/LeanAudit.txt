@@ -1,4 +1,34 @@
-Lean leanprover/lean4:v4.33.1
+Lean 4.33.1. FormalConjectures checkout 9097e2f90e66d2f6244209cb1c07f7120d17ec53. Fresh compilation with warnings as errors, followed by independent kernel replay of all twenty modules.
+'SignedTwelve.signed_weight_gap' depends on axioms: [propext, Classical.choice, Quot.sound]
+replaying SignedPlane
+'SignedTwelve.ternary_spaces' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SignedTwelve.ternary_rank' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SignedTwelve.kernel_intersection' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SignedTwelve.weight_twenty_five' depends on axioms: [propext, Classical.choice, Quot.sound]
+replaying TernaryStructure
+'SignedTwelve.signedLineShift_three' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SignedTwelve.markedShiftInjection' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SignedTwelve.signed_transport_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+replaying SignedTransport
+'OrderTwelveEnumerator.forced_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+replaying EnumeratorCertificate
+'SignedTwelve.binomial_macwilliams' depends on axioms: [propext, Classical.choice, Quot.sound]
+replaying MacWilliamsMoments
+'SignedTwelve.plane_low_identity' depends on axioms: [propext, Classical.choice, Quot.sound]
+replaying PlaneEnumerator
+'SignedTwelve.signed_carry' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SignedTwelve.balanced_carry' depends on axioms: [propext, Classical.choice, Quot.sound]
+replaying MixedLift
+'SignedTwelve.kernel_minimum_eighteen' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SignedTwelve.signing_agreement_line' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SignedTwelve.three_signings' depends on axioms: [propext, Classical.choice, Quot.sound]
+replaying SigningRigidity
+'SignedTwelve.pure_secant_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SignedTwelve.addToPure_counts' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SignedTwelve.addToPure_injective' depends on axioms: [propext, Classical.choice, Quot.sound]
+replaying SignedSecants
+'OrderTwelve.TripleMoments.witness_valid' depends on axioms: [propext, Quot.sound]
+replaying MomentCertificate
 'SignedTwelve.MinimumOrbits.orbit_weight' depends on axioms: [propext, Classical.choice, Quot.sound]
 'SignedTwelve.MinimumOrbits.overlap_weight' depends on axioms: [propext, Classical.choice, Quot.sound]
 'SignedTwelve.MinimumOrbits.short_lift' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -22,3 +52,15 @@ replaying ProjectiveRays
 'SignedTwelve.Arcs.covers_disjoint_pair' does not depend on any axioms
 'SignedTwelve.Arcs.nine_blocks' depends on axioms: [propext, Classical.choice, Quot.sound]
 replaying ArcClassCover
+'SignedTwelve.Neighborhoods.exterior_disjoint' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SignedTwelve.Neighborhoods.at_most_five' depends on axioms: [propext, Classical.choice, Quot.sound]
+replaying KernelNeighborhoods
+'SignedTwelve.ShiftPacking.cost' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SignedTwelve.ShiftPacking.positive_through_five' depends on axioms: [propext, Classical.choice, Quot.sound]
+replaying ShiftPacking
+'OrderTwelve.no_odd_seventeen' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrderTwelve.no_single_trisecant' depends on axioms: [propext, Classical.choice, Quot.sound]
+replaying OddSets
+'SignedTwelve.SubsetComplement.shortening_dimensions' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SignedTwelve.SubsetComplement.plane_shortening_dimensions' depends on axioms: [propext, Classical.choice, Quot.sound]
+replaying SubsetComplement
