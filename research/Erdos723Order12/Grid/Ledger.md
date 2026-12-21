@@ -33,3 +33,9 @@ Thus two orthogonal order-12 Latin squares with a common order-four subsquare ca
 ## Support 30
 
 The supplied ZIP is preserved byte-for-byte with SHA-256 e6298eab94946ca89c84c69d8636c10cc69513fc357eb465cc7995e28152b45b. Its own program reproduced the five signed label profiles and their sample realizations. The independent verifier and extensions are listed below as completed. A single sample is not an isomorphism classification.
+
+## Checkpoint of verified exclusions
+
+Two independently implemented exact searches exclude dimension at least five for the ternary kernel restricted to the 46-point union of four axes. Its dimension is three or four. An array satisfying every pair projection and admitting twelve resolutions still fails at one prescribed grid cell. See [the proof and verification commands](FourAxisRank.md).
+
+A two-element Boolean interval eliminates the old subset-rank table, including all higher-genus replacements that retain its first three ordinary spectra. Allowing the entire third spectrum to move gives an integer witness for the 262 projected square inequalities. The support-30 class-cover certificates eliminate all five sample systems and every realization of signed inputs 3 and 4 (zero-based). For input 2 one of 148 representatives remains at this checkpoint. The signed-input files retain the supplied labels. Machine-readable branch status is in [branches.json](branches.json).
