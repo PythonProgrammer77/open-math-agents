@@ -5,23 +5,32 @@
   "four_axes": {
     "concurrent_diagonals": "open",
     "nonconcurrent_diagonals": "open and universally selectable",
-    "kernel_shortening_dimension": [3, 4],
+    "kernel_shortening_dimension": [
+      3,
+      4
+    ],
     "dimension_5_or_more": "excluded unconditionally by two independently replayed boundary/pencil enumerations",
     "dimension_4": "open; paired Steiner systems on thirteen points give 53 preliminary patterns modulo common axis relabeling and global sign",
     "ordinary_real_gram": "rational factor for every compatible boundary, without positivity"
   },
   "support_30": {
     "input_0": "open",
-    "input_1": "21888 fiber-preserving representatives before label-space isomorphism; exterior extension open",
+    "input_1": "excluded for every internal realization: 21888 affine fiber representatives, 2008 isomorphism types, 572507 independently replayed nodes",
     "input_2": "148 representatives; all except representative 147 excluded by projected exact cover. 147 passes the disjoint-pair orbit-count relaxation",
     "input_3": "excluded for every internal realization",
     "input_4": "excluded for every internal realization",
     "each_of_five_original_examples": "excluded by independently replayed exact-cover certificates"
   },
-  "sparse_below_40": {"H": "open", "not_H": "open"},
+  "sparse_below_40": {
+    "H": "open",
+    "not_H": "open"
+  },
   "coordinate_ranks": {
     "prior_all_genus_witness": "excluded by a universal two-element square inequality",
     "all_tables_with_same_first_three_spectra": "excluded via a cubic containment-moment certificate",
     "variable_third_spectrum": "a replacement integer spectrum passes 262 projected cuts with the old first two spectra; no full subset table asserted"
+  },
+  "lean_reductions": {
+    "exactTargetIffArray": "both directions kernel-replayed in Lean 4.33.1"
   }
 }
