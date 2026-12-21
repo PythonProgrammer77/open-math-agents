@@ -1,0 +1,32 @@
+Lean (version 4.33.1, x86_64-unknown-linux-gnu, commit 819816b2e0a3bf405af45ae5c7af2491d8f5bee6, Release)
+Checking Arithmetic233
+Checking OMAReductions/R_oeis_a233542_R3
+'Sun233.congruences' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sun233.gcd_remainder' depends on axioms: [propext, Quot.sound]
+'Sun233.inverse_constraint' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sun233.gap_square' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sun233.twin_square' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking Powers233
+'Sun233.Large.cube_envelope' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sun233.Large.valuation_obstruction' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking Clean233
+Checking Gap233
+'Sun233.Large.clean_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sun233.Large.gap_one_switch' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sun233.Large.gap_free' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking Cover233
+Checking Level233
+Checking Protected233
+'Sun233.Large.uniform_clean' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sun233.Large.prime_at_level' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sun233.Large.compare_levels' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sun233.Large.protected_exponent' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sun233.Large.exclude_all' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sun233.Large.quartic' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking Pair233
+'Sun233.Large.product_totient' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sun233.Large.forced_pair' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sun233.Large.clean_pair' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking Discriminant233
+'Sun233.Large.discriminant_not_square' depends on axioms: [propext, Classical.choice, Quot.sound]
+All proof modules checked.
