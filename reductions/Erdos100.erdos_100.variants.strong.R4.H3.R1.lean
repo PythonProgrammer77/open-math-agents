@@ -15,7 +15,9 @@ A separate induction on the row count controls the horizontal span.
 An occupancy estimate also gives the eventual sharp result on orthogonal grids
 with at least seven tenths of their intersections occupied. A separate bound
 for separated columns needs no common heights. These are local estimates
-that can be applied to subsets of a putative counterexample.
+that can be applied to subsets of a putative counterexample. The local_rows
+theorem allows arbitrarily many rows when each short projected interval
+meets at most two, with sufficiently large spacing between rows.
 
 The sharp bound holds in any strip of width W with 4096 W² ≤ n for n ≥ 1024.
 It also holds with a segment of length at most 1 + 10^(-13)/n² for n ≥ 100000.
@@ -2376,6 +2378,80 @@ theorem separated_columns {A : Finset ℝ²} (s : DistancesSeparated A)
     _ ≤ _ := by
       nlinarith only [mul_le_mul_of_nonneg_right large (sq_nonneg k),
         sq_nonneg k]
+
+/-- The short projected pair can always be found near many other points,
+uniformly in the projection and in the chosen local population. -/
+theorem projected_cluster {P : Finset ℝ²} (X : ℝ² → ℝ)
+    (lip : ∀ p q, |X p-X q| ≤ dist p q)
+    (bad : diam (P : Set ℝ²) < (P.card : ℝ)-1) (k : ℕ) (pos : 1 ≤ k) (size : k ≤ P.card) :
+    ∃ B ⊆ P, k ≤ B.card ∧ (∀ p ∈ B, ∀ q ∈ B, |X p-X q| ≤ 4*(k : ℝ)^2) ∧
+      ∃ p ∈ B, ∃ q ∈ B, p ≠ q ∧ |X p-X q| < 1 := by
+  classical
+  by_contra! none
+  have count (A : Finset ℝ²) (sub : A ⊆ P) (l u : ℝ) (le : l ≤ u)
+      (x : ∀ p ∈ A, l ≤ X p ∧ X p ≤ u) :
+      (A.card : ℝ) ≤ u-l+k ∧ (k ≤ A.card → (A.card : ℝ) ≤ u-l+1) := by
+    induction A using Finset.strongInductionOn generalizing l u with
+    | _ A ih =>
+      by_cases sz : k ≤ A.card
+      · suffices bound : (A.card : ℝ) ≤ u-l+1 by
+          exact ⟨by linarith [show 1 ≤ (k : ℝ) by exact_mod_cast pos], fun _ => bound⟩
+        by_contra! fail
+        have nk : 1 ≤ (k : ℝ) := by exact_mod_cast pos
+        have pp : 0 ≤ 2*(k : ℝ) := by positivity
+        have conn := interval_chain A X pp (split_interval A X (K:=(k : ℝ))
+          (by positivity) x (fun S ss a b h r => (ih S ss (ss.1.trans sub) a b h r).1)
+          (by linarith))
+        have sep (p) (hp : p ∈ A) (q) (hq : q ∈ A) (ne : p ≠ q) : 1 ≤ |X p-X q| := by
+          by_contra! gap
+          let B := A.filter (fun z => |X p-X z| ≤ (k : ℝ)*(2*k))
+          have num : k ≤ B.card := walk_ball A X pp conn hp k sz
+          have small (a) (ha : a ∈ B) (b) (hb : b ∈ B) :
+              |X a-X b| ≤ 4*(k : ℝ)^2 := by
+            have tri := abs_sub_le (X a) (X p) (X b)
+            rw [abs_sub_comm (X a) (X p)] at tri
+            linarith only [tri,(mem_filter.mp ha).2,(mem_filter.mp hb).2]
+          have bp : p ∈ B := mem_filter.mpr ⟨hp,by rw [sub_self,abs_zero]; positivity⟩
+          have bq : q ∈ B := mem_filter.mpr ⟨hq,by nlinarith⟩
+          exact gap.not_ge (none B ((filter_subset _ A).trans sub) num small p bp q bq ne)
+        linarith [interval A X zero_lt_one sep l u (by linarith) x]
+      · have lt : (A.card : ℝ) < k := by exact_mod_cast Nat.lt_of_not_ge sz
+        exact ⟨by linarith,fun h => False.elim (sz h)⟩
+  obtain ⟨a,ha,low⟩ := P.exists_min_image X (card_pos.mp (pos.trans size))
+  let D := diam (P : Set ℝ²)
+  have lim := count P (Subset.refl P) (X a) (X a+D) (le_add_of_nonneg_right diam_nonneg)
+    (by
+      intro z hz
+      have d : dist z a ≤ D := dist_le_diam_of_mem P.finite_toSet.isBounded hz ha
+      exact ⟨low z hz,by linarith [(abs_le.mp (lip z a)).2]⟩)
+  change D < _ at bad
+  linarith [(lim.2 size)]
+
+/-- Any number of parallel rows, with at most two occupied locally in projection. -/
+theorem local_rows {P : Finset ℝ²} (s : DistancesSeparated P)
+    (X Y : ℝ² → ℝ) (xy : ∀ p q, dist p q ^ 2 = (X p-X q)^2+(Y p-Y q)^2)
+    (size : 5 ≤ P.card)
+    (gap : ∀ p ∈ P, ∀ q ∈ P, Y p ≠ Y q → 20001 ≤ |Y p-Y q|)
+    (few : ∀ B ⊆ P, (∀ p ∈ B, ∀ q ∈ B, |X p-X q| ≤ 100) → (B.image Y).card ≤ 2) :
+    (P.card : ℝ)-1 ≤ diam (P : Set ℝ²) := by
+  classical
+  by_contra! bad
+  have lip (p q) : |X p-X q| ≤ dist p q := by
+    nlinarith only [xy p q,sq_abs (X p-X q),sq_nonneg (Y p-Y q),
+      abs_nonneg (X p-X q),dist_nonneg (x:=p) (y:=q)]
+  obtain ⟨B,sub,num,small,p,hp,q,hq,ne,h⟩ := projected_cluster X lip bad 5 (by decide) size
+  norm_num at small
+  have diff : Y p ≠ Y q := by
+    intro e
+    have t := xy p q
+    rw [e,sub_self,← sq_abs (X p-X q)] at t
+    nlinarith only [t,positive_gap s (sub hp) (sub hq) ne,h,abs_nonneg (X p-X q)]
+  have sb : DistancesSeparated B := fun a b c d ha hb hc hd =>
+    s a b c d (sub ha) (sub hb) (sub hc) (sub hd)
+  have cap := sparse_slab sb xy (by norm_num : (0:ℝ) ≤ 100) small hp hq
+    (by linarith [gap p (sub hp) q (sub hq) diff])
+  have bound := few B sub small
+  omega
 
 /-- Sparse spectrum, with a segment shorter than two. -/
 def H1 : Prop :=
