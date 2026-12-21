@@ -34,7 +34,8 @@
     "exactTargetIffArray": "both directions kernel-replayed in Lean 4.33.1",
     "blockingThirteen": "kernel replayed from the actual projective-plane axioms",
     "balancedTwentyFive": "integer moment equality, 48 lines, and every pencil multiplicity kernel-replayed",
-    "threeOnOneLineFirst_and_Second_and_Third": "kernel replayed in Lean 4.33.1, no axioms"
+    "threeOnOneLineFirst_and_Second_and_Third": "kernel replayed in Lean 4.33.1, no axioms",
+    "balancedKernelEnergy_and_dualPencilVariation": "replayed in Lean 4.33.1 with standard axioms"
   },
   "latin_nets": {
     "abelian_developed_pair": "all 16512 normalized pairs over C6 x C2 excluded as subnets of every plane, allowing arbitrary further squares",
@@ -65,9 +66,28 @@
     "second_signed_population": "excluded: 1694336 selections, 189215354 independently replayed first-stage nodes, 16 further covers and a forbidden maximal four-arc in the last case"
   },
   "pencil_quotient": {
-    "unconditional": "self-dual dimension 65; zero fiber contains exactly the 144 nonradial lines, each of 1716 single-coordinate defects has size 12",
-    "under_H": "all other fibers empty or singleton; pointwise Fourier convolution identity; five-block shortenings zero, six-block dimension at most five",
-    "contradiction": "open"
+    "unconditional": "self-dual dimension 65; zero fiber contains exactly the 144 nonradial lines, each of 1716 single-coordinate defects has size 12; all tuple fibers have constant absolute residues on the 144 nonradial lines, with zero center value for every clipped difference",
+    "under_H": "all other fibers empty or singleton; pointwise Fourier convolution identity; five-block shortenings zero, six-block dimension at most five; a center has at least 30589 classes of reduced cost 39, and at least 61178 weight-39 words in its length-156 puncture",
+    "contradiction": "open",
+    "surviving_witness": "ordinary puncture spectrum pencil-156-witness.json passes every MacWilliams identity with A39=61178"
   },
-  "nonzero_syndrome_pencil_collision": "equivalent balanced word gives four-divisible 48-line family. Internal PBD and external realization remain open"
+  "nonzero_syndrome_pencil_collision": {
+    "aligned_weight_25": "excluded unconditionally across all 94 cubic graphs by independent marking and clique enumeration",
+    "arbitrary_balanced_word": "48-line equivalence; existence without an aligned center open",
+    "internal_only": "explicit witness satisfies all 157 marked traces and eight single-root exterior resolutions"
+  },
+  "balanced_kernel_24": {
+    "line_difference": "present in every plane",
+    "other_dual_shapes": [
+      "16 positive units and 16 negative units",
+      "one positive double, 13 positive and 15 negative units, up to sign",
+      "opposite doubles, 12 positive and 12 negative units"
+    ],
+    "remaining": "all three nontrivial shapes open; binary odd-line supports respectively 32,28,24"
+  },
+  "support_32": {
+    "status": "open",
+    "prefix": "49 surviving signed inputs for projective weight-profile indices 0 to 8",
+    "profile_9": "21609 signed choices, 123 GL(3,3) orbits. Checkpoints/support32 files record completed filters. No assertion that the remaining branches extend."
+  }
 }
