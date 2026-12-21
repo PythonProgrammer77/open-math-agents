@@ -25,18 +25,27 @@ def signed_orbits(w,m,group_elements):
 
 
 if __name__=='__main__':
-    a=argparse.ArgumentParser();a.add_argument('size',type=int);a.add_argument('path',type=Path);a.add_argument('profile',type=int);a.add_argument('--first',type=int,default=0);a.add_argument('--stop',type=int,default=1000000);a.add_argument('--list',action='store_true');args=a.parse_args()
+    a=argparse.ArgumentParser();a.add_argument('size',type=int);a.add_argument('path',type=Path);a.add_argument('profile',type=int);a.add_argument('--first',type=int,default=0);a.add_argument('--stop',type=int,default=1000000);a.add_argument('--list',action='store_true');a.add_argument('--resume',type=Path);args=a.parse_args()
     groups=list(group());assert len(groups)==11232
     w,m,h=next(v for i,v in enumerate(profiles(args.size)) if i==args.profile)
     orbits=signed_orbits(w,m,groups)
     print('profile',args.profile,'sign orbits',len(orbits),'signed mass',sum(k for n,k in orbits),flush=True)
     if not args.list:
         args.path.mkdir(exist_ok=True,parents=True)
+        snapshot=args.resume or Path(__file__).resolve().parent/'Checkpoints'/f'support{args.size}-profile{args.profile}.json'
+        saved=json.loads(snapshot.read_text()) if snapshot.exists() else {}
         for i,(n,k) in enumerate(orbits):
             if not args.first<=i<args.stop:continue
             path=args.path/f'support-{args.size}-profile-{args.profile}-orbit-{i}.json'
             if path.exists():continue
-            b=surviving(w,list(n),False)
-            data=dict(projective_weights=w,group_multiplicities=m,projective_orbit=h,signed_multiplicities=n,signed_orbit=k,patterns=b or [])
+            data=saved.get(str(i))
+            if data is None:
+                b=surviving(w,list(n),False)
+                data=dict(projective_weights=w,group_multiplicities=m,projective_orbit=h,signed_multiplicities=n,signed_orbit=k,patterns=b or [])
+            else:
+                assert tuple(data['projective_weights'])==tuple(w) and tuple(data['group_multiplicities'])==tuple(m)
+                assert data['projective_orbit']==h and tuple(data['signed_multiplicities'])==n and data['signed_orbit']==k
+                assert isinstance(data['patterns'],list)
+            
             tmp=path.with_suffix('.tmp');tmp.write_text(json.dumps(data,separators=(',',':'))+'\n');tmp.replace(path)
-            print('orbit',i,'mass',k,'patterns',len(b or []),flush=True)
+            print('orbit',i,'mass',k,'patterns',len(data['patterns']),flush=True)
