@@ -39,3 +39,15 @@ Allowing the complete spectrum to change, the archived packing spectrum has 3695
     python3 RepairPairPopulations.py
 
 The last command uses python-flint for exact rational linear algebra. A three-design with these parameters is impossible because its triple multiplicity would be 833651241280/31. The unsigned three-point shortening identity alone cancels that triple term, so further labeled relations would be needed to force such a design.
+
+## Why the three-point equations do not force a three-design
+
+For every fixed pair, the 155 triple multiplicities sum to 38λ. Their mean is 26,891,975,525 + 5/31. Thus every pair must have at least two different multiplicities among its possible third points. To test whether this is impossible, retain all signs at three distinguished positions, retain the syndrome, and retain ordinary weight on the other 154. Extend the line span by its syndrome coordinate with the negative dot product there. This gives a self-dual space of dimension 79 on 158 positions. The Fourier equation on the four distinguished symbols uses the phase −st+∑xⱼyⱼ and the ternary Krawtchouk transform on the 154 unmarked positions.
+
+Look for changes which preserve **every** two-coordinate projection and all word populations below weight 40. At fixed full weight the per-symbol contrasts (−2,1,1) and (0,1,−1) each sum to zero. Symmetric tensors of these three times give four coordinates indexed by the number of odd factors. Negation leaves two in syndrome zero and four in the two conjugate nonzero syndromes together. The ordinary Fourier equations and the finite length give 2,488 homogeneous rows on 238 unknowns. Independent modular elimination and four integer solutions prove rank exactly 234. The four degree-three components at weight 40 can each change by one while keeping the other three fixed. In particular one direction changes the unsigned triple multiplicity by eight.
+
+These moves can preserve pair sums throughout the same labeled point set: fix three disjoint pairs of points, take their eight transversals, and apply one symmetric tensor solution with alternating sign according to the chosen endpoints. Above any two fixed endpoints the two nonzero changes cancel. Choosing the six points on the same line also preserves the distinction between collinear and noncollinear triples in these pair sums. This is an integer direction of the equalities. Whether nonnegative full tables can move that way depends on their starting coefficients and further geometric data. The forced third-point counts would be determined by their sums on every actual line because the plane incidence matrix is invertible over the rationals. Joint constraints on those line sums are missing. [Four explicit directions and independent verifier](TripleHarmonic.py)
+
+    python3 TripleHarmonic.py
+
+PairMoment.lean additionally kernel-checks the degree-38 arithmetic at all 52 allowed weights, its unsigned pair count, the other two signed constants up to point interchange, and the deduction of the one-quarter incidence rule. The full translation from arbitrary projective-plane axioms to the coding hypotheses is recorded here as mathematics.

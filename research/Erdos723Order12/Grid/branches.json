@@ -31,6 +31,13 @@
       "sign_condition": "For each signed value at each point, exactly a quarter of such words cover any specified second point. Both local sign counts are divisible by four.",
       "archived_coupled_complete_spectrum": "excluded at all placements by total positive incidences modulo four",
       "replacement": "packing spectrum; explicit integer signed flags on all 157 points and 12246 point pairs, with all four projected ordinary neighbor systems. Triple constraints and global realization open."
+    },
+    "three_marked_points": {
+      "rows": 2488,
+      "variables": 238,
+      "rank": 234,
+      "exact_nullity": 4,
+      "status": "four integer Fourier directions with unchanged pair marginals; a non-uniform triple multiplicity is forced by the nonintegral 3-design average. Nonnegative simultaneous labeled extension is open."
     }
   },
   "coordinate_ranks": {
@@ -99,6 +106,9 @@
   "support_32": {
     "status": "open",
     "prefix": "49 surviving signed inputs for projective weight-profile indices 0 to 8",
-    "profile_9": "21609 signed choices, 123 GL(3,3) orbits. Checkpoints/support32 files record completed filters. No assertion that the remaining branches extend."
+    "profile_9": "21609 signed choices, 123 GL(3,3) orbits. Checkpoints/support32 files record completed filters. No assertion that the remaining branches extend.",
+    "profile_9_completed_orbits": 35,
+    "profile_9_completed_signed_mass": 10224,
+    "profile_9_passed_filters": 0
   }
 }
