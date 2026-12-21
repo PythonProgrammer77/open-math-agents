@@ -1,0 +1,96 @@
+overlapping rows identical 14345
+targeted inputs 30940 indices 53489435
+H1 failures 0 [] H2 failures 0 []
+j 3 inputs 30940 sum A 6932740 sum S 6936863 sum C 46205
+S<=budget 0 C>budget 0
+min S-budget 6 n=36186 j=3 M=190 L=15 G=3 A=17 S=18 budget=12 C=2
+min budget-C 4 n=65600 j=3 M=256 L=16 G=4 A=51 S=52 budget=12 C=8
+min S/budget 3/2 n=36186 j=3 M=190 L=15 G=3 A=17 S=18 budget=12 C=2
+max C/budget 11/16 n=119025 j=3 M=344 L=16 G=4 A=77 S=81 budget=16 C=11
+max C 24 n=867773764 j=3 M=29457 L=29 G=4 A=3457 S=3457 budget=761 C=24
+C=budget 0
+j 4 inputs 25480 sum A 6698649 sum S 6701951 sum C 38895
+S<=budget 0 C>budget 0
+min S-budget 15 n=76156 j=4 M=275 L=16 G=4 A=32 S=32 budget=17 C=2
+min budget-C 8 n=65600 j=4 M=256 L=16 G=4 A=51 S=52 budget=16 C=8
+min S/budget 37/21 n=121103 j=4 M=347 L=16 G=4 A=37 S=37 budget=21 C=3
+max C/budget 11/21 n=119025 j=4 M=344 L=16 G=4 A=77 S=81 budget=21 C=11
+max C 24 n=867773764 j=4 M=29457 L=29 G=4 A=3457 S=3457 budget=1015 C=24
+C=budget 0
+h   hits  first-hit  least-prime-factor-hits
+0 4 4 0
+1 46136 46136 4118
+2 65 65 5
+3 60 60 8
+legacy inputs 249995 indices 83208245
+H1 failures 0 [] H2 failures 0 []
+j 0 inputs 8187 sum A 125636 sum S 125636 sum C 0
+S<=budget 0 C>budget 0
+min S-budget 1 n=6 j=0 M=2 L=2 G=1 A=1 S=1 budget=0 C=0
+j 3 inputs 241808 sum A 15206509 sum S 15238744 sum C 305134
+S<=budget 0 C>budget 0
+min S-budget 1 n=11063 j=3 M=105 L=13 G=3 A=9 S=9 budget=8 C=1
+min budget-C 0 n=10600 j=3 M=102 L=13 G=3 A=20 S=21 budget=7 C=7
+min S/budget 9/8 n=11063 j=3 M=105 L=13 G=3 A=9 S=9 budget=8 C=1
+max C/budget 1 n=10600 j=3 M=102 L=13 G=3 A=20 S=21 budget=7 C=7
+max C 13 n=233289 j=3 M=482 L=17 G=4 A=100 S=100 budget=21 C=13
+C=budget 4
+n=10600 j=3 M=102 L=13 G=3 A=20 S=21 budget=7 C=7
+n=11700 j=3 M=108 L=13 G=3 A=30 S=30 budget=8 C=8
+n=19384 j=3 M=139 L=14 G=3 A=20 S=20 budget=9 C=9
+n=22050 j=3 M=148 L=14 G=3 A=25 S=27 budget=10 C=10
+j 4 inputs 184465 sum A 13021375 sum S 13044214 sum C 233638
+S<=budget 0 C>budget 0
+min S-budget 8 n=77277 j=4 M=277 L=16 G=4 A=25 S=25 budget=17 C=0
+min budget-C 8 n=65600 j=4 M=256 L=16 G=4 A=51 S=52 budget=16 C=8
+min S/budget 25/17 n=77277 j=4 M=277 L=16 G=4 A=25 S=25 budget=17 C=0
+max C/budget 5/9 n=88200 j=4 M=296 L=16 G=4 A=51 S=53 budget=18 C=10
+max C 13 n=233289 j=4 M=482 L=17 G=4 A=100 S=100 budget=28 C=13
+C=budget 0
+h   hits  first-hit  least-prime-factor-hits
+0 52 52 0
+1 304961 304961 32223
+2 121 121 12
+3 183 183 19
+trial division rows 19
+verified n=6 j=0 M=2 L=2 G=1 A=1 S=1 budget=0 C=0
+verified n=8192 j=0 M=90 L=13 G=3 A=16 S=16 budget=0 C=0
+verified n=8193 j=3 M=90 L=13 G=3 A=19 S=19 budget=6 C=4
+   (k,h,t) (1, 1, 64) (3, 1, 120) (30, 1, 960) (90, 1, 360)
+verified n=9804 j=3 M=99 L=13 G=3 A=15 S=15 budget=7 C=2
+   (k,h,t) (1, 0, 99) (24, 1, 768)
+verified n=10600 j=3 M=102 L=13 G=3 A=20 S=21 budget=7 C=7
+   (k,h,t) (2, 1, 84) (20, 1, 640) (30, 1, 960) (32, 1, 1152) (45, 1, 2520) (81, 1, 3888) (100, 1, 800)
+verified n=11063 j=3 M=105 L=13 G=3 A=9 S=9 budget=8 C=1
+   (k,h,t) (49, 1, 2940)
+verified n=11700 j=3 M=108 L=13 G=3 A=30 S=30 budget=8 C=8
+   (k,h,t) (3, 1, 216) (6, 1, 216) (26, 1, 1248) (40, 1, 1600) (60, 1, 1440) (90, 1, 1440) (100, 1, 1600) (108, 1, 216)
+verified n=19384 j=3 M=139 L=14 G=3 A=20 S=20 budget=9 C=9
+   (k,h,t) (2, 1, 96) (3, 1, 300) (12, 1, 576) (32, 1, 1536) (36, 1, 1728) (96, 1, 3840) (108, 1, 3456) (128, 1, 2560) (135, 1, 3240)
+verified n=22050 j=3 M=148 L=14 G=3 A=25 S=27 budget=10 C=10
+   (k,h,t) (1, 1, 144) (21, 1, 1764) (35, 1, 3360) (36, 1, 1728) (49, 1, 5880) (105, 1, 5040) (125, 1, 8000) (135, 1, 4320) (144, 1, 1728) (147, 1, 1764)
+verified n=36186 j=3 M=190 L=15 G=3 A=17 S=18 budget=12 C=2
+   (k,h,t) (30, 1, 1680) (120, 1, 5280)
+verified n=50628 j=3 M=225 L=15 G=3 A=44 S=45 budget=15 C=2
+   (k,h,t) (1, 0, 225) (156, 1, 7488)
+verified n=65535 j=3 M=255 L=15 G=3 A=50 S=50 budget=17 C=0
+verified n=65536 j=3 M=255 L=16 G=4 A=49 S=50 budget=11 C=5
+verified n=65536 j=4 M=255 L=16 G=4 A=49 S=50 budget=15 C=5
+   (k,h,t) (32, 1, 3072) (45, 1, 7560) (48, 1, 4608) (192, 1, 12288) (240, 1, 7680)
+verified n=65600 j=3 M=256 L=16 G=4 A=51 S=52 budget=12 C=8
+verified n=65600 j=4 M=256 L=16 G=4 A=51 S=52 budget=16 C=8
+   (k,h,t) (8, 1, 1024) (60, 1, 4800) (80, 1, 7680) (81, 1, 15876) (153, 1, 24480) (160, 1, 12800) (200, 1, 12800) (256, 1, 1024)
+verified n=76156 j=3 M=275 L=16 G=4 A=32 S=32 budget=12 C=2
+verified n=76156 j=4 M=275 L=16 G=4 A=32 S=32 budget=17 C=2
+   (k,h,t) (5, 1, 960) (164, 1, 13120)
+verified n=77277 j=3 M=277 L=16 G=4 A=25 S=25 budget=12 C=0
+verified n=77277 j=4 M=277 L=16 G=4 A=25 S=25 budget=17 C=0
+verified n=88200 j=3 M=296 L=16 G=4 A=51 S=53 budget=13 C=10
+verified n=88200 j=4 M=296 L=16 G=4 A=51 S=53 budget=18 C=10
+   (k,h,t) (2, 1, 288) (42, 1, 3528) (70, 1, 6720) (72, 1, 6912) (98, 1, 11760) (210, 1, 10080) (250, 1, 16000) (270, 1, 8640) (288, 1, 6912) (294, 1, 3528)
+verified n=119025 j=3 M=344 L=16 G=4 A=77 S=81 budget=16 C=11
+verified n=119025 j=4 M=344 L=16 G=4 A=77 S=81 budget=21 C=11
+   (k,h,t) (12, 1, 1728) (25, 1, 4800) (30, 1, 3600) (54, 1, 7776) (115, 1, 20240) (120, 1, 14400) (138, 1, 18216) (225, 1, 21600) (270, 1, 21600) (340, 1, 10880) (343, 1, 8232)
+verified n=121103 j=3 M=347 L=16 G=4 A=37 S=37 budget=16 C=3
+verified n=121103 j=4 M=347 L=16 G=4 A=37 S=37 budget=21 C=3
+   (k,h,t) (51, 1, 9792) (98, 1, 21168) (215, 1, 36120)

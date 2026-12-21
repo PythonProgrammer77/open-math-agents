@@ -1,0 +1,8 @@
+Through 8192 last excess 8125. In upper half min(b_j-C_j)=-4 at 4846 with j=2, C=7, b=3.
+Through 16384 last excess 15876. In upper half min(b_j-C_j)=-3 at 11700 with j=2, C=8, b=5.
+Through 32768 last excess 26912. In upper half min(b_j-C_j)=-3 at 19384 with j=2, C=9, b=6.
+Through 65536 last excess 26912. In upper half min(b_j-C_j)=0 at 36603 with j=2, C=8, b=8.
+Through 100000 last excess 88200. In upper half min(b_j-C_j)=-1 at 77536 with j=2, C=9, b=8.
+Through 250000 last excess 119025. In upper half min(b_j-C_j)=1 at 130500 with j=2, C=10, b=11.
+Through 500000 last excess 119025. In upper half min(b_j-C_j)=2 at 298116 with j=2, C=13, b=15.
+Through 1000000 last excess 119025. In upper half min(b_j-C_j)=6 at 551250 with j=2, C=13, b=19.

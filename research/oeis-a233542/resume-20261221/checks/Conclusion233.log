@@ -1,0 +1,2 @@
+'Sun233.zero_level' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sun233.from_tail' depends on axioms: [propext, Classical.choice, Quot.sound]

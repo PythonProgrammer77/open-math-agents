@@ -1,0 +1,2 @@
+check times: lint=0.21 prepare=0.10 stage=0.44 build=9.21 lean=3.99 audit=0.06 total=14.00
+ACCEPTED: kernel accepted; axioms within propext, Classical.choice, Quot.sound

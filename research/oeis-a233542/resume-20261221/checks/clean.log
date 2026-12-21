@@ -1,0 +1,44 @@
+Lean (version 4.33.1, x86_64-unknown-linux-gnu, commit 819816b2e0a3bf405af45ae5c7af2491d8f5bee6, Release)
+Checking OMAStatements/S_oeis_a233542
+OMAStatements/S_oeis_a233542.lean:20:8: warning: declaration uses `sorry`
+Checking Entries
+Checking Trial
+Checking Arithmetic233
+Checking OMAReductions/R_oeis_a233542_R3
+Checking OMAReductions/R_oeis_a233542_R2
+'Sun233.congruences' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sun233.gcd_remainder' depends on axioms: [propext, Quot.sound]
+'Sun233.inverse_constraint' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sun233.gap_square' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sun233.twin_square' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking CertTest
+Checking Variable233
+Checking Family233
+Checking Trace233
+'Sun233.variable_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sun233.trace_prime' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sun233.unbounded_defects' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking Checks0
+Checking Checks1
+Checking Checks2
+Checking Sound
+Checking Choices233
+'Sun233.choices' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking Checks3
+Checking Checks4
+Checking Checks5
+Checking Explicit233
+'Sun233.certified_prime' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking Verified
+Checking Table233
+'Sun.verified' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sun233.tableGood' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking Conclusion233
+Checking Many233
+Checking Equivalent233
+'Sun233.many_examples' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sun233.zero_level' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sun233.from_tail' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sun233.Coupled.exact_R2' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sun233.Coupled.exact_R3' depends on axioms: [propext, Classical.choice, Quot.sound]
+All proof modules checked.

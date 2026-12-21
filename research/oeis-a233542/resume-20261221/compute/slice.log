@@ -1,0 +1,45 @@
+inputs 217232 indices 79270233 nmin 32769 nmax 250000
+Failures    A=0 0 S<=b 0 T>b 0
+sum sq 0
+sum twin 27506
+sum T 1010639
+sum A 14463106
+sum S 15473745
+sum dup 181071
+sum dupP 36554
+sum dupT 2809
+sum dupPhi 4204667
+sum squareProduct 274198
+family  cases  min(A)@n  min(S/b)@n  max(T/b)@n  min(A/b)@n
+all 217232 17@36186 23/14@46052 12/13@42286 17/12@36186
+legacy 217232 17@36186 23/14@46052 12/13@42286 17/12@36186
+2^15..2^18 217232 17@36186 23/14@46052 12/13@42286 17/12@36186
+extremal rows
+min S-b 9 36186 legacy A 17 S 21 T 4 b 12
+min b-T 1 34889 legacy A 33 S 44 T 11 b 12
+min A 17 36186 legacy A 17 S 21 T 4 b 12
+min A/b 17/12 36186 legacy A 17 S 21 T 4 b 12
+min S/b 23/14 46052 legacy A 23 S 23 T 0 b 14
+max T/b 12/13 42286 legacy A 36 S 48 T 12 b 13
+max T/A 9/25 48707 legacy A 25 S 34 T 9 b 14
+max Tcube/A 33/17 36186 legacy A 17 S 21 T 4 b 12
+max twin 4 34420 legacy A 45 S 50 T 5 b 12
+max squareProduct 13 233289 legacy A 100 S 102 T 2 b 28
+max dupT 3 57800 legacy A 53 S 64 T 11 b 16
+max dupP 5 107545 legacy A 74 S 79 T 5 b 20
+max dup 13 226525 legacy A 84 S 90 T 6 b 27
+max maxPhiMult 12 78376 legacy A 55 S 58 T 3 b 17
+max dupPhi/M 67/240 58081 legacy A 53 S 58 T 5 b 16
+max noncoprime/A 14/15 60900 legacy A 45 S 49 T 4 b 16
+variable window   #T>b  #T>=A   peak(T/b)@n  min((A+T)/b)@n
+T101 0 0 4/12@34420 19/13@38192
+T105 0 0 4/12@34420 19/13@38192
+T110 0 0 5/12@34420 19/13@38192
+T125 0 0 8/14@49778 20/13@38192
+T150 0 0 9/12@37572 19/12@36186
+T 0 0 12/13@42286 23/14@46052
+T300 18 0 16/12@36760 32/18@90857
+T400 196 0 17/12@34306 33/18@90857
+T800 7052 0 23/12@34306 47/24@167541
+T1600 51959 3 29/12@34212 39/18@90857
+Tcube 217188 6021 53/14@46565 44/14@46052

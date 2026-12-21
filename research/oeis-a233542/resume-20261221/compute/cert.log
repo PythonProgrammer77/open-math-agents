@@ -1,0 +1,72 @@
+n=32810 A=27 S=35 T=8 b=12 CubeS=62 CubeT=35 InteriorCubeS=62 InteriorCubeT=35
+n=33016 A=44 S=50 T=6 b=12 CubeS=76 CubeT=32 InteriorCubeS=75 InteriorCubeT=31
+n=33709 A=34 S=38 T=4 b=12 CubeS=71 CubeT=37 InteriorCubeS=70 InteriorCubeT=36
+n=34862 A=31 S=36 T=5 b=12 CubeS=74 CubeT=43 InteriorCubeS=74 InteriorCubeT=43
+  (k,p,q) q<3p: (60, 3359, 3361) (134, 7877, 9283) (7, 977, 1447) (28, 1777, 2927) (182, 2447, 4177) (98, 4357, 11699) (126, 3643, 10733)
+n=34889 A=33 S=44 T=11 b=12 CubeS=64 CubeT=31 InteriorCubeS=63 InteriorCubeT=31
+  (k,p,q) q<3p: (38, 4051, 4517) (127, 8779, 11549) (169, 7207, 9833) (175, 5407, 7457) (25, 2473, 3463) (128, 9151, 13249) (182, 3391, 5441) (185, 2269, 3851) (137, 7717, 13907) (167, 5791, 11489) (87, 5167, 10289) (173, 5167, 11057)
+n=34923 A=39 S=45 T=6 b=12 CubeS=74 CubeT=35 InteriorCubeS=74 InteriorCubeT=35
+n=34973 A=32 S=37 T=5 b=12 CubeS=61 CubeT=29 InteriorCubeS=61 InteriorCubeT=29
+n=35537 A=41 S=50 T=9 b=12 CubeS=70 CubeT=29 InteriorCubeS=70 InteriorCubeT=29
+  (k,p,q) q<3p: (148, 11071, 13121) (150, 8081, 9679) (171, 6569, 8839) (46, 4799, 6673) (84, 6073, 8951) (59, 6053, 9059) (83, 7393, 13183) (100, 7253, 14083) (186, 2297, 4567) (2, 179, 397) (40, 3121, 6959) (151, 7741, 18539) (67, 5323, 12893)
+n=35713 A=37 S=45 T=8 b=12 CubeS=66 CubeT=29 InteriorCubeS=65 InteriorCubeT=29
+n=36122 A=30 S=37 T=7 b=12 CubeS=61 CubeT=31 InteriorCubeS=61 InteriorCubeT=31
+n=36186 A=17 S=21 T=4 b=12 CubeS=50 CubeT=33 InteriorCubeS=49 InteriorCubeT=32
+  (k,p,q) q<3p: (120, 5279, 5281) (76, 5557, 5987) (4, 251, 461) (149, 11131, 22157) (119, 9871, 20369) (112, 5233, 12143) (108, 3607, 8537) (1, 103, 281)
+n=36481 A=35 S=42 T=7 b=12 CubeS=66 CubeT=31 InteriorCubeS=66 InteriorCubeT=31
+n=37033 A=44 S=53 T=9 b=12 CubeS=77 CubeT=33 InteriorCubeS=77 InteriorCubeT=33
+n=37487 A=35 S=40 T=5 b=12 CubeS=70 CubeT=35 InteriorCubeS=70 InteriorCubeT=35
+n=37825 A=42 S=47 T=5 b=12 CubeS=76 CubeT=34 InteriorCubeS=76 InteriorCubeT=34
+n=37830 A=43 S=49 T=6 b=12 CubeS=80 CubeT=37 InteriorCubeS=79 InteriorCubeT=36
+n=38236 A=33 S=41 T=8 b=13 CubeS=65 CubeT=32 InteriorCubeS=65 InteriorCubeT=32
+  (k,p,q) q<3p: (81, 9719, 9721) (88, 5279, 5281) (192, 2687, 2689) (11, 1319, 1321) (119, 11699, 12421) (10, 619, 701) (150, 5407, 7457) (8, 491, 829) (7, 677, 1579) (46, 1831, 4457)
+n=38573 A=36 S=44 T=8 b=13 CubeS=69 CubeT=33 InteriorCubeS=69 InteriorCubeT=33
+n=39208 A=35 S=46 T=11 b=13 CubeS=67 CubeT=32 InteriorCubeS=66 InteriorCubeT=32
+n=39677 A=35 S=45 T=10 b=13 CubeS=67 CubeT=32 InteriorCubeS=66 InteriorCubeT=32
+n=39884 A=46 S=55 T=9 b=13 CubeS=81 CubeT=35 InteriorCubeS=81 InteriorCubeT=35
+n=39987 A=31 S=40 T=9 b=13 CubeS=60 CubeT=29 InteriorCubeS=59 InteriorCubeT=29
+n=41187 A=39 S=44 T=5 b=13 CubeS=73 CubeT=34 InteriorCubeS=72 InteriorCubeT=33
+n=41632 A=40 S=48 T=8 b=13 CubeS=75 CubeT=35 InteriorCubeS=74 InteriorCubeT=35
+n=41663 A=42 S=48 T=6 b=13 CubeS=75 CubeT=33 InteriorCubeS=74 InteriorCubeT=33
+n=42169 A=42 S=51 T=9 b=13 CubeS=73 CubeT=31 InteriorCubeS=73 InteriorCubeT=31
+n=42410 A=36 S=43 T=7 b=13 CubeS=79 CubeT=43 InteriorCubeS=78 InteriorCubeT=43
+  (k,p,q) q<3p: (79, 13499, 14149) (202, 3391, 4289) (71, 12073, 15383) (170, 6221, 8059) (205, 2447, 3217) (47, 7523, 9901) (32, 2551, 4153) (101, 11941, 26339) (157, 13249, 32831) (30, 1087, 3137)
+n=42480 A=35 S=44 T=9 b=13 CubeS=71 CubeT=36 InteriorCubeS=71 InteriorCubeT=36
+n=44732 A=35 S=44 T=9 b=14 CubeS=77 CubeT=42 InteriorCubeS=77 InteriorCubeT=42
+n=45060 A=46 S=57 T=11 b=14 CubeS=86 CubeT=40 InteriorCubeS=86 InteriorCubeT=40
+n=46052 A=23 S=23 T=0 b=14 CubeS=44 CubeT=21 InteriorCubeS=43 InteriorCubeT=21
+  (k,p,q) q<3p: (203, 8737, 18143) (69, 7219, 17189) (206, 3803, 9901)
+n=49432 A=39 S=46 T=7 b=14 CubeS=78 CubeT=39 InteriorCubeS=77 InteriorCubeT=38
+n=62486 A=49 S=58 T=9 b=16 CubeS=87 CubeT=38 InteriorCubeS=87 InteriorCubeT=38
+n=76444 A=56 S=63 T=7 b=17 CubeS=99 CubeT=43 InteriorCubeS=99 InteriorCubeT=43
+n=107545 A=74 S=79 T=5 b=20 CubeS=120 CubeT=46 InteriorCubeS=119 InteriorCubeT=46
+  (k,p,q) q<3p: (209, 26881, 29759) (105, 12569, 14551) (305, 12889, 19991) (302, 16363, 27773) (182, 18367, 35393) (37, 4337, 9199) (46, 5591, 12569)
+independent rows 35
+All critical ratio = 12893/5323 (2.4221303776066128) at 35537
+  k=148  p=11071  q=13121  ratio=13121/11071  F=145262591
+  k=150  p= 8081  q= 9679  ratio=9679/8081  F=78215999
+  k=171  p= 6569  q= 8839  ratio=8839/6569  F=58063391
+  k= 46  p= 4799  q= 6673  ratio=6673/4799  F=32023727
+  k= 84  p= 6073  q= 8951  ratio=8951/6073  F=54359423
+  k= 59  p= 6053  q= 9059  ratio=9059/6053  F=54834127
+  k= 83  p= 7393  q=13183  ratio=13183/7393  F=97461919
+  k=100  p= 7253  q=14083  ratio=14083/7253  F=102143999
+  k=186  p= 2297  q= 4567  ratio=4567/2297  F=10490399
+  k=  2  p=  179  q=  397  ratio=397/179  F=71063
+  k= 40  p= 3121  q= 6959  ratio=6959/3121  F=21719039
+  k=151  p= 7741  q=18539  ratio=18539/7741  F=143510399
+  k= 67  p= 5323  q=12893  ratio=12893/5323  F=68629439
+Interior critical ratio = 12893/5323 (2.4221303776066128) at 35537
+  k=148  p=11071  q=13121  ratio=13121/11071  F=145262591
+  k=150  p= 8081  q= 9679  ratio=9679/8081  F=78215999
+  k=171  p= 6569  q= 8839  ratio=8839/6569  F=58063391
+  k= 46  p= 4799  q= 6673  ratio=6673/4799  F=32023727
+  k= 84  p= 6073  q= 8951  ratio=8951/6073  F=54359423
+  k= 59  p= 6053  q= 9059  ratio=9059/6053  F=54834127
+  k= 83  p= 7393  q=13183  ratio=13183/7393  F=97461919
+  k=100  p= 7253  q=14083  ratio=14083/7253  F=102143999
+  k=186  p= 2297  q= 4567  ratio=4567/2297  F=10490399
+  k=  2  p=  179  q=  397  ratio=397/179  F=71063
+  k= 40  p= 3121  q= 6959  ratio=6959/3121  F=21719039
+  k=151  p= 7741  q=18539  ratio=18539/7741  F=143510399
+  k= 67  p= 5323  q=12893  ratio=12893/5323  F=68629439

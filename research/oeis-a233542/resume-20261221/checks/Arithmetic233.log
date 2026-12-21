@@ -1,0 +1,5 @@
+'Sun233.congruences' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sun233.gcd_remainder' depends on axioms: [propext, Quot.sound]
+'Sun233.inverse_constraint' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sun233.gap_square' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sun233.twin_square' depends on axioms: [propext, Classical.choice, Quot.sound]

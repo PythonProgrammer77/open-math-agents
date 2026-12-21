@@ -1,0 +1,36 @@
+Lean (version 4.33.1, x86_64-unknown-linux-gnu, commit 819816b2e0a3bf405af45ae5c7af2491d8f5bee6, Release)
+Checking OMAStatements/S_oeis_a233542
+OMAStatements/S_oeis_a233542.lean:20:8: warning: declaration uses `sorry`
+Checking Entries
+Checking Trial
+Checking OMAReductions/R_oeis_a233542_R2
+Checking CertTest
+Checking Local
+Checking Consequence
+'Sun.fixed_modulus' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sun.factor_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sun.rough_count_explicit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sun.shifted_prime_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sun.infinitely_many_shifted_primes' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking Checks0
+Checking Checks1
+Checking Checks2
+Checking Sound
+Checking MersenneFamily
+MersenneFamily.lean:87:8: warning: exponent 2211 exceeds the threshold 256, exponentiation operation was not evaluated, use `set_option exponentiation.threshold <num>` to set a new threshold
+'Sun.mersenne_family' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sun.mersenne_many' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sun.large_inputs' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking Checks3
+Checking Checks4
+Checking Checks5
+Checking SingleFile
+'OMA.solution' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking Verified
+'Sun.verified' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking Conclusion
+'OMA.R_oeis_a233542_R2.split_survivor' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OMA.R_oeis_a233542_R2.main' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sun.initial' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sun.conditional' depends on axioms: [propext, Classical.choice, Quot.sound]
+All proof modules checked.
