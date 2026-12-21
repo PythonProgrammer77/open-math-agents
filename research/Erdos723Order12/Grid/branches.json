@@ -23,7 +23,15 @@
   },
   "sparse_below_40": {
     "H": "open",
-    "not_H": "open"
+    "not_H": "open",
+    "conditional_two_design": {
+      "block_count": 1722147958960,
+      "replication": 438763811200,
+      "pair_multiplicity": 109690952800,
+      "sign_condition": "For each signed value at each point, exactly a quarter of such words cover any specified second point. Both local sign counts are divisible by four.",
+      "archived_coupled_complete_spectrum": "excluded at all placements by total positive incidences modulo four",
+      "replacement": "packing spectrum; explicit integer signed flags on all 157 points and 12246 point pairs, with all four projected ordinary neighbor systems. Triple constraints and global realization open."
+    }
   },
   "coordinate_ranks": {
     "prior_all_genus_witness": "excluded by a universal two-element square inequality",
@@ -36,7 +44,8 @@
     "balancedTwentyFive": "integer moment equality, 48 lines, and every pencil multiplicity kernel-replayed",
     "threeOnOneLineFirst_and_Second_and_Third": "kernel replayed in Lean 4.33.1, no axioms",
     "balancedKernelEnergy_and_dualPencilVariation": "replayed in Lean 4.33.1 with standard axioms",
-    "centerMoveSyndrome_and_centerMoveInvolution": "the integer lift exchanges point values, preserves ternary syndrome, and squares to the identity"
+    "centerMoveSyndrome_and_centerMoveInvolution": "the integer lift exchanges point values, preserves ternary syndrome, and squares to the identity",
+    "pair_moment": "degree 39 coefficient check across all 53 weights, sparse constant, and algebraic integrality consequence independently kernel-replayed"
   },
   "latin_nets": {
     "abelian_developed_pair": "all 16512 normalized pairs over C6 x C2 excluded as subnets of every plane, allowing arbitrary further squares",
