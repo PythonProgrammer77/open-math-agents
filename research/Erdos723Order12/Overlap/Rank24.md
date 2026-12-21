@@ -6,7 +6,7 @@ PythonProgrammer77, 21 December 2026. The certificate below concerns the inciden
 
 No Steiner triple system on 27 points with ternary block-incidence rank 24 has a family of parallel classes in which every pair of disjoint blocks occurs exactly once. Consequently, if a maximal degree-three arc occurs in a projective plane of order twelve, its triple system has ternary rank at least 25. The rank-23 case uses Tomar's previous affine-case exclusion.
 
-The proof for rank 24 uses an exhaustive enumeration with integer certificates. The source that discovers the certificates, the separate verifier, and the recipe to regenerate all certificate bytes are supplied. This exhaustive part is checked by ordinary programs. The geometric implication giving the partition into nine secants and the exact cover of disjoint pairs is kernel-checked in [ArcClassCover.lean](../ArcClassCover.lean). The full finite exclusion remains outside Lean.
+The proof for rank 24 uses an exhaustive enumeration with integer certificates. The source that discovers the certificates, the separate verifier, and the certificate bytes are supplied. This exhaustive part is checked by ordinary programs. The geometric implication giving the partition into nine secants and the exact cover of disjoint pairs is kernel-checked in [ArcClassCover.lean](../ArcClassCover.lean). The full finite exclusion remains outside Lean.
 
 ## Reduction to twelve Latin squares
 
@@ -32,23 +32,33 @@ One type of certificate chooses marked blocks and retains all disjoint pairs inc
 
 The other type first deletes classes. For a fixed root block the 80 blocks disjoint from it must be partitioned by the other eight members of the selected classes through it. A certificate can refute this residual problem with one class fixed, excluding the class from any global solution. Every deletion in a batch is checked against the live set at the start of the batch. A final residual contradiction, or a final projected tree with the remaining classes, finishes the proof. All integers in the certificate streams are little-endian unsigned two-byte words. The checker regenerates the Steiner blocks from signed equations, checks the Steiner pair axiom and enumerates the required parallel classes itself. It uses elementary lists of compatible choices, while the search uses dancing links.
 
-The archive contains one certificate for every representative indexed from 1 through 2,624. Replay visits 32,660,469 branching nodes. Its SHA-256 is `06216ca0a735145f73f0d8d948765b893bd285fa857bfee8a2c5bbce9e8d3164`. The affine design, index zero, is excluded separately by [Tomar, Theorem 5.3](https://hexagonmath.org/pdf/2611.00389v1). A bounded search on that design gave no independent refutation here. Song checked a sample of rank-24 systems, including systems for which every individual residual problem is feasible. The entire-rank exclusion uses compatibility across blocks. [Song](https://hexagonmath.org/pdf/2612.00401v1)
+The public repository stores the archive in 221 consecutive parts. Reassemble it with the command below. The archive contains one certificate for every representative indexed from 1 through 2,624. Replay visits 32,660,469 branching nodes. Its SHA-256 is `06216ca0a735145f73f0d8d948765b893bd285fa857bfee8a2c5bbce9e8d3164`. The affine design, index zero, is excluded separately by [Tomar, Theorem 5.3](https://hexagonmath.org/pdf/2611.00389v1). A bounded search on that design gave no independent refutation here. Song checked a sample of rank-24 systems, including systems for which every individual residual problem is feasible. The entire-rank exclusion uses compatibility across blocks. [Song](https://hexagonmath.org/pdf/2612.00401v1)
 
 ## Reproduction
 
-The following regeneration is self-contained. It uses Python 3 and a C++20 compiler. On the recorded run the independent verifier reported 2,624 representatives and 32,660,469 branching nodes. Different search budgets or tie-breaking may produce other equally valid certificates.
+Run in this directory with Python 3, a C++20 compiler and tar with xz support.
 
 ```sh
+cat rank24-parts/[0-9][0-9][0-9] > rank24-certificates.tar.xz
 python3 FiberDesigns.py
 python3 FiberAudit.py fiber-designs.txt
+sha256sum rank24-certificates.tar.xz
+mkdir -p replay
+tar -xJf rank24-certificates.tar.xz -C replay
+c++ -O2 -std=c++20 VerifyClassCover.cpp -o replay/verify
+replay/verify fiber-designs.txt replay 1 2625
+```
+
+To regenerate the certificates, use an empty output directory and the following commands. Search budgets affect speed and which available proof is written. The independent verifier accepts a result only when it replays all alternatives.
+
+```sh
 mkdir -p regenerate
 c++ -O3 -std=c++20 ClassCover.cpp -o regenerate/search
 c++ -O3 -std=c++20 PruneCover.cpp -o regenerate/prune
-c++ -O2 -std=c++20 VerifyClassCover.cpp -o regenerate/verify
 regenerate/search fiber-designs.txt regenerate 1 2625 0
 regenerate/prune fiber-designs.txt regenerate 1 2625 0
 regenerate/prune fiber-designs.txt regenerate 1 2625 1
-regenerate/verify fiber-designs.txt regenerate 1 2625
+replay/verify fiber-designs.txt regenerate 1 2625
 ```
 
 ## Relation to three simultaneous words
