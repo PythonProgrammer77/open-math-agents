@@ -7,10 +7,10 @@ int main(int argc,char** argv){
     if(argc!=5&&argc!=6)return 2;
     ifstream masks(argv[1]);string line;
     for(int i=0;i<=stoi(argv[2]);i++)need(bool(getline(masks,line)),"bad system ID");
-    istringstream fields(line);int ignored;for(int i=0;i<5;i++)fields>>ignored;
+    istringstream fields(line);int ignored;for(int i=0;i<metadataCount;i++)fields>>ignored;
     Input d;for(auto& b:d.block)fields>>b;
-    for(unsigned p=0;p<30;p++)for(unsigned b=0;b<127;b++)if(d.block[b]>>p&1)d.on[p].push_back(b);
-    Row buf;d.enumerate((1u<<30)-1,buf);
+    for(unsigned p=0;p<pointCount;p++)for(unsigned b=0;b<blockCount;b++)if(d.block[b]>>p&1)d.on[p].push_back(b);
+    Row buf;d.enumerate((1u<<pointCount)-1,buf);
     vector<Row> all(d.pencils.begin(),d.pencils.end());vector<char> alive(all.size(),1);
     if(argc==6){
         ifstream initial(argv[5],ios::binary);vector<char> admitted((istreambuf_iterator<char>(initial)),{});
@@ -19,8 +19,8 @@ int main(int argc,char** argv){
     ifstream cert(argv[3],ios::binary);need(bool(cert),"missing deletion file");
     uint64_t nodes=0;int batches=0,removed=0;
     while(cert.peek()!=EOF){
-        unsigned root=read16(cert),n=read16(cert);need(root<127&&n>0,"invalid deletion batch");
-        Replay r;r.columns.resize(127);vector<unsigned> projected(all.size(),~0u),discard;
+        unsigned root=read16(cert),n=read16(cert);need(root<blockCount&&n>0,"invalid deletion batch");
+        Replay r;r.columns.resize(blockCount);vector<unsigned> projected(all.size(),~0u),discard;
         for(unsigned j=0;j<all.size();j++)if(alive[j]&&binary_search(all[j].begin(),all[j].end(),root)){
             Row v;for(unsigned z:all[j])if(z!=root)v.push_back(z);
             projected[j]=r.rows.size();for(unsigned a:v)r.columns[a].push_back(r.rows.size());
@@ -30,10 +30,10 @@ int main(int argc,char** argv){
             unsigned id=read16(cert),len=read16(cert);len+=65536*read16(cert);
             need(id<all.size()&&projected[id]!=~0u,"invalid forced candidate");
             r.words.clear();r.pos=0;for(unsigned h=0;h<len;h++)r.words.push_back(read16(cert));
-            r.used.assign(127,false);for(unsigned z=0;z<127;z++)if(d.block[z]&d.block[root])r.used[z]=true;
+            r.used.assign(blockCount,false);for(unsigned z=0;z<blockCount;z++)if(d.block[z]&d.block[root])r.used[z]=true;
             for(unsigned z:r.rows[projected[id]])r.used[z]=true;
             r.forbidden.assign(r.rows.size(),false);
-            for(unsigned z=0;z<127;z++)if(r.used[z])for(auto j:r.columns[z])r.forbidden[j]=true;
+            for(unsigned z=0;z<blockCount;z++)if(r.used[z])for(auto j:r.columns[z])r.forbidden[j]=true;
             r.check(count(r.used.begin(),r.used.end(),true));need(r.pos==len,"trailing pivots");
             nodes+=len;discard.push_back(id);
         }

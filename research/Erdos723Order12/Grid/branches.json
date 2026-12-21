@@ -32,7 +32,9 @@
   },
   "lean_reductions": {
     "exactTargetIffArray": "both directions kernel-replayed in Lean 4.33.1",
-    "threeOnOneLineFirst_and_Second": "kernel replayed in Lean 4.33.1, no axioms"
+    "blockingThirteen": "kernel replayed from the actual projective-plane axioms",
+    "balancedTwentyFive": "integer moment equality, 48 lines, and every pencil multiplicity kernel-replayed",
+    "threeOnOneLineFirst_and_Second_and_Third": "kernel replayed in Lean 4.33.1, no axioms"
   },
   "latin_nets": {
     "abelian_developed_pair": "all 16512 normalized pairs over C6 x C2 excluded as subnets of every plane, allowing arbitrary further squares",
@@ -40,7 +42,7 @@
     "group_developed_pair": "all five groups of order twelve covered, 26688 normalized maps over all five groups, 84 explicit relabeling orbits; arbitrary completion excluded"
   },
   "generalized_weight_interval": [
-    31,
+    32,
     46
   ],
   "triangle_charts": {
@@ -60,11 +62,12 @@
   },
   "support_31": {
     "first_signed_population": "excluded across 1374 ordinary incidence isomorphism classes",
-    "second_signed_population": "open, 232 point-signature orbits reduced to 298 gauge packets"
+    "second_signed_population": "excluded: 1694336 selections, 189215354 independently replayed first-stage nodes, 16 further covers and a forbidden maximal four-arc in the last case"
   },
   "pencil_quotient": {
     "unconditional": "self-dual dimension 65; zero fiber contains exactly the 144 nonradial lines, each of 1716 single-coordinate defects has size 12",
     "under_H": "all other fibers empty or singleton; pointwise Fourier convolution identity; five-block shortenings zero, six-block dimension at most five",
     "contradiction": "open"
-  }
+  },
+  "nonzero_syndrome_pencil_collision": "equivalent balanced word gives four-divisible 48-line family. Internal PBD and external realization remain open"
 }

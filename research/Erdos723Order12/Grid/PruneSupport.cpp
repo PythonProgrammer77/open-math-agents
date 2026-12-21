@@ -29,7 +29,7 @@ struct PencilTest {
     vector<int> solution;
     vector<uint16_t> tree;
     PencilTest(const Boundary30& d,int root,const vector<char>& alive){
-        for(int k=0;k<127;k++)if(!(d.block[root]&d.block[k]))partners.push_back(k);
+        for(int k=0;k<blockCount;k++)if(!(d.block[root]&d.block[k]))partners.push_back(k);
         for(size_t j=0;j<alive.size();j++)if(alive[j]){
             auto& r=d.partitions[j];if(!binary_search(r.begin(),r.end(),root))continue;
             parts.push_back(j);edges.emplace_back();
@@ -37,7 +37,7 @@ struct PencilTest {
         }
     }
     int query(int forced,int budget){
-        array<int,127> ix{};ix.fill(-1);
+        array<int,blockCount> ix{};ix.fill(-1);
         if(forced>=0)for(int b:edges[forced])ix[b]=-2;
         vector<int> back;for(int b:partners)if(ix[b]==-1){ix[b]=back.size();back.push_back(b);}
         Resolution solver(back.size(),budget);vector<int> row;
@@ -60,8 +60,8 @@ int main(int argc,char** argv){
     if(argc!=5&&argc!=6)return 2;
     ifstream in(argv[1]);int index=stoi(argv[3]),lim=stoi(argv[4]);string line;
     for(int j=0;j<=index;j++)if(!getline(in,line))return 2;
-    istringstream s(line);int ignored;for(int j=0;j<5;j++)s>>ignored;
-    array<uint32_t,127> masks;for(auto& b:masks)s>>b;
+    istringstream s(line);int ignored;for(int j=0;j<metadataCount;j++)s>>ignored;
+    array<uint32_t,blockCount> masks;for(auto& b:masks)s>>b;
     Boundary30 d(masks);vector<char> alive(d.partitions.size(),1);
     if(argc==6){
         ifstream initial(argv[5],ios::binary);
@@ -73,8 +73,8 @@ int main(int argc,char** argv){
     filesystem::path dest=argv[2];auto tmp=dest.string()+".new";
     ofstream out(tmp,ios::binary);
     for(int pass=0;pass<5;pass++){
-        vector<int> ord(127);iota(ord.begin(),ord.end(),0);
-        array<int,127> small{},deg{};
+        vector<int> ord(blockCount);iota(ord.begin(),ord.end(),0);
+        array<int,blockCount> small{},deg{};
         for(size_t j=0;j<alive.size();j++)if(alive[j])for(int b:d.partitions[j]){
             if(d.partitions[j].size()<=9)small[b]++;deg[b]++;
         }
@@ -112,11 +112,11 @@ int main(int argc,char** argv){
     vector<vector<int>> residual;for(size_t j=0;j<alive.size();j++)if(alive[j])residual.push_back(d.partitions[j]);
     d.partitions=move(residual);d.small.fill(0);d.degree.fill(0);
     for(auto& row:d.partitions)for(int b:row){d.degree[b]++;if(row.size()<=9)d.small[b]++;}
-    vector<int> order(127);iota(order.begin(),order.end(),0);
+    vector<int> order(blockCount);iota(order.begin(),order.end(),0);
     stable_sort(order.begin(),order.end(),[&](int a,int b){
         return make_tuple(-popcount(masks[a]),d.small[a],d.degree[a])<make_tuple(-popcount(masks[b]),d.small[b],d.degree[b]);});
     for(int p=0;p<24;p++)for(int k:{2,3,4,6,9,16}){
-        vector<int> roots{order[0]};for(int i=0;i<k-1;i++)roots.push_back(order[1+(p*5+i)%126]);
+        vector<int> roots{order[0]};for(int i=0;i<k-1;i++)roots.push_back(order[1+(p*5+i)%(blockCount-1)]);
         if(project(d,roots,50000,dest.string()+".terminal")){
             cout<<"exclusion after certified deletions"<<endl;return 0;
         }

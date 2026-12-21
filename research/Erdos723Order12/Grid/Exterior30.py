@@ -7,18 +7,19 @@ import json
 import sys
 HERE=Path(__file__).resolve().parent
 
-def geometry(blocks):
+def geometry(blocks,n=30):
     blocks=[frozenset(b) for b in blocks]
-    assert Counter(map(len,blocks))=={2:27,3:64,4:36}
-    assert Counter(p for b in blocks for p in b)==Counter({p:13 for p in range(30)})
-    assert Counter(tuple(sorted(p)) for b in blocks for p in combinations(b,2))==Counter(combinations(range(30),2))
+    assert n in (30,31)
+    assert Counter(map(len,blocks))==({2:27,3:64,4:36} if n==30 else {2:24,3:61,4:43})
+    assert Counter(p for b in blocks for p in b)==Counter({p:13 for p in range(n)})
+    assert Counter(tuple(sorted(p)) for b in blocks for p in combinations(b,2))==Counter(combinations(range(n),2))
     pairs=[(i,j) for i,j in combinations(range(len(blocks)),2) if blocks[i].isdisjoint(blocks[j])]
-    assert len(pairs)==5661
+    assert len(pairs)==(5661 if n==30 else 5710)
     return blocks,pairs
 
-def partitions(blocks):
+def partitions(blocks,n=30):
     masks=[sum(1<<i for i in b) for b in blocks]
-    options=[[j for j,m in enumerate(masks) if m>>i&1] for i in range(30)]
+    options=[[j for j,m in enumerate(masks) if m>>i&1] for i in range(n)]
     def dfs(left,taken):
         if not left:
             if len(taken)<=13:yield tuple(sorted(taken))
@@ -27,7 +28,7 @@ def partitions(blocks):
         lists=([j for j in col if masks[j]&left==masks[j]] for i,col in enumerate(options) if (left>>i)&1)
         for j in min(lists,key=len):
             yield from dfs(left^masks[j],taken+(j,))
-    return dfs(2**30-1,())
+    return dfs(2**n-1,())
 
 def main():
     data=json.loads((HERE/'Inputs/support30.json').read_text())
