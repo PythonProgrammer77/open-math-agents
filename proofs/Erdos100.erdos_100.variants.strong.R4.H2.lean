@@ -4,10 +4,10 @@ import OMAReductions.R_Erdos100_erdos_100_variants_strong_R4
 -- Credit: @PythonProgrammer77
 
 /-!
-# Strong Erdős 100 for every bounded spectrum deficit
+# Strong Erdős 100 for a polynomially growing spectrum deficit
 
-The theorem bounded_deficit covers n ≤ k+h+1 for each fixed h, where k counts
-the distinct positive distances. The requested step uses h=1.
+For n ≥ r^4000000, r ≥ 100 and k+r ≥ n, power_deficit gives D ≥ n−1. Here k
+counts distinct positive distances. The requested step uses r=100.
 
 Rank increments yield a large subset in a strip of width O(√n). Congruent
 triangles yield many rigid motions. The circle argument eliminates large
@@ -18,7 +18,10 @@ almost every point, in a quantitative sense. Pairs of distances in two
 opposite directions force approximate periods. Growth of projected sums
 of a noncollinear set contradicts the number of these periods.
 
-All thresholds can depend on h. No claim that k ≥ n−1 is used.
+The polynomial row estimate removes from each row the points without two
+sufficiently distant witnesses to their right. Among remaining points a
+short projected gap forces a large vertical separation, so a long sparse
+interval pays for the gap. No claim that k ≥ n−1 is used.
 -/
 
 namespace E100Fixed
@@ -5868,9 +5871,908 @@ theorem bounded_deficit (h : ℕ) :
   obtain ⟨X,Y,xy,T,inc,mass,width⟩ := band P eq s bad (by omega)
     (lines P eq s bad) v nv len S sp ct hit
   exact clash P eq s bad v nv len S sp ct hit X Y xy T inc mass width
+
+lemma row_pair_close {P : Finset ℝ²} (s : DistancesSeparated P)
+    {X Y : ℝ² → ℝ} (xy : ∀ p q, dist p q^2=(X p-X q)^2+(Y p-Y q)^2)
+    {p q w : ℝ²} (hp : p ∈ P) (hq : q ∈ P) (hw : w ∈ P)
+    {H : ℝ} (ph : 0 ≤ H) (height : |Y p-Y q| ≤ H) (lo : X p ≤ X q) (hi : X q < X p+1)
+    (row : Y w=Y p) (far : X p+H^2+2 ≤ X w) :
+    (X w-X p)^2=(X w-X q)^2+(Y p-Y q)^2 := by
+  have step : H^2+1 < X w-X q := by linarith only [far,hi]
+  have wd : 0 ≤ X w-X q := by linarith only [step,pow_nonneg ph 2]
+  have eq : dist w p=X w-X p := by
+    apply (sq_eq_sq₀ dist_nonneg (by linarith only [lo,wd] : 0 ≤ X w-X p)).mp
+    rw [xy,row,sub_self]
+    ring
+  have bound := xy w q
+  rw [row] at bound
+  have near : X w-X q ≤ dist w q := by
+    rw [←sq_le_sq₀ wd dist_nonneg]
+    linarith only [bound,sq_nonneg (Y p-Y q)]
+  have up : dist w q < X w-X q+1 := by
+    have y := pow_le_pow_left₀ (abs_nonneg _) height 2
+    rw [sq_abs] at y
+    rw [←sq_lt_sq₀ dist_nonneg (by linarith only [wd] : 0 ≤ X w-X q+1)]
+    linarith only [bound,step,y,wd]
+  have e : dist w p=dist w q := by
+    by_contra ne
+    exact (s w p w q hw hp hw hq ne).not_gt
+      (abs_lt.mpr (by constructor <;> linarith only [eq,up,near,lo,hi]))
+  rw [←eq,e]
+  exact bound
+
+lemma row_pair {P : Finset ℝ²} (s : DistancesSeparated P)
+    {X Y : ℝ² → ℝ} (xy : ∀ p q, dist p q^2=(X p-X q)^2+(Y p-Y q)^2)
+    {H : ℝ} (ph : 0 ≤ H) {p q : ℝ²} (hp : p ∈ P) (hq : q ∈ P) (ne : p ≠ q)
+    (lo : X p ≤ X q) (hi : X q < X p+1) (height : |Y p-Y q| ≤ H)
+    (good : 1 < (P.filter (fun x => Y x=Y p ∧ X p+H^2+2 ≤ X x)).card) : False
+    := by
+  obtain ⟨x,hx,z,hz,xz⟩ := one_lt_card.mp good
+  obtain ⟨px,yx,fx⟩ := mem_filter.mp hx
+  obtain ⟨pz,yz,fz⟩ := mem_filter.mp hz
+  have a := row_pair_close s xy hp hq px ph height lo hi yx fx
+  have b := row_pair_close s xy hp hq pz ph height lo hi yz fz
+  have xz' : X x-X z ≠ 0 := by
+    intro e
+    apply xz
+    have d := xy x z
+    rw [yx,yz,e] at d
+    exact dist_eq_zero.mp (sq_eq_zero_iff.mp (by linarith only [d]))
+  have e : (X x-X z)*(X q-X p)=0 := by
+    linear_combination (a-b)/2
+  have t := (mul_eq_zero.mp e).resolve_left xz'
+  have yp : (Y p-Y q)^2=0 := by
+    rw [sub_eq_zero.mp t] at a
+    linarith only [a]
+  apply ne
+  apply dist_eq_zero.mp
+  apply sq_eq_zero_iff.mp
+  rw [xy,yp,sub_eq_zero.mp t]
+  ring
+
+lemma row_bad {P : Finset ℝ²} (s : DistancesSeparated P)
+    {X Y : ℝ² → ℝ} (xy : ∀ p q, dist p q^2=(X p-X q)^2+(Y p-Y q)^2)
+    {H : ℝ} (ph : 0 ≤ H) {m : ℕ} (rows : (P.image Y).card ≤ m) :
+    ((P.filter (fun p => ¬1 < (P.filter (fun x => Y x=Y p ∧ X p+H^2+2 ≤ X x)).card)).card : ℝ)
+      ≤ (m:ℝ)*(H^2+4) := by
+  classical
+  let B := P.filter (fun p => ¬1 < (P.filter (fun x => Y x=Y p ∧ X p+H^2+2 ≤ X x)).card)
+  have sub : B ⊆ P := filter_subset _ _
+  change (B.card:ℝ) ≤ _
+  let R := fun y => B.filter (fun p => Y p = y)
+  have single (y : ℝ) : ((R y).card:ℝ) ≤ H^2+4 := by
+    rcases (R y).eq_empty_or_nonempty with e|ne
+    · rw [e,card_empty,Nat.cast_zero]; positivity
+    obtain ⟨a,ha,mn⟩ := (R y).exists_min_image X ne
+    let far := fun p => X a+H^2+2 ≤ X p
+    let F := (R y).filter far
+    let N := (R y).filter (fun p => ¬far p)
+    have total : F.card+N.card = (R y).card := card_filter_add_card_filter_not far
+    have near : 1*(N.card:ℝ) ≤ (X a+H^2+2)-X a+1 := by
+      refine interval N X one_pos ?_ _ _ (by linarith [sq_nonneg H]) ?_
+      · intro p hp q hq neq
+        obtain ⟨bp,py⟩ := mem_filter.mp (show p ∈ B.filter (fun p => Y p = y) from (mem_filter.mp hp).1)
+        obtain ⟨bq,qy⟩ := mem_filter.mp (show q ∈ B.filter (fun p => Y p = y) from (mem_filter.mp hq).1)
+        have d := xy p q
+        rw [py,qy,sub_self] at d
+        have eq : |X p-X q| = dist p q := by
+          rw [←sq_eq_sq₀ (abs_nonneg _) dist_nonneg,sq_abs,d]
+          ring
+        rw [eq]
+        exact positive_gap s (sub bp) (sub bq) neq
+      · intro p hp
+        exact ⟨mn p (mem_filter.mp hp).1,(lt_of_not_ge (mem_filter.mp hp).2).le⟩
+    have bound : F.card ≤ 1 := by
+      obtain ⟨ba,ay⟩ := mem_filter.mp (show a ∈ B.filter (fun p => Y p = y) from ha)
+      refine le_trans (card_le_card ?_) (le_of_not_gt (mem_filter.mp ba).2)
+      intro p hp
+      obtain ⟨ry,fp⟩ := mem_filter.mp hp
+      obtain ⟨bp,py⟩ := mem_filter.mp (show p ∈ B.filter (fun p => Y p = y) from ry)
+      exact mem_filter.mpr ⟨sub bp,py.trans ay.symm,fp⟩
+    rw [←total,Nat.cast_add]
+    have b : (F.card:ℝ) ≤ 1 := by exact_mod_cast bound
+    linarith only [near,b]
+  have sumB : B.card = ∑ y ∈ P.image Y, (R y).card :=
+    card_eq_sum_card_fiberwise (f:=Y) (s:=B) (t:=P.image Y) (fun p hp => mem_image_of_mem Y (sub hp))
+  rw [sumB,Nat.cast_sum]
+  calc
+    _ ≤ ∑ _y ∈ P.image Y, (H^2+4) := sum_le_sum (fun y _ => single y)
+    _ = ((P.image Y).card:ℝ)*(H^2+4) := by rw [sum_const,nsmul_eq_mul]
+    _ ≤ _ := mul_le_mul_of_nonneg_right (Nat.cast_le.mpr rows) (by positivity)
+
+lemma row_clean_slice {A : Finset ℝ²} (s : DistancesSeparated A)
+    {X Y : ℝ² → ℝ} (xy : ∀ p q, dist p q ^ 2 = (X p-X q)^2+(Y p-Y q)^2)
+    {m : ℕ} (pm : 1 ≤ m) (rows : (A.image Y).card ≤ m)
+    (gap : ∀ p ∈ A, ∀ q ∈ A, p ≠ q → X p ≤ X q → X q < X p+1 →
+      2*(4*(m:ℝ))^2+1 < |Y p-Y q|)
+    {p : ℝ²} (hp : p ∈ A) (lo : ∀ q ∈ A, X p ≤ X q) :
+    ∃ L : ℝ, 0 < L ∧ ((A.filter (fun z => X z < X p+L)).card:ℝ) ≤ L ∧
+      (A.filter (fun z => X z < X p+L)).card ≤ 2*m := by
+  classical
+  have pm' : 1 ≤ (m:ℝ) := by exact_mod_cast pm
+  by_cases good : ∀ q ∈ A, X q < X p+1 → q = p
+  · have few : (A.filter (fun z => X z < X p+1)).card ≤ 1 := by
+      apply card_le_one.mpr
+      intro x hx y hy
+      exact (good x (mem_filter.mp hx).1 (mem_filter.mp hx).2).trans
+        (good y (mem_filter.mp hy).1 (mem_filter.mp hy).2).symm
+    exact ⟨1,one_pos,by exact_mod_cast few,by omega⟩
+  push Not at good
+  obtain ⟨q,hq,small,ne⟩ := good
+  let L := 4*(m:ℝ)
+  let T := A.filter (fun z => X z < X p+L)
+  have sub : T ⊆ A := filter_subset _ _
+  have st : DistancesSeparated T := fun a b c d ha hb hc hd =>
+    s a b c d (sub ha) (sub hb) (sub hc) (sub hd)
+  have pl : 0 < L := by unfold L; linarith only [pm']
+  have ip : p ∈ T := mem_filter.mpr ⟨hp,lt_add_of_pos_right _ pl⟩
+  have iq : q ∈ T := mem_filter.mpr ⟨hq,by unfold L; linarith only [small,pm']⟩
+  have high := (gap p hp q hq ne.symm (lo q hq) small).le
+  have bound : T.card ≤ 2*m := by
+    apply le_trans (LineOnly.sparse_slab st xy pl.le _ ip iq high)
+      (Nat.mul_le_mul_left 2 ((card_le_card (image_mono (f:=Y) sub)).trans rows))
+    intro x hx y hy
+    obtain ⟨xa,xl⟩ := mem_filter.mp hx
+    obtain ⟨ya,yl⟩ := mem_filter.mp hy
+    apply abs_le.mpr
+    constructor <;> linarith only [xl,yl,lo x xa,lo y ya]
+  have count : (T.card:ℝ) ≤ 2*m := by exact_mod_cast bound
+  refine ⟨L,pl,?_,bound⟩
+  change (T.card:ℝ) ≤ L
+  unfold L
+  linarith only [count,pm']
+
+lemma row_clean {P : Finset ℝ²} (s : DistancesSeparated P)
+    {X Y : ℝ² → ℝ} (xy : ∀ p q, dist p q^2=(X p-X q)^2+(Y p-Y q)^2)
+    {m : ℕ} (pm : 1 ≤ m) (rows : (P.image Y).card ≤ m)
+    (gap : ∀ p ∈ P, ∀ q ∈ P, p ≠ q → X p ≤ X q → X q < X p+1 →
+      2*(4*(m:ℝ))^2+1 < |Y p-Y q|)
+    {l u : ℝ} (le : l ≤ u) (xs : ∀ p ∈ P, l ≤ X p ∧ X p ≤ u) :
+    (P.card : ℝ) ≤ u-l+2*m := by
+  classical
+  have bound (A : Finset ℝ²) (sub : A ⊆ P) (a : ℝ) (au : a ≤ u)
+      (span : ∀ p ∈ A, a ≤ X p ∧ X p ≤ u) : (A.card:ℝ) ≤ u-a+2*m := by
+    induction A using Finset.strongInductionOn generalizing a with
+    | _ A ih =>
+      by_cases few : A.card ≤ 2*m
+      · have c : (A.card:ℝ) ≤ 2*m := by exact_mod_cast few
+        linarith only [au,c]
+      obtain ⟨p,hp,lo⟩ := A.exists_min_image X (card_pos.mp (by omega))
+      have sa : DistancesSeparated A := fun i j t d hi hj ht hd =>
+        s i j t d (sub hi) (sub hj) (sub ht) (sub hd)
+      obtain ⟨L,pl,cardL,size⟩ := row_clean_slice sa xy pm
+        ((card_le_card (image_mono (f:=Y) sub)).trans rows)
+        (fun x hx y hy => gap x (sub hx) y (sub hy)) hp lo
+      let T := A.filter (fun z => X z < X p+L)
+      let B := A.filter (fun z => ¬ X z < X p+L)
+      have sum : T.card+B.card=A.card := card_filter_add_card_filter_not (fun z => X z < X p+L)
+      have strict : B ⊂ A := ⟨filter_subset _ _,fun rev =>
+        (mem_filter.mp (rev hp)).2 (lt_add_of_pos_right _ pl)⟩
+      have inB (z) (hz : z ∈ B) : X p+L ≤ X z ∧ X z ≤ u :=
+        ⟨not_lt.mp (mem_filter.mp hz).2,(span z (strict.1 hz)).2⟩
+      change T.card ≤ 2*m at size
+      obtain ⟨z,hz⟩ := card_pos.mp (show 0 < B.card by omega)
+      have right := ih B strict (strict.1.trans sub) (X p+L)
+        ((inB z hz).1.trans (inB z hz).2) inB
+      have total : (T.card:ℝ)+B.card=A.card := by exact_mod_cast sum
+      change (T.card:ℝ) ≤ L at cardL
+      linarith only [right,total,cardL,(span p hp).1]
+  exact bound P (Subset.refl P) l le xs
+
+lemma row_occupancy {P : Finset ℝ²} (s : DistancesSeparated P)
+    {X Y : ℝ² → ℝ} (xy : ∀ p q, dist p q^2=(X p-X q)^2+(Y p-Y q)^2)
+    {m : ℕ} (pm : 1 ≤ m) (rows : (P.image Y).card ≤ m)
+    {l u : ℝ} (le : l ≤ u) (xs : ∀ p ∈ P, l ≤ X p ∧ X p ≤ u) :
+    (P.card:ℝ) ≤ u-l+m*((2*(4*(m:ℝ))^2+1)^2+6) := by
+  classical
+  let H := 2*(4*(m:ℝ))^2+1
+  have ph : 0 ≤ H := by unfold H; positivity
+  let keep := fun p => 1 < (P.filter (fun x => Y x=Y p ∧ X p+H^2+2 ≤ X x)).card
+  let A := P.filter keep
+  have sub : A ⊆ P := filter_subset _ _
+  have sy : DistancesSeparated A := fun p q r t hp hq hr ht =>
+    s p q r t (sub hp) (sub hq) (sub hr) (sub ht)
+  have few := (card_le_card (image_mono (f:=Y) sub)).trans rows
+  have a : (A.card:ℝ) ≤ u-l+2*m := by
+    apply row_clean sy xy pm few _ le (fun p hp => xs p (sub hp))
+    intro p hp q hq ne lo hi
+    exact lt_of_not_ge (fun height => row_pair s xy ph (sub hp) (sub hq)
+      ne lo hi height (mem_filter.mp hp).2)
+  have cnt : (A.card:ℝ)+(P.filter (fun x => ¬keep x)).card = P.card := by
+    exact_mod_cast card_filter_add_card_filter_not (s:=P) keep
+  have b : ((P.filter (fun x => ¬keep x)).card:ℝ) ≤ m*(H^2+4) := row_bad s xy ph rows
+  change _ ≤ u-l+m*(H^2+6)
+  linarith only [cnt,b,a]
+
+lemma row_polynomial {P : Finset ℝ²} (s : DistancesSeparated P)
+    {X Y : ℝ² → ℝ} (xy : ∀ p q, dist p q^2=(X p-X q)^2+(Y p-Y q)^2)
+    {m : ℕ} (pm : 1 ≤ m) (rows : (P.image Y).card ≤ m)
+    (num : 2*m+1 ≤ P.card) (large : 1024 ≤ (P.card:ℝ))
+    {K : ℝ} (pk : (m:ℝ)*((2*(4*(m:ℝ))^2+1)^2+6) ≤ K)
+    (thin : ((m:ℝ)*(2*(2*((2*m+1 : ℕ) : ℝ)*(2*K))^2+1))^2*4096 ≤ P.card) :
+    diam (P : Set ℝ²) ≥ (P.card:ℝ)-1 := by
+  classical
+  by_contra! bad
+  obtain ⟨z,hz,lo⟩ := P.exists_min_image X (card_pos.mp (by omega))
+  let D := diam (P : Set ℝ²)
+  have span (p) (hp : p ∈ P) : X z ≤ X p ∧ X p ≤ X z+D := by
+    have d : dist p z ≤ D := dist_le_diam_of_mem P.finite_toSet.isBounded hp hz
+    have u : |X p-X z| ≤ dist p z := by
+      rw [← sq_le_sq₀ (abs_nonneg _) dist_nonneg,sq_abs,xy]
+      exact le_add_of_nonneg_right (sq_nonneg _)
+    exact ⟨lo p hp,by linarith only [(abs_le.mp u).2,d]⟩
+  have pos : 0 ≤ K := le_trans (by positivity) pk
+  have chain := LineOnly.split_interval P X pos span (fun A ha a b h r => by
+    have sa : DistancesSeparated A := fun i j t d hi hj ht hd =>
+      s i j t d (ha.1 hi) (ha.1 hj) (ha.1 ht) (ha.1 hd)
+    have f := row_occupancy sa xy pm ((card_le_card (image_mono (f:=Y) ha.1)).trans rows) h r
+    exact f.trans (add_le_add_right pk _)) (by unfold D; linarith only [bad])
+  have w := LineOnly.row_width s xy rows num pos chain
+  have ub := LineOnly.flat_span s xy (by positivity) w (le_add_of_nonneg_right diam_nonneg)
+    span large thin
+  exact bad.not_ge ub.1
+
+lemma row_scale {c : ℝ} (hc : 10^20 ≤ c) :
+    let m := 4*(2*c)^2
+    let K := c^12
+    32*(2*c)^2*(1+(32*(2*c)^2)^2) ≤ c^100 ∧
+    2*m+1 ≤ c^100 ∧ m*((2*(4*m)^2+1)^2+6) ≤ K ∧
+    (m*(2*(2*(2*m+1)*(2*K))^2+1))^2*4096 ≤ c^100 := by
+  dsimp only
+  have h : 1 ≤ c := by linarith only [hc]
+  have pw (a b : ℕ) (ab : a ≤ b) : c^a ≤ c^b := pow_le_pow_right₀ h ab
+  have q (a b : ℕ) (e : b=a+1) : 10^20*c^a ≤ c^b := by
+    rw [e]
+    rw [pow_succ,mul_comm]
+    exact mul_le_mul_of_nonneg_left hc (pow_nonneg (by linarith only [h]) _)
+  refine ⟨?_,?_,?_,?_⟩
+  · linarith only [pw 2 6 (by decide),q 6 7 rfl,pw 7 100 (by decide),one_le_pow₀ (n:=6) h]
+  · linarith only [q 2 3 rfl,pw 3 100 (by decide),one_le_pow₀ (n:=2) h]
+  · linarith only [pw 2 10 (by decide),pw 6 10 (by decide),q 10 11 rfl,pw 11 12 (by decide),
+      one_le_pow₀ (n:=10) h]
+  · linarith only [pw 4 60 (by decide),pw 28 60 (by decide),pw 30 60 (by decide),
+      pw 32 60 (by decide),pw 52 60 (by decide),pw 54 60 (by decide),
+      pw 56 60 (by decide),pw 58 60 (by decide),q 60 61 rfl,pw 61 100 (by decide),
+      one_le_pow₀ (n:=60) h]
+
+/-- Polynomial line exclusion. A counterexample with c^100 ≤ n and c ≥ 10^20
+has strictly fewer than n/c points on any one line. -/
+theorem power_lines {c : ℕ} (hc : 10^20 ≤ c) {P : Finset ℝ²} (s : DistancesSeparated P)
+    (size : c^100 ≤ P.card) (bad : diam (P : Set ℝ²) < (P.card:ℝ)-1)
+    (S : Finset ℝ²) (sub : S ⊆ P) (col : Collinear ℝ (S : Set ℝ²)) :
+    c*S.card < P.card := by
+  classical
+  have h : (10:ℝ)^20 ≤ c := by exact_mod_cast hc
+  have h1 : (1:ℝ) ≤ c := by linarith only [h]
+  have cl : (c:ℝ)^100 ≤ P.card := by exact_mod_cast size
+  have cn : (c:ℝ) < P.card := by
+    have d : (c:ℝ)^2 ≤ (c:ℝ)^100 := pow_le_pow_right₀ h1 (by decide)
+    nlinarith only [d,cl,h,h1]
+  have pn : 0 < (P.card:ℝ) := by linarith
+  obtain ⟨sz,mn,kb,thin⟩ := row_scale h
+  by_contra! big
+  have ns : 1 < S.card := by
+    by_contra! g
+    have lim : P.card ≤ c := big.trans (by simpa using Nat.mul_le_mul_left c g)
+    exact cn.not_ge (Nat.cast_le.mpr lim)
+  obtain ⟨X,Y,xy,line⟩ := LineOnly.row_frame col ns
+  have b : (P.card:ℝ) ≤ (c:ℝ)*S.card := by exact_mod_cast big
+  have n := LineOnly.rich_rows s sub xy line (show (1:ℝ) ≤ 2*c by linarith)
+    pn (sz.trans cl) (by linarith only [b]) bad
+  let m := 4*(2*c)^2
+  have pm : 1 ≤ m := by
+    have : 0 < c := by omega
+    change 0 < 4*(2*c)^2
+    positivity
+  have few : (P.image Y).card ≤ m := by unfold m; exact_mod_cast n
+  have num : 2*m+1 ≤ P.card := by unfold m; exact_mod_cast mn.trans cl
+  have pl : 1024 ≤ (P.card:ℝ) := by linarith only [h,cn]
+  apply bad.not_ge
+  apply row_polynomial s xy pm few num pl (K:=(c:ℝ)^12)
+  · unfold m
+    push_cast
+    exact kb
+  · unfold m
+    push_cast
+    exact thin.trans cl
+
+lemma powp_mul {H i j x y : ℕ} (u : x ≤ H^i) (v : y ≤ H^j) : x*y ≤ H^(i+j) := by
+  rw [pow_add]
+  exact Nat.mul_le_mul u v
+
+lemma powp_pow {H i x : ℕ} (u : x ≤ H^i) (j : ℕ) : x^j ≤ H^(i*j) := by
+  rw [pow_mul]
+  exact Nat.pow_le_pow_left u j
+
+lemma powp_pencil {H M Z n : ℕ} (base : 8256 ≤ H) (pm : 1 ≤ M)
+    (ms : M ≤ H^13) (zs : Z ≤ H^40) (big : H^1000 ≤ n) :
+      ∀ P : Finset ℝ², P.card=n → DistancesSeparated P →
+      diam (P : Set ℝ²) < (n : ℝ)-1 →
+      n ≤ {d : ℝ | ∃ p ∈ P, ∃ q ∈ P, p ≠ q ∧ d = dist p q}.ncard + H →
+      (∀ A ⊆ P, Collinear ℝ (A : Set ℝ²) → H^20*A.card < n) →
+      ∀ p ∈ P, ∀ v : ℝ², v ≠ 0 → dist v 0 < H → p+v ∈ P →
+      ∀ T ⊆ P, n ≤ M*T.card →
+      ∃ U ⊆ T, n ≤ (M*(64*H^2))*U.card ∧ ∀ x ∈ U, ∀ y ∈ U,
+        (Z:ℝ)*|(x 0-p 0)*(y 1-p 1)-(x 1-p 1)*(y 0-p 0)| ≤ (n:ℝ)^2 := by
+  classical
+  have ph : 1 ≤ H := by omega
+  have ho : H ≤ H^1 := by rw [pow_one]
+  have sm (a : ℕ) (h : a ≤ 8256) : a ≤ H^1 := ((h.trans base).trans ho)
+  have size : M*(1024*H^2) ≤ n :=
+    (powp_mul ms (powp_mul (sm 1024 (by decide)) (le_refl (H^2)))).trans
+      ((Nat.pow_le_pow_right ph (by decide : 16 ≤ 1000)).trans big)
+  have z1 : 4*Z*H ≤ n :=
+    (powp_mul (powp_mul (sm 4 (by decide)) zs) ho).trans
+      ((Nat.pow_le_pow_right ph (by decide : 42 ≤ 1000)).trans big)
+  have z2 : 8256*(H*M)^3*Z^2 ≤ n :=
+    (powp_mul (powp_mul (sm 8256 le_rfl) (powp_pow (powp_mul ho ms) 3)) (powp_pow zs 2)).trans
+      ((Nat.pow_le_pow_right ph (by decide : 123 ≤ 1000)).trans big)
+  have smallM : 4*M ≤ H^20 := (powp_mul (sm 4 (by decide)) ms).trans
+    (Nat.pow_le_pow_right ph (by decide : 14 ≤ 20))
+  intro P hn sep bad hk lines p hp v nv small hv T sub many
+  subst n
+  have st : 1024*H^2 ≤ T.card := Nat.le_of_mul_le_mul_left (size.trans many) pm
+  have uv : p ≠ p+v := by simpa using nv
+  have short : dist p (p+v) < H := by
+    rw [dist_comm]
+    simpa [dist_eq_norm] using small
+  obtain ⟨U,inc,num,A,ap,X,Y,metric,w,_,ww,band⟩ :=
+    pen_strip ph pm sep bad hk (fun A hA cl =>
+      lt_of_le_of_lt (Nat.mul_le_mul_right _ smallM) (lines A hA cl)) hp hv uv short sub many st
+  refine ⟨U,inc,?_,?_⟩
+  · rw [mul_assoc M]
+    exact many.trans (Nat.mul_le_mul_left M num)
+  intro x hx y hy
+  have dn (a) (ha : a ∈ U) : dist a p ≤ P.card := by
+    have h := dist_le_diam_of_mem P.finite_toSet.isBounded (sub (inc ha)) hp
+    linarith only [h,bad]
+  have pn : 0 < (P.card:ℝ) := by exact_mod_cast card_pos.mpr ⟨p,hp⟩
+  exact (mul_le_mul_of_nonneg_left
+    (pen_area_bound X Y metric (band x hx) (band y hy) ap (dn x hx) (dn y hy))
+    (Nat.cast_nonneg Z)).trans (pen_area_small pn (by positivity)
+      (by exact_mod_cast z1) (by exact_mod_cast z2) ww)
+
+theorem power_bulk {Q : ℕ} (pq : 10^20 ≤ Q) (P : Finset ℝ²)
+    (size : Q^1000 ≤ P.card) (s : DistancesSeparated P)
+    (bad : diam (P : Set ℝ²) < (P.card : ℝ)-1)
+    (gap : P.card ≤ {d : ℝ | ∃ p ∈ P, ∃ q ∈ P, p ≠ q ∧ d = dist p q}.ncard + Q)
+    (lines : ∀ A ⊆ P, Collinear ℝ (A : Set ℝ²) → Q^20*A.card < P.card)
+    (v : ℝ²) (nv : v ≠ 0) (short : dist v 0 < Q)
+    (S : Finset ℝ²) (sp : S ⊆ P) (many : P.card ≤ Q*S.card) (hit : ∀ p ∈ S, p+v ∈ P) :
+    ∃ X Y : ℝ² → ℝ, (∀ p q, dist p q^2=(X p-X q)^2+(Y p-Y q)^2) ∧
+      ∃ T ⊆ P, Q^10*(P.card-T.card) ≤ P.card ∧
+        ∀ x ∈ T, ∀ y ∈ T, ((Q^10:ℕ):ℝ)*|Y x-Y y| ≤ (P.card:ℝ) := by
+  classical
+  let n := P.card
+  let Z := Q^10
+  let C := Z*(64*Q^2)
+  let E := C*(64*Q^2)
+  let A := 4*Q*(4*Q+2)
+  let B := 4*E*(4*Q+2)
+  let L := 4*A*B*Z
+  have base : 8256 ≤ Q := (show 8256 ≤ 10^20 by decide).trans pq
+  have ph : 1 ≤ Q := by omega
+  have ho : Q ≤ Q^1 := by rw [pow_one]
+  have four : 4 ≤ Q^1 := (show 4 ≤ Q by omega).trans ho
+  have factor : 64*Q^2 ≤ Q^3 :=
+    powp_mul ((show 64 ≤ Q by omega).trans ho) (le_refl (Q^2))
+  have tail : 4*Q+2 ≤ Q^2 :=
+    (show 4*Q+2 ≤ 6*Q by omega).trans (powp_mul ((show 6 ≤ Q by omega).trans ho) ho)
+  have c : C ≤ Q^13 := powp_mul (le_refl (Q^10)) factor
+  have e : E ≤ Q^16 := powp_mul c factor
+  have a : A ≤ Q^4 := powp_mul (powp_mul four ho) tail
+  have b : B ≤ Q^19 := powp_mul (powp_mul four e) tail
+  have l : L ≤ Q^40 :=
+    (powp_mul (powp_mul (powp_mul four a) b) (le_refl (Q^10))).trans
+      (Nat.pow_le_pow_right ph (by decide : 34 ≤ 40))
+  have na : A ≤ n := a.trans ((Nat.pow_le_pow_right ph (by decide : 4 ≤ 1000)).trans size)
+  have nb : B ≤ n := b.trans ((Nat.pow_le_pow_right ph (by decide : 19 ≤ 1000)).trans size)
+  have pz' : 0 < Z := pow_pos ph 10
+  have pF : 0 < 64*Q^2 := Nat.mul_pos (by decide) (pow_pos ph 2)
+  have pc : 0 < C := Nat.mul_pos pz' pF
+  have pe : 0 < E := Nat.mul_pos pc pF
+  have pa : 0 < A := by unfold A; positivity
+  have pb : 0 < B := by unfold B; positivity
+  have pn : 0 < n := pa.trans_le na
+  have ps : S.Nonempty := card_pos.mp (Nat.pos_of_mul_pos_left (pn.trans_le many))
+  obtain ⟨a,ha⟩ := ps
+  have ne : a ≠ a+v := by simpa using nv
+  have av : dist a (a+v) < Q := by
+    rw [dist_comm, dist_eq_norm,add_sub_cancel_left,← dist_zero_right]
+    exact short
+  obtain ⟨p,hp,q,hq,far⟩ := bulk_far s sp (sp ha) (hit a ha) ne av ph many na
+  change (n:ℝ) ≤ (A:ℝ)*dist p q at far
+  have ppq : 0 < dist p q := pos_of_mul_pos_right
+    ((show 0 < (n:ℝ) by positivity).trans_le far) (Nat.cast_nonneg _)
+  let R := fun x : ℝ² => 2*(Z:ℝ)*|(q 0-p 0)*(x 1-p 1)-(q 1-p 1)*(x 0-p 0)| ≤ n*dist p q
+  let T := P.filter R
+  obtain ⟨X,Y,xy,wd⟩ := bulk_chart p q ppq (T:=T) (Z:=Z) (n:=n)
+    (fun x hx => (mem_filter.mp hx).2)
+  refine ⟨X,Y,xy,T,filter_subset _ _,?_,wd⟩
+  by_contra! small
+  have inc : P \ T ⊆ P := sdiff_subset
+  have count : n ≤ Z*(P \ T).card := by
+    rw [card_sdiff_of_subset (show T ⊆ P from filter_subset _ _)]
+    exact small.le
+  obtain ⟨U,sub,cu,du⟩ := powp_pencil base pz' (Nat.pow_le_pow_right ph (by decide : 10 ≤ 13))
+    l size P rfl s bad gap lines p (sp hp) v nv short (hit p hp) (P \ T) inc count
+  obtain ⟨V,sub',cv,dv⟩ := powp_pencil base pc c l size P rfl s bad gap lines q (sp hq)
+    v nv short (hit q hq) U (sub.trans inc) cu
+  have vp := sub'.trans (sub.trans inc)
+  obtain ⟨x,hx,y,hy,separated⟩ := bulk_far s vp (sp ha) (hit a ha) ne av pe cv nb
+  have upper (z) (hz : z ∈ P) : dist x z ≤ n :=
+    (dist_le_diam_of_mem P.finite_toSet.isBounded (vp hx) hz).trans
+      (by linarith only [bad])
+  have close : R x := bulk_two_pencils p q x y pn pa pb pz'
+    (upper p (sp hp)) (upper q (sp hq)) far separated
+    (du x (sub' hx) y (sub' hy)) (dv x hx y hy)
+  exact (mem_sdiff.mp (sub (sub' hx))).2 (mem_filter.mpr ⟨vp hx,close⟩)
+
+lemma power_short {r Q : ℝ} (hr : 1 ≤ r) (huge : 10^2000 ≤ Q) (small : r^1000 ≤ Q) :
+    300000*(200*(2560000000000*r^7)^5)^14 < Q := by
+  let D := 100*r
+  have pd : 100 ≤ D := by unfold D; linarith only [hr]
+  have nd : 0 ≤ D := by linarith only [pd]
+  have nq : 0 ≤ Q := (pow_nonneg (by norm_num : (0:ℝ) ≤ 10) 2000).trans huge
+  have k : 200*(2560000000000*r^7)^5 ≤ D^35 := by
+    unfold D
+    linarith only [one_le_pow₀ (n:=35) hr]
+  have d : D^500 ≤ Q := by
+    rw [←sq_le_sq₀ (pow_nonneg nd 500) nq,←pow_mul,sq]
+    change D^1000 ≤ _
+    unfold D
+    rw [mul_pow,show (100:ℝ)^1000=10^2000 by
+      rw [show (100:ℝ)=10^2 by norm_num,←pow_mul]]
+    exact mul_le_mul huge small (by positivity) nq
+  calc
+    _ < D^10*(D^35)^14 := by
+      have c : 300000 < D^10 := lt_of_lt_of_le (by norm_num : (300000:ℝ)<100^10)
+        (pow_le_pow_left₀ (by norm_num) pd 10)
+      exact mul_lt_mul_of_lt_of_le_of_pos_of_nonneg c (pow_le_pow_left₀ (by positivity) k 14)
+        (by positivity) (by positivity)
+    _ = D^500 := by rw [←pow_mul,←pow_add]
+    _ ≤ _ := d
+
+theorem power_vector {Q r : ℕ} (pq : 10^2000 ≤ Q) (pr : 1 ≤ r) (rq : r^1000 ≤ Q)
+    (P : Finset ℝ²) (size : Q^1000 ≤ P.card) (s : DistancesSeparated P)
+    (bad : diam (P : Set ℝ²) < (P.card : ℝ)-1)
+    (gap : P.card ≤ {d : ℝ | ∃ p ∈ P, ∃ q ∈ P, p ≠ q ∧ d = dist p q}.ncard + r) :
+    ∃ v : ℝ², v ≠ 0 ∧ dist v 0 < Q ∧ ∃ S ⊆ P, P.card ≤ Q*S.card ∧ ∀ p ∈ S, p+v ∈ P
+    := by
+  classical
+  let K := 200*(2560000000000*(r:ℝ)^7)^5
+  have p : 1 ≤ (r:ℝ) := by exact_mod_cast pr
+  have k : 1 ≤ K := by unfold K; linarith only [one_le_pow₀ (n:=35) p]
+  have pk : 0 < K := zero_lt_one.trans_le k
+  have step (t : ℕ) (ht : 16 ≤ t) (h : 10^t ≤ Q) : 1280000000000000 ≤ Q :=
+    (show 1280000000000000 ≤ (10:ℕ)^16 by decide).trans
+      ((Nat.pow_le_pow_right (by decide : 1 ≤ 10) ht).trans h)
+  have qn := step 2000 (by decide) pq
+  have pn : 1 ≤ Q := (by decide : 1 ≤ 1280000000000000).trans qn
+  have high : 1280000000000000 ≤ (Q:ℝ) := by exact_mod_cast qn
+  have qp : 1 ≤ (Q:ℝ) := by exact_mod_cast pn
+  have small : 300000*K^14 < (Q:ℝ) :=
+    power_short p (by exact_mod_cast pq) (by exact_mod_cast rq)
+  have kq : K ≤ (Q:ℝ) := by
+    have h : K ≤ K^14 := by simpa using (pow_le_pow_right₀ k (by decide : 1 ≤ 14))
+    linarith only [h,k,small]
+  have num : 1280000000000000*r^7 ≤ P.card := by
+    have growth (t : ℕ) (ht : 7 ≤ t) (h : r^t ≤ Q) (s : Q^t ≤ P.card) :
+        1280000000000000*r^7 ≤ P.card := by
+      calc
+        _ ≤ Q*Q := Nat.mul_le_mul qn ((Nat.pow_le_pow_right pr ht).trans h)
+        _ ≤ Q^t := by rw [←sq]; exact Nat.pow_le_pow_right pn ((by decide : 2 ≤ 7).trans ht)
+        _ ≤ _ := s
+    exact growth 1000 (by decide) rq size
+  have high' : (Q:ℝ)^1000 ≤ P.card := by exact_mod_cast size
+  have wide : (800*(10*K^2)^3*K^2)^2 ≤ P.card := by
+    calc
+      _ ≤ ((Q:ℝ)*(Q*Q^2 : ℝ)^3*Q^2)^2 := by gcongr <;> linarith only [high]
+      _ = (Q:ℝ)^24 := by ring
+      _ ≤ (Q:ℝ)^1000 := pow_le_pow_right₀ qp (by decide)
+      _ ≤ _ := high'
+  have enough : (1024*(10*K^2)^2)^3 ≤ P.card := by
+    calc
+      _ ≤ ((Q:ℝ)*(Q*Q^2 : ℝ)^2)^3 := by gcongr <;> linarith only [high]
+      _ = (Q:ℝ)^21 := by ring
+      _ ≤ (Q:ℝ)^1000 := pow_le_pow_right₀ qp (by decide)
+      _ ≤ _ := high'
+  have tiny : 16*K^4 ≤ P.card := by
+    calc
+      _ ≤ (Q:ℝ)*Q^4 := by gcongr; linarith only [high]
+      _ = (Q:ℝ)^5 := by ring
+      _ ≤ (Q:ℝ)^1000 := pow_le_pow_right₀ qp (by decide)
+      _ ≤ _ := high'
+  obtain ⟨v,ne,short,rich⟩ := deficit_vector s bad pr gap (K:=K) le_rfl num wide enough tiny
+  let S := P.filter (fun z => z+v ∈ P)
+  refine ⟨v,ne,short.trans_lt small,S,filter_subset _ _,?_,fun p hp => (mem_filter.mp hp).2⟩
+  have c : 2*K^3 ≤ (Q:ℝ) := by
+    linarith only [small,pow_le_pow_right₀ k (by decide : 3 ≤ 14),one_le_pow₀ (n:=3) k]
+  have total : (P.card : ℝ) ≤ (Q:ℝ)*S.card :=
+    rich.trans (mul_le_mul_of_nonneg_right c (Nat.cast_nonneg _))
+  exact_mod_cast total
+
+lemma fiber_explicit (H : ℕ) :
+    let G := (4*H+2)^2*(H^2+1)*H
+    ∀ P : Finset ℝ², DistancesSeparated P →
+    diam (P : Set ℝ²) < (P.card : ℝ)-1 →
+    ∀ v : ℝ², v ≠ 0 → dist v 0 < H → ∀ S ⊆ P,
+    P.card ≤ H*S.card → (∀ p ∈ S, p+v ∈ P) →
+    (P-P).card ≤ G*P.card ∧
+    ∀ A ⊆ P, ∀ z : ℝ, (∀ a ∈ A, v 0*a 0+v 1*a 1=z) → A.card ≤ G
+    := by
+  classical
+  intro G P sep bad v non short S sub many hit
+  have pn : (0:ℝ) < P.card := by
+    linarith only [bad,show 0 ≤ diam (P : Set ℝ²) from diam_nonneg]
+  have much : (P.card : ℝ) ≤ (H : ℝ)*S.card := by exact_mod_cast many
+  have d := dist_nonneg (x:=v) (y:=(0:ℝ²))
+  have e : (4*dist v 0+2)^2*(dist v 0^2+1)*(H:ℝ) ≤ G := by
+    unfold G
+    push_cast
+    gcongr
+  have f : (4*dist v 0+2)^2*(H:ℝ) ≤ G := by
+    refine le_trans ?_ e
+    apply mul_le_mul_of_nonneg_right _ (Nat.cast_nonneg H)
+    exact le_mul_of_one_le_right (sq_nonneg _) (by linarith only [sq_nonneg (dist v 0)])
+  constructor
+  · have h := (difference_bound sep bad sub non hit).2
+    have k : ((P-P).card : ℝ) ≤ (G:ℝ)*P.card := by
+      apply le_of_mul_le_mul_right _ pn
+      linarith only [mul_le_mul_of_nonneg_left much (Nat.cast_nonneg (P-P).card),
+        mul_le_mul_of_nonneg_left h (Nat.cast_nonneg H),
+        mul_le_mul_of_nonneg_right f (sq_nonneg (P.card : ℝ))]
+    exact_mod_cast k
+  intro A inc z level
+  have h := projection_levels sep bad sub non hit inc level
+  have k : (A.card : ℝ) ≤ G := by
+    apply le_of_mul_le_mul_right _ pn
+    linarith only [mul_le_mul_of_nonneg_left much (Nat.cast_nonneg A.card),
+      mul_le_mul_of_nonneg_left h (Nat.cast_nonneg H),
+      mul_le_mul_of_nonneg_right e pn.le]
+  exact_mod_cast k
+
+theorem power_strip {Q : ℕ} (pq : 10^20 ≤ Q) (P : Finset ℝ²)
+    (size : Q^1000 ≤ P.card) (s : DistancesSeparated P)
+    (bad : diam (P : Set ℝ²) < (P.card : ℝ)-1)
+    (lines : ∀ A ⊆ P, Collinear ℝ (A : Set ℝ²) → Q^40*A.card < P.card)
+    (v : ℝ²) (nv : v ≠ 0) (short : dist v 0 < Q)
+    (S : Finset ℝ²) (sp : S ⊆ P) (many : P.card ≤ Q*S.card) (hit : ∀ p ∈ S, p+v ∈ P)
+    (X Y : ℝ² → ℝ) (xy : ∀ p q, dist p q^2=(X p-X q)^2+(Y p-Y q)^2)
+    (T : Finset ℝ²) (tp : T ⊆ P) (mass : Q^10*(P.card-T.card) ≤ P.card)
+    (width : ∀ x ∈ T, ∀ y ∈ T, ((Q^10:ℕ):ℝ)*|Y x-Y y| ≤ (P.card:ℝ)) : False := by
+  classical
+  have q : 200000 ≤ Q := (by decide : (200000:ℕ) ≤ 10^20).trans pq
+  have q0 : 0 < Q := by omega
+  have power (a b : ℕ) (ab : a ≤ b) : Q^a ≤ Q^b := Nat.pow_le_pow_right q0 ab
+  let G := (4*Q+2)^2*(Q^2+1)*Q
+  let k := Q^4
+  let J := Q^6
+  let d := 4*Q*J
+  let c := 8*d+64*G^2*d^2+200*G*d*k*J
+  have pk : 0 < k := by unfold k; positivity
+  have pj : 0 < J := by unfold J; positivity
+  have pd : 0 < d := by unfold d; positivity
+  have pc : 0 < c := by unfold c; positivity
+  have gb : G ≤ Q^8 := by
+    have a : 4*Q+2 ≤ Q^2 := by linarith only [Nat.mul_le_mul_right Q q,q]
+    have e : Q^2+1 ≤ Q^3 := by
+      linarith only [Nat.mul_le_mul_right (Q^2) q,show 0 < Q^2 by positivity]
+    calc
+      G ≤ (Q^2)^2*Q^3*Q := Nat.mul_le_mul_right Q
+        (Nat.mul_le_mul (Nat.pow_le_pow_left a 2) e)
+      _ = Q^8 := by ring
+  have cb : c ≤ Q^40 := by
+    calc
+      c ≤ 8*d+64*(Q^8)^2*d^2+200*Q^8*d*k*J := by unfold c; gcongr
+      _ ≤ 1856*Q^30 := by
+        unfold d J k
+        linarith only [power 7 30 (by decide),power 25 30 (by decide)]
+      _ ≤ Q^31 := by linarith only [Nat.mul_le_mul_right (Q^30) q,Nat.zero_le (Q^30)]
+      _ ≤ Q^40 := power _ _ (by decide)
+  have jump : 32*d < k^2 := by
+    unfold d J k
+    linarith only [Nat.mul_le_mul_right (Q^7) q,show 0 < Q^7 by positivity]
+  have z : 1000*Q*J ≤ Q^10 := by
+    unfold J
+    linarith only [Nat.mul_le_mul_right (Q^7) q,power 8 10 (by decide),Nat.zero_le (Q^7)]
+  have nd : 8*d ≤ P.card := by
+    refine le_trans ?_ ((power 10 1000 (by decide)).trans size)
+    unfold d
+    linarith only [z,Nat.zero_le (Q*J)]
+  have nH : J*(1000*Q^2) ≤ P.card := by
+    refine le_trans ?_ ((power 9 1000 (by decide)).trans size)
+    unfold J
+    linarith only [Nat.mul_le_mul_right (Q^8) q,Nat.zero_le (Q^8)]
+  have nj : J ≤ P.card := (power 6 1000 (by decide)).trans size
+  obtain ⟨dif,cols⟩ := fiber_explicit Q P s bad v nv short S sp many hit
+  let b := P.card/J+1
+  have pb : 1 ≤ b := Nat.succ_pos _
+  have cover : P.card ≤ J*b := (Nat.lt_mul_div_succ P.card pj).le
+  have big : 100000*k*Q*b ≤ P.card := by
+    have a : J*b ≤ 2*P.card := by
+      unfold b
+      linarith only [nj,Nat.mul_div_le P.card J]
+    unfold J at a
+    unfold k
+    linarith only [a,Nat.mul_le_mul_right (Q^5*b) q]
+  have pad : 1000*Q^2 ≤ b := Nat.le_of_mul_le_mul_left (nH.trans cover) pj
+  have pn := pj.trans_le nj
+  let m := (P.card-1)/c
+  have limit : c*m < P.card := by
+    have : c*m ≤ P.card-1 := Nat.mul_div_le _ _
+    omega
+  have cap (A) (ha : A ⊆ P) (cl : Collinear ℝ (A : Set ℝ²)) : A.card ≤ m := by
+    apply (Nat.le_div_iff_mul_le pc).mpr
+    rw [mul_comm]
+    have := (Nat.mul_le_mul_right A.card cb).trans_lt (lines A ha cl)
+    omega
+  refine strip_conflict s bad sp tp nv hit q0 pj pk pb many short.le
+    (G:=G) dif cols cap limit jump nd cover big pad X Y xy
+    ((Nat.mul_le_mul_right _ z).trans mass) ?_
+  intro x hx y hy
+  exact (mul_le_mul_of_nonneg_right (Nat.cast_le.mpr z) (abs_nonneg _)).trans (width x hx y hy)
+
+/-- Every counterexample with n ≥ Q^4000 has fewer than n/Q^40 points on each line. -/
+lemma power_line_scale {Q : ℕ} (pq : 10^20 ≤ Q)
+    (P : Finset ℝ²) (size : Q^4000 ≤ P.card) (s : DistancesSeparated P)
+    (bad : diam (P : Set ℝ²) < (P.card : ℝ)-1) :
+    ∀ A ⊆ P, Collinear ℝ (A : Set ℝ²) → Q^40*A.card < P.card := by
+  have h : 1 ≤ Q := by omega
+  apply power_lines (pq.trans (Nat.le_self_pow (by decide : 40 ≠ 0) Q)) s _ bad
+  rw [← pow_mul]
+  exact size
+
+/-- Power saving for the distance deficit. Here r bounds n-k,
+one more than the deficit relative to the sharp distance count. -/
+theorem power_deficit (r : ℕ) (pr : 100 ≤ r) (P : Finset ℝ²)
+    (size : r^4000000 ≤ P.card) (s : DistancesSeparated P)
+    (gap : P.card ≤ {d : ℝ | ∃ p ∈ P, ∃ q ∈ P, p ≠ q ∧ d = dist p q}.ncard + r) :
+    diam (P : Set ℝ²) ≥ (P.card : ℝ)-1 := by
+  classical
+  by_contra! bad
+  let Q := r^1000
+  have pq : 10^2000 ≤ Q := by
+    have h := Nat.pow_le_pow_left pr 1000
+    rw [show (100:ℕ)=10^2 by decide,← pow_mul] at h
+    exact h
+  have small : 10^20 ≤ Q := (Nat.pow_le_pow_right (by decide : 0 < 10)
+    (by decide : 20 ≤ 2000)).trans pq
+  have h : 1 ≤ Q := by omega
+  have big : Q^4000 ≤ P.card := by unfold Q; rw [←pow_mul]; exact size
+  have n := (Nat.pow_le_pow_right h (show 1000 ≤ 4000 by decide)).trans big
+  have line := power_line_scale small P big s bad
+  obtain ⟨v,nv,len,S,sp,many,hit⟩ := power_vector pq (by omega : 1 ≤ r) le_rfl P n s bad gap
+  have hq := gap.trans (Nat.add_le_add_left (Nat.le_self_pow (by decide : 1000 ≠ 0) r) _)
+  obtain ⟨X,Y,xy,T,tp,mass,width⟩ := power_bulk small P n s bad hq
+    (fun A ha col => lt_of_le_of_lt
+      (Nat.mul_le_mul_right _ (Nat.pow_le_pow_right h (by decide : 20 ≤ 40))) (line A ha col))
+    v nv len S sp many hit
+  exact power_strip small P n s bad line v nv len S sp many hit X Y xy T tp mass width
+
+/-- Finite version with all size and motion parameters explicit.
+The motion starts and ends remain inside the specified strip subset. -/
+theorem strip_motion_bound {t j K H : ℕ} (ht : 1 ≤ t) (hj : 1 ≤ j)
+    (low : 200*(20*t*(8000*t*j))^5 ≤ K) (ge : j ≤ K)
+    (long : 300000*K^14 < H) (freq : 2*K^3 ≤ H)
+    {P S : Finset ℝ²} (s : DistancesSeparated P)
+    (bad : diam (P : Set ℝ²) < (P.card : ℝ)-1)
+    (num : 10000*t*(8000*t*j) ≤ P.card)
+    (wide : (800*(10*K^2)^3*K^2)^2 ≤ P.card)
+    (size : (1024*(10*K^2)^2)^3 ≤ P.card) (tiny : 16*K^4 ≤ P.card)
+    (sub : S ⊆ P) (many : P.card ≤ t*S.card)
+    (X Y : ℝ² → ℝ) (xy : ∀ p q, dist p q^2=(X p-X q)^2+(Y p-Y q)^2)
+    {l W : ℝ} (pw : 0 < W) (width : W^2 ≤ (j:ℝ)*P.card)
+    (ys : ∀ p ∈ S, l ≤ Y p ∧ Y p ≤ l+W) :
+    ∃ v : ℝ², v ≠ 0 ∧ dist v 0 < H ∧
+      ∃ A ⊆ S, P.card ≤ H*A.card ∧ ∀ p ∈ A, p+v ∈ S := by
+  classical
+  have tk : 0 < t := ht
+  have jk : 0 < j := hj
+  have pk : 1 ≤ (K:ℝ) := by exact_mod_cast hj.trans ge
+  have kk : K ≤ K^4 := by
+    simpa using Nat.pow_le_pow_right (show 0 < K from hj.trans ge) (by decide : 1 ≤ 4)
+  have k2 : 2*(K:ℝ) ≤ P.card := by
+    exact_mod_cast (show 2*K ≤ P.card by omega)
+  have md : 8000*(t:ℝ)*W^2 ≤ (↑(8000*t*j):ℝ)*P.card := by
+    push_cast
+    linarith only [mul_le_mul_of_nonneg_left width (show 0 ≤ 8000*(t:ℝ) by positivity)]
+  obtain ⟨V,count,acts⟩ := strip_translations s bad sub X Y xy pw ys t (8000*t*j) ht
+    (show 0 < 8000*t*j by positivity) many md num (K:=(K:ℝ))
+    (by exact_mod_cast low) (by exact_mod_cast wide) (by exact_mod_cast size) k2
+  have thin : W^2 ≤ (K:ℝ)^4*P.card := width.trans
+    (mul_le_mul_of_nonneg_right (by exact_mod_cast ge.trans kk) (Nat.cast_nonneg _))
+  obtain ⟨v,nv,small,rich⟩ := short_vector s bad sub X Y xy ys pk thin
+    (by exact_mod_cast tiny) count acts
+  let A := S.filter (fun z => z+v ∈ S)
+  refine ⟨v,nv,small.trans_lt (by exact_mod_cast long),A,filter_subset _ _,?_,
+    fun p hp => (mem_filter.mp hp).2⟩
+  exact (show P.card ≤ 2*K^3*A.card by exact_mod_cast rich).trans
+    (Nat.mul_le_mul_right _ freq)
+
+/-- A positive fraction of points in a square-root strip yields a common
+bounded displacement with a positive fraction of starts in that strip. -/
+theorem wide_motion (t j : ℕ) (ht : 1 ≤ t) (hj : 1 ≤ j) :
+    ∃ H : ℕ, 1 ≤ H ∧ ∀ᶠ n : ℕ in Filter.atTop,
+      ∀ P : Finset ℝ², P.card=n → DistancesSeparated P →
+      diam (P : Set ℝ²) < (n : ℝ)-1 →
+      ∀ S ⊆ P, n ≤ t*S.card →
+      ∀ X Y : ℝ² → ℝ, (∀ p q, dist p q^2=(X p-X q)^2+(Y p-Y q)^2) →
+      ∀ l W : ℝ, W^2 ≤ (j:ℝ)*n → (∀ p ∈ S, l ≤ Y p ∧ Y p ≤ l+W) →
+      ∃ v : ℝ², v ≠ 0 ∧ dist v 0 < H ∧
+        ∃ A ⊆ S, n ≤ H*A.card ∧ ∀ p ∈ A, p+v ∈ S := by
+  let K := 200*(20*t*(8000*t*j))^5+j
+  let H := 300000*K^14+1+2*K^3
+  have h0 : 1 ≤ H := by unfold H; omega
+  refine ⟨H,h0,?_⟩
+  filter_upwards [Filter.eventually_ge_atTop (10000*t*(8000*t*j)),
+    Filter.eventually_ge_atTop ((800*(10*K^2)^3*K^2)^2),
+    Filter.eventually_ge_atTop ((1024*(10*K^2)^2)^3),
+    Filter.eventually_ge_atTop (16*K^4),Filter.eventually_ge_atTop 1]
+    with n num wide size tiny pn
+  intro P eq s bad S sub many X Y xy l W wd ys
+  subst n
+  have top : (max W 1)^2 ≤ (j:ℝ)*P.card := by
+    rcases le_total W 1 with le|le
+    · rw [max_eq_right le,one_pow]
+      exact_mod_cast (Nat.one_le_iff_ne_zero.mpr (Nat.mul_pos hj pn).ne')
+    rw [max_eq_left le]
+    exact wd
+  refine strip_motion_bound ht hj (K:=K) (H:=H) (by unfold K; omega)
+    (by unfold K; omega) (by unfold H; omega) (by unfold H; omega)
+    s bad num wide size tiny sub many X Y xy (l:=l) (W:=max W 1)
+    (lt_of_lt_of_le zero_lt_one (le_max_right _ _)) top ?_
+  intro p hp
+  exact ⟨(ys p hp).1,(ys p hp).2.trans (add_le_add_right (le_max_left _ _) _)⟩
+
+lemma wide_horizontal {S : Finset ℝ²} {Y : ℝ² → ℝ} {n j Z : ℕ}
+    {l W : ℝ} (num : Z^2*j ≤ n) (wd : W^2 ≤ (j:ℝ)*n)
+    (ys : ∀ p ∈ S, l ≤ Y p ∧ Y p ≤ l+W)
+    (p) (hp : p ∈ S) (q) (hq : q ∈ S) : (Z:ℝ)*|Y p-Y q| ≤ n := by
+  have lim : |Y p-Y q| ≤ W := by
+    obtain ⟨a,b⟩ := ys p hp
+    obtain ⟨c,d⟩ := ys q hq
+    apply abs_le.mpr
+    constructor <;> linarith only [a,b,c,d]
+  apply le_trans (mul_le_mul_of_nonneg_left lim (Nat.cast_nonneg Z))
+  have h : (Z:ℝ)^2*j ≤ n := by exact_mod_cast num
+  have pw := (abs_nonneg _).trans lim
+  rw [← sq_le_sq₀ (by positivity) (by positivity),mul_pow]
+  linarith only [mul_le_mul_of_nonneg_right h (Nat.cast_nonneg n),
+    mul_le_mul_of_nonneg_left wd (sq_nonneg (Z:ℝ))]
+
+/-- For each fixed strip-width factor, a fixed positive proportion of
+exceptional points may lie anywhere without affecting the conclusion. -/
+theorem wide_strip (j : ℕ) (hj : 1 ≤ j) :
+    ∃ Z : ℕ, 1 ≤ Z ∧ ∀ᶠ n : ℕ in Filter.atTop,
+      ∀ P : Finset ℝ², P.card=n → DistancesSeparated P →
+      ∀ S ⊆ P, Z*(n-S.card) ≤ n →
+      ∀ X Y : ℝ² → ℝ, (∀ p q, dist p q^2=(X p-X q)^2+(Y p-Y q)^2) →
+      ∀ l W : ℝ, W^2 ≤ (j:ℝ)*n → (∀ p ∈ S, l ≤ Y p ∧ Y p ≤ l+W) →
+      diam (P : Set ℝ²) ≥ (n:ℝ)-1 := by
+  obtain ⟨H,ph,motion⟩ := wide_motion 2 j (by decide) hj
+  obtain ⟨Z,pz,clash⟩ := strip_exclusion H ph
+  refine ⟨max 2 Z,pz.trans (le_max_right _ _),?_⟩
+  filter_upwards [motion,clash,Filter.eventually_ge_atTop (Z^2*j)] with n m c num
+  intro P eq s S sub mass X Y xy l W wd ys
+  by_contra! bad
+  have half := (Nat.mul_le_mul_right _ (le_max_left 2 Z)).trans mass
+  have many : n ≤ 2*S.card := by omega
+  obtain ⟨v,nv,len,A,inc,count,hit⟩ := m P eq s bad S sub many X Y xy l W wd ys
+  exact c P eq s bad v nv len A (inc.trans sub) count (fun p hp => sub (hit p hp))
+    X Y xy S sub ((Nat.mul_le_mul_right _ (le_max_right 2 Z)).trans mass)
+      (wide_horizontal num wd ys)
+
+/-- A square-root strip with growing width factor and a controlled number
+of exceptional points suffices under a polynomial line estimate. -/
+theorem power_wide_strip {Q j : ℕ} (pq : 10^2000 ≤ Q) (hj : 1 ≤ j) (jq : j^1000 ≤ Q)
+    (P : Finset ℝ²) (size : Q^1000 ≤ P.card) (s : DistancesSeparated P)
+    (lines : ∀ A ⊆ P, Collinear ℝ (A : Set ℝ²) → Q^40*A.card < P.card)
+    (S : Finset ℝ²) (sub : S ⊆ P) (mass : Q^10*(P.card-S.card) ≤ P.card)
+    (X Y : ℝ² → ℝ) (xy : ∀ p q, dist p q^2=(X p-X q)^2+(Y p-Y q)^2)
+    (l W : ℝ) (wd : W^2 ≤ (j:ℝ)*P.card) (ys : ∀ p ∈ S, l ≤ Y p ∧ Y p ≤ l+W) :
+    diam (P : Set ℝ²) ≥ (P.card:ℝ)-1 := by
+  by_contra! bad
+  let K := 200*(2560000000000*j^7)^5
+  have j7 : j ≤ j^7 := by simpa using Nat.pow_le_pow_right hj (by decide : 1 ≤ 7)
+  have j35 : j ≤ j^35 := by simpa using Nat.pow_le_pow_right hj (by decide : 1 ≤ 35)
+  have low : 200*(20*2*(8000*2*j))^5 ≤ K := by
+    unfold K
+    apply Nat.mul_le_mul_left
+    apply Nat.pow_le_pow_left
+    linarith only [j7,hj]
+  have ge : j ≤ K := by
+    unfold K
+    linarith only [j35,hj]
+  have k0 : 0 < K := hj.trans ge
+  have long : 300000*K^14 < Q := by
+    have h := power_short (r:=(j:ℝ)) (Q:=(Q:ℝ)) (by exact_mod_cast hj)
+      (by exact_mod_cast pq) (by exact_mod_cast jq)
+    unfold K
+    exact_mod_cast h
+  have freq : 2*K^3 ≤ Q := by
+    linarith only [long,Nat.pow_le_pow_right k0 (by decide : 3 ≤ 14),Nat.zero_le (K^3)]
+  have kq : K ≤ Q := by
+    have b : K ≤ K^3 := by simpa using Nat.pow_le_pow_right k0 (by decide : 1 ≤ 3)
+    linarith only [freq,b,k0]
+  have jle := ge.trans kq
+  have q20 : 10^20 ≤ Q := (Nat.pow_le_pow_right (by decide : 0 < 10) (by decide : 20 ≤ 2000)).trans pq
+  have high := (show 320000000 ≤ (10:ℕ)^20 by decide).trans q20
+  have q0 : 0 < Q := (show 0 < 320000000 by decide).trans_le high
+  have large (a : ℕ) (h : a ≤ 1000) : Q^a ≤ P.card := (Nat.pow_le_pow_right q0 h).trans size
+  have num : 10000*2*(8000*2*j) ≤ P.card := by
+    calc
+      _ = 320000000*j := by ring
+      _ ≤ Q*Q := Nat.mul_le_mul high jle
+      _ ≤ P.card := by rw [← sq]; exact large 2 (by decide)
+  have wide : (800*(10*K^2)^3*K^2)^2 ≤ P.card := by
+    calc
+      _ ≤ (Q*(Q*Q^2)^3*Q^2)^2 := by gcongr <;> linarith only [high]
+      _ = Q^24 := by ring
+      _ ≤ _ := large 24 (by decide)
+  have enough : (1024*(10*K^2)^2)^3 ≤ P.card := by
+    calc
+      _ ≤ (Q*(Q*Q^2)^2)^3 := by gcongr <;> linarith only [high]
+      _ = Q^21 := by ring
+      _ ≤ _ := large 21 (by decide)
+  have tiny : 16*K^4 ≤ P.card := by
+    calc
+      _ ≤ Q*Q^4 := by gcongr <;> linarith only [high]
+      _ = Q^5 := by ring
+      _ ≤ _ := large 5 (by decide)
+  have two : 2 ≤ Q^10 := by
+    have x : Q ≤ Q^10 := by simpa using Nat.pow_le_pow_right q0 (by decide : 1 ≤ 10)
+    exact ((show 2 ≤ 320000000 by decide).trans high).trans x
+  have half := (Nat.mul_le_mul_right _ two).trans mass
+  have many : P.card ≤ 2*S.card := by omega
+  have pn : 0 < P.card := (pow_pos q0 1000).trans_le size
+  have top : (max W 1)^2 ≤ (j:ℝ)*P.card := by
+    rcases le_total W 1 with le|le
+    · rw [max_eq_right le,one_pow]
+      exact_mod_cast (Nat.one_le_iff_ne_zero.mpr (Nat.mul_pos hj pn).ne')
+    rw [max_eq_left le]
+    exact wd
+  obtain ⟨v,nv,short,A,inc,count,hit⟩ :=
+    strip_motion_bound (by decide : 1 ≤ 2) hj low ge long freq s bad num wide enough tiny
+      sub many X Y xy (l:=l) (W:=max W 1) (lt_of_lt_of_le zero_lt_one (le_max_right _ _)) top
+      (fun p hp => ⟨(ys p hp).1,(ys p hp).2.trans (add_le_add_right (le_max_left _ _) _)⟩)
+  have scale : (Q^10)^2*j ≤ P.card := by
+    calc
+      _ ≤ (Q^10)^2*Q := Nat.mul_le_mul_left _ jle
+      _ = Q^21 := by ring
+      _ ≤ P.card := large 21 (by decide)
+  exact power_strip q20 P size s bad lines v nv short A (inc.trans sub) count
+    (fun p hp => sub (hit p hp)) X Y xy S sub mass (wide_horizontal scale wd ys)
+
+/-- Strip of growing width with exceptions. No hypothesis on distance count
+or maximum line occupancy is required. -/
+theorem power_strip_diameter (j : ℕ) (pj : 100 ≤ j) (P : Finset ℝ²)
+    (size : j^4000000 ≤ P.card) (s : DistancesSeparated P)
+    (S : Finset ℝ²) (sub : S ⊆ P) (mass : j^10000*(P.card-S.card) ≤ P.card)
+    (X Y : ℝ² → ℝ) (xy : ∀ p q, dist p q^2=(X p-X q)^2+(Y p-Y q)^2)
+    (l W : ℝ) (wd : W^2 ≤ (j:ℝ)*P.card) (ys : ∀ p ∈ S, l ≤ Y p ∧ Y p ≤ l+W) :
+    diam (P : Set ℝ²) ≥ (P.card:ℝ)-1 := by
+  by_contra! bad
+  let Q := j^1000
+  have pq : 10^2000 ≤ Q := by
+    have h := Nat.pow_le_pow_left pj 1000
+    rw [show (100:ℕ)=10^2 by decide,← pow_mul] at h
+    exact h
+  have small : 10^20 ≤ Q := (Nat.pow_le_pow_right (by decide : 0 < 10)
+    (by decide : 20 ≤ 2000)).trans pq
+  have h : 1 ≤ Q := by omega
+  have big : Q^4000 ≤ P.card := by unfold Q; rw [←pow_mul]; exact size
+  have n := (Nat.pow_le_pow_right h (show 1000 ≤ 4000 by decide)).trans big
+  have line := power_line_scale small P big s bad
+  have good : Q^10*(P.card-S.card) ≤ P.card := by unfold Q; rw [←pow_mul]; exact mass
+  exact bad.not_ge (power_wide_strip pq (show 1 ≤ j by omega) le_rfl P n s line S sub good
+    X Y xy l W wd ys)
 end E100Fixed
 
 theorem OMA.solution : OMA.R_Erdos100_erdos_100_variants_strong_R4.H2 := by
-  filter_upwards [E100Fixed.bounded_deficit 1] with n bound
+  filter_upwards [Filter.eventually_ge_atTop ((100:ℕ)^4000000)] with n bound
   intro P eq s h _
-  exact bound P eq s (by omega)
+  subst n
+  refine E100Fixed.power_deficit 100 le_rfl P bound s ?_
+  clear bound
+  omega
