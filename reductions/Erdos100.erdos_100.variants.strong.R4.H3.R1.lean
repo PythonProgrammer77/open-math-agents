@@ -12,6 +12,9 @@ to the same line, using the hyperbola traced by the two horizontal offsets.
 This reduces a positive proportion on a line to boundedly many parallel rows.
 A separate induction on the row count controls the horizontal span.
 
+An occupancy estimate also gives the eventual sharp result on orthogonal grids
+with at least seven tenths of their intersections occupied.
+
 The sharp bound holds in any strip of width W with 4096 W² ≤ n for n ≥ 1024.
 It also holds with a segment of length at most 1 + 10^(-13)/n² for n ≥ 100000.
 A near-unit segment puts the set in the union of a very narrow strip and the
@@ -1864,11 +1867,325 @@ theorem positive_proportion (c : ℕ) (hc : 1 ≤ c) :
   rw [hA] at sharp
   exact bad.not_ge sharp
 
+/-- The square root of twice the greatest distance on a row bounds vertical gaps. -/
+lemma grid_axis {A : Finset ℝ²} (s : DistancesSeparated A)
+    (X Y : ℝ² → ℝ) (xy : ∀ p q, dist p q ^ 2 = (X p-X q)^2+(Y p-Y q)^2) :
+    ∃ R : ℝ² → ℝ, ∀ p ∈ A, 0 ≤ R p ∧
+      (∀ q ∈ A, Y q = Y p → 2*|X p-X q| ≤ R p^2) ∧
+      (∃ q ∈ A, Y q = Y p ∧ R p^2 = 2*|X p-X q|) ∧
+      (∀ q ∈ A, X q = X p → p ≠ q → R p ≤ |Y p-Y q|) := by
+  classical
+  have ex (p) (hp : p ∈ A) : ∃ q ∈ A, Y q = Y p ∧
+      ∀ z ∈ A, Y z = Y p → |X p-X z| ≤ |X p-X q| := by
+    let T := A.filter (fun z => Y z = Y p)
+    obtain ⟨q,hq,hm⟩ := T.exists_max_image (fun z => |X p-X z|)
+      ⟨p,mem_filter.mpr ⟨hp,rfl⟩⟩
+    exact ⟨q,(mem_filter.mp hq).1,(mem_filter.mp hq).2,
+      fun z hz h => hm z (mem_filter.mpr ⟨hz,h⟩)⟩
+  choose! f hf using ex
+  refine ⟨fun p => Real.sqrt (2*|X p-X (f p)|),?_⟩
+  intro p hp
+  obtain ⟨ha,hb,hc⟩ := hf p hp
+  have eq := Real.sq_sqrt (show 0 ≤ 2*|X p-X (f p)| by positivity)
+  refine ⟨Real.sqrt_nonneg _,fun q hq h => by linarith only [eq,hc q hq h],
+    ⟨f p,ha,hb,eq⟩,?_⟩
+  intro q hq hx ne
+  have h := xy p (f p)
+  rw [hb] at h
+  have d : dist p (f p) = |X p-X (f p)| := by
+    nlinarith only [h,sq_abs (X p-X (f p)),abs_nonneg (X p-X (f p)),
+      dist_nonneg (x:=p) (y:=f p)]
+  have hh : dist q (f p)^2 = dist p (f p)^2 + (Y p-Y q)^2 := by
+    rw [xy q (f p),xy p (f p),hx,hb]
+    ring
+  have hpq := xy p q
+  rw [hx] at hpq
+  have lt : dist p (f p) < dist q (f p) := by
+    nlinarith only [hh,hpq,positive_gap s hp hq ne,
+      dist_nonneg (x:=q) (y:=f p),dist_nonneg (x:=p) (y:=f p)]
+  have step := s q (f p) p (f p) hq ha hp ha (ne_of_gt lt)
+  rw [abs_of_pos (sub_pos.mpr lt)] at step
+  apply Real.sqrt_le_iff.mpr
+  refine ⟨abs_nonneg _,?_⟩
+  rw [sq_abs,← d]
+  nlinarith only [hh,step,dist_nonneg (x:=p) (y:=f p),
+    sq_nonneg (dist q (f p)-dist p (f p)-1)]
+
+lemma grid_ray (T : Finset ℝ²) (R w : ℝ² → ℝ) {a b c : ℝ}
+    (lo : a ≤ b) (pos : 0 ≤ c)
+    (inside : ∀ p ∈ T, a ≤ R p ∧ R p ≤ b)
+    (cap : ∀ p ∈ T, w p ≤ 2)
+    (step : ∀ p ∈ T, ∀ q ∈ T, p ≠ q → R q ≤ R p → w p ≤ c*(R p-R q)) :
+    ∑ p ∈ T, w p ≤ 2+c*(b-a) := by
+  classical
+  induction T using Finset.strongInductionOn generalizing b with
+  | _ T ih =>
+    rcases T.eq_empty_or_nonempty with emp|ne
+    · rw [emp,sum_empty]
+      exact add_nonneg (by norm_num) (mul_nonneg pos (sub_nonneg.mpr lo))
+    obtain ⟨p,hp,hpmin⟩ := T.exists_max_image R ne
+    rw [← add_sum_erase T w hp]
+    rcases (T.erase p).eq_empty_or_nonempty with emp|ne'
+    · rw [emp,sum_empty,add_zero]
+      exact (cap p hp).trans (le_add_of_nonneg_right (mul_nonneg pos (sub_nonneg.mpr lo)))
+    obtain ⟨q,hq,hqmin⟩ := (T.erase p).exists_max_image R ne'
+    have cc := ih (T.erase p) (erase_ssubset hp) (b:=R q) (inside q (mem_of_mem_erase hq)).1
+      (fun u hu => ⟨(inside u (mem_of_mem_erase hu)).1,hqmin u hu⟩)
+      (fun u hu => cap u (mem_of_mem_erase hu)) (fun u hu v hv =>
+        step u (mem_of_mem_erase hu) v (mem_of_mem_erase hv))
+    have st := step p hp q (mem_of_mem_erase hq) (Ne.symm (mem_erase.mp hq).1)
+      (hpmin q (mem_of_mem_erase hq))
+    have wa := mul_le_mul_of_nonneg_left (inside p hp).2 pos
+    linarith only [cc,st,wa]
+
+lemma grid_weight {a b t w : ℝ}  (tb : 0 ≤ b) (d : b < a)
+    (ht : 0 < t) (hu : 2*w ≤ a^2-b^2) :
+    (if a=0 then 2 else min 2 (t*w/a)) ≤ t*(a-b) := by
+  have h : 0 < a := tb.trans_lt d
+  rw [if_neg h.ne']
+  apply (min_le_right _ _).trans
+  rw [div_le_iff₀ h,mul_assoc]
+  apply mul_le_mul_of_nonneg_left _ ht.le
+  nlinarith only [hu,sq_nonneg (a-b)]
+
+lemma grid_total (R U : ℝ² → ℝ) (A : Finset ℝ²) {t : ℝ} (ht : 0 < t)
+    (hr : ∀ p ∈ A, 0 ≤ R p) (hu : ∀ p ∈ A, 0 ≤ U p) :
+    2*(A.card : ℝ) ≤
+      (∑ p ∈ A, if R p = 0 then 2 else min 2 (t*U p/R p)) +
+      (∑ p ∈ A, if U p = 0 then 2 else min 2 (t⁻¹*R p/U p)) := by
+  rw [← sum_add_distrib]
+  have point (p) (hp : p ∈ A) : 2 ≤
+      (if R p = 0 then 2 else min 2 (t*U p/R p)) +
+      (if U p = 0 then 2 else min 2 (t⁻¹*R p/U p)) := by
+    have a := hr p hp
+    have b := hu p hp
+    split_ifs with h g k
+    · norm_num
+    · exact le_add_of_nonneg_right (by positivity)
+    · exact le_add_of_nonneg_left (by positivity)
+    have ra : 0 < R p := lt_of_le_of_ne a (Ne.symm h)
+    have ua : 0 < U p := lt_of_le_of_ne b (Ne.symm k)
+    by_cases l : 2 ≤ t*U p/R p
+    · rw [min_eq_left l]
+      exact le_add_of_nonneg_right (by positivity)
+    rw [min_eq_right (le_of_not_ge l)]
+    by_cases u : 2 ≤ t⁻¹*R p/U p
+    · rw [min_eq_left u]
+      exact le_add_of_nonneg_left (by positivity)
+    rw [min_eq_right (le_of_not_ge u)]
+    field_simp
+    nlinarith only [sq_nonneg (t*U p-R p)]
+  simpa only [sum_const,nsmul_eq_mul,mul_comm] using sum_le_sum point
+
+lemma grid_sum {A : Finset ℝ²} (s : DistancesSeparated A)
+    (X Y : ℝ² → ℝ) (xy : ∀ p q, dist p q ^ 2 = (X p-X q)^2+(Y p-Y q)^2)
+    {R U : ℝ² → ℝ}
+    (hr : ∀ p ∈ A, 0 ≤ R p ∧
+      (∀ q ∈ A, Y q = Y p → 2*|X p-X q| ≤ R p^2) ∧
+      (∃ q ∈ A, Y q = Y p ∧ R p^2 = 2*|X p-X q|) ∧
+      (∀ q ∈ A, X q = X p → p ≠ q → R p ≤ |Y p-Y q|))
+    (hu : ∀ p ∈ A, ∀ q ∈ A, Y q = Y p → p ≠ q → U p ≤ |X p-X q|)
+    {t : ℝ} (ht : 0 < t) :
+    (∑ p ∈ A, if R p = 0 then 2 else min 2 (t*U p/R p)) ≤
+      (A.image Y).card * (4 + 2*t*(Real.sqrt 2-1)*Real.sqrt (diam (A : Set ℝ²))) := by
+  classical
+  let D := diam (A : Set ℝ²)
+  let w := fun p => if R p=0 then 2 else min 2 (t*U p/R p)
+  have row (y) (hy : y ∈ A.image Y) :
+      (∑ p ∈ A.filter (fun p => Y p=y), w p) ≤ 4+2*t*(Real.sqrt 2-1)*Real.sqrt D := by
+    let T := A.filter (fun p => Y p = y)
+    have sub : T ⊆ A := filter_subset _ _
+    have yy (p) (hp : p ∈ T) : Y p = y := (mem_filter.mp hp).2
+    obtain ⟨z,hz,hz'⟩ := mem_image.mp hy
+    have ne : T.Nonempty := ⟨z,mem_filter.mpr ⟨hz,hz'⟩⟩
+    obtain ⟨a,ha,low⟩ := T.exists_min_image X ne
+    obtain ⟨b,hb,high⟩ := T.exists_max_image X ne
+    have eq (p) (hp : p ∈ T) (q) (hq : q ∈ T) : |X p-X q| = dist p q := by
+      have h := xy p q
+      rw [yy p hp,yy q hq] at h
+      nlinarith only [h,sq_abs (X p-X q),abs_nonneg (X p-X q),
+        dist_nonneg (x:=p) (y:=q)]
+    let L := X b-X a
+    have lp : 0 ≤ L := sub_nonneg.mpr (low b hb)
+    have ld : L ≤ D := by
+      have h := eq b hb a ha
+      rw [abs_of_nonneg lp] at h
+      exact h.trans_le (dist_le_diam_of_mem A.finite_toSet.isBounded (sub hb) (sub ha))
+    have reach (p) (hp : p ∈ T) :
+        R p^2 = 2*max (X p-X a) (X b-X p) := by
+      obtain ⟨_,ge,⟨q,hq,hq',h⟩,_⟩ := hr p (sub hp)
+      have aq := ge a (sub ha) ((yy a ha).trans (yy p hp).symm)
+      have bq := ge b (sub hb) ((yy b hb).trans (yy p hp).symm)
+      rw [abs_of_nonneg (sub_nonneg.mpr (low p hp))] at aq
+      rw [abs_sub_comm,abs_of_nonneg (sub_nonneg.mpr (high p hp))] at bq
+      have mq : q ∈ T := mem_filter.mpr ⟨hq,hq'.trans (yy p hp)⟩
+      have bound : |X p-X q| ≤ max (X p-X a) (X b-X p) := by
+        apply abs_le.mpr
+        constructor
+        · linarith only [high q mq, le_max_right (X p-X a) (X b-X p)]
+        · linarith only [low q mq, le_max_left (X p-X a) (X b-X p)]
+      rcases le_total (X p-X a) (X b-X p) with l|l
+      · rw [max_eq_right l] at bound ⊢; linarith only [bound,bq,h]
+      · rw [max_eq_left l] at bound ⊢; linarith only [bound,aq,h]
+    let neg := fun p => X p-X a ≤ X b-X p
+    have half (S : Finset ℝ²) (ss : S ⊆ T)
+        (side : ∀ p ∈ S, ∀ q ∈ S, neg p ↔ neg q) :
+        (∑ p ∈ S, w p) ≤ 2+t*(Real.sqrt (2*L)-Real.sqrt L) := by
+      apply grid_ray S R w (Real.sqrt_le_sqrt (by linarith only [lp])) ht.le
+      · intro p hp
+        have h := reach p (ss hp)
+        have l := low p (ss hp)
+        have r := high p (ss hp)
+        have u : L ≤ R p^2 ∧ R p^2 ≤ 2*L := by
+          unfold L
+          rcases le_total (X p-X a) (X b-X p) with i|i
+          · rw [max_eq_right i] at h; constructor <;> linarith only [h,l,r,i]
+          rw [max_eq_left i] at h; constructor <;> linarith only [h,l,r,i]
+        exact ⟨Real.sqrt_le_iff.mpr ⟨(hr p (sub (ss hp))).1,u.1⟩,
+          (Real.le_sqrt (hr p (sub (ss hp))).1 (by positivity)).mpr u.2⟩
+      · intro p _
+        unfold w
+        split_ifs
+        · exact le_rfl
+        exact min_le_left _ _
+      intro p hp q hq npq rqp
+      have pT := ss hp
+      have qT := ss hq
+      have d := (positive_gap s (sub pT) (sub qT) npq).trans_eq (eq p pT q qT).symm
+      have e := reach p pT
+      have f := reach q qT
+      have rq := (hr q (sub qT)).1
+      have red := pow_le_pow_left₀ rq rqp 2
+      have id : R p^2-R q^2 = 2*|X p-X q| := by
+        by_cases i : neg p
+        · have j := (side p hp q hq).mp i
+          rw [max_eq_right i] at e
+          rw [max_eq_right j] at f
+          rw [abs_of_nonpos (by linarith only [e,f,red] : X p-X q ≤ 0)]
+          linarith only [e,f]
+        have j := mt (side p hp q hq).mpr i
+        rw [max_eq_left (le_of_not_ge i)] at e
+        rw [max_eq_left (le_of_not_ge j)] at f
+        rw [abs_of_nonneg (by linarith only [e,f,red] : 0 ≤ X p-X q)]
+        linarith only [e,f]
+      have lt : R q < R p := lt_of_le_of_ne rqp (fun z => by rw [z] at id; linarith only [d,id])
+      apply grid_weight rq lt ht
+      have z := hu p (sub pT) q (sub qT) ((yy q qT).trans (yy p pT).symm) npq
+      linarith only [z,id]
+    have ll := half (T.filter neg) (filter_subset _ _) (fun p hp q hq =>
+      iff_of_true (mem_filter.mp hp).2 (mem_filter.mp hq).2)
+    have rr := half (T.filter (fun p => ¬neg p)) (filter_subset _ _) (fun p hp q hq =>
+      iff_of_false (mem_filter.mp hp).2 (mem_filter.mp hq).2)
+    change (∑ p ∈ T, w p) ≤ _
+    rw [← sum_filter_add_sum_filter_not T neg w]
+    rw [Real.sqrt_mul (by norm_num : (0:ℝ) ≤ 2)] at ll rr
+    have rt : 1 ≤ Real.sqrt 2 := by
+      apply (Real.le_sqrt (by norm_num) (by norm_num)).mpr
+      norm_num
+    have lim := mul_le_mul_of_nonneg_left (Real.sqrt_le_sqrt ld)
+      (mul_nonneg ht.le (sub_nonneg.mpr rt))
+    linarith only [ll,rr,lim]
+  have h := sum_le_sum row
+  rw [sum_fiberwise_of_maps_to (fun p hp => mem_image_of_mem Y hp),sum_const,nsmul_eq_mul] at h
+  exact h
+
+lemma grid_balance {n m k D : ℝ} (hm : 0 < m) (hk : 0 < k)
+    (estimate : ∀ t : ℝ, 0 < t → 2*n ≤ m*(4+2*t*(Real.sqrt 2-1)*Real.sqrt D) +
+      k*(4+2*t⁻¹*(Real.sqrt 2-1)*Real.sqrt D)) :
+    n ≤ 2*(k+m)+2*(Real.sqrt 2-1)*Real.sqrt (k*m*D) := by
+  let t := Real.sqrt (k*m) / m
+  have pos : 0 < t := by unfold t; positivity
+  have eq : t*m = Real.sqrt (k*m) := div_mul_cancel₀ _ hm.ne'
+  have eq' : t⁻¹*k = Real.sqrt (k*m) := by
+    rw [inv_mul_eq_div, div_eq_iff pos.ne']
+    unfold t
+    rw [← mul_div_assoc,← sq,Real.sq_sqrt (by positivity),mul_div_cancel_right₀ _ hm.ne']
+  have a := congrArg (fun x => x*(Real.sqrt 2-1)*Real.sqrt D) eq
+  have b := congrArg (fun x => x*(Real.sqrt 2-1)*Real.sqrt D) eq'
+  rw [Real.sqrt_mul (by positivity : 0 ≤ k*m)]
+  linarith only [a,b,estimate t pos]
+
+/-- Occupancy bound for arbitrary real rows and columns in an orthonormal frame. -/
+theorem grid_bound {A : Finset ℝ²} (s : DistancesSeparated A)
+    (X Y : ℝ² → ℝ) (xy : ∀ p q, dist p q ^ 2 = (X p-X q)^2+(Y p-Y q)^2) :
+    (A.card : ℝ) ≤ 2*(((A.image X).card : ℝ)+(A.image Y).card) +
+      2*(Real.sqrt 2-1)*Real.sqrt (((A.image X).card : ℝ)*(A.image Y).card*diam (A : Set ℝ²)) := by
+  classical
+  rcases A.eq_empty_or_nonempty with emp|ne
+  · simp [emp]
+  have yx (p q) : dist p q ^ 2 = (Y p-Y q)^2+(X p-X q)^2 := by
+    rw [xy p q,add_comm]
+  obtain ⟨R,hr⟩ := grid_axis s X Y xy
+  obtain ⟨U,hu⟩ := grid_axis s Y X yx
+  apply grid_balance (by exact_mod_cast card_pos.mpr (ne.image Y))
+    (by exact_mod_cast card_pos.mpr (ne.image X))
+  intro t ht
+  have l := grid_sum s X Y xy hr (U:=U) (fun p hp => (hu p hp).2.2.2) ht
+  have r := grid_sum s Y X yx hu (U:=R) (fun p hp => (hr p hp).2.2.2) (inv_pos.mpr ht)
+  exact (grid_total R U A ht (fun p hp => (hr p hp).1)
+    (fun p hp => (hu p hp).1)).trans (add_le_add l r)
+
+lemma grid_occupancy {n k m D : ℝ} (hn : 0 ≤ n) (hd : 0 ≤ D)
+    (dense : 7*k*m ≤ 10*n) (few : 300*(k+m) ≤ n)
+    (h : n ≤ 2*(k+m)+2*(Real.sqrt 2-1)*Real.sqrt (k*m*D)) :
+    n-1 ≤ D := by
+  by_contra! bad
+  have coeff : 2*(Real.sqrt 2-1) ≤ 83/100 := by
+    nlinarith only [Real.sq_sqrt (show (0:ℝ) ≤ 2 by norm_num),Real.sqrt_nonneg (2 : ℝ)]
+  have est := mul_le_mul_of_nonneg_right coeff (Real.sqrt_nonneg (k*m*D))
+  have a : 149*n ≤ (249/2)*Real.sqrt (k*m*D) := by linarith only [est,h,few]
+  have b : k*m*D ≤ (10/7)*n^2 := by
+    linarith only [mul_le_mul_of_nonneg_right dense hd,
+      mul_le_mul_of_nonneg_left (show D ≤ n by linarith) hn]
+  have c := pow_le_pow_left₀ (show 0 ≤ 149*n by positivity) a 2
+  rw [mul_pow,mul_pow] at c
+  have pos : 0 < n^2 := by
+    have : 0 < n := by linarith
+    positivity
+  linarith only [b,c,Real.sq_sqrt (show 0 ≤ k*m*D by
+    by_contra! neg
+    rw [Real.sqrt_eq_zero_of_nonpos neg.le] at a
+    linarith),pos]
+
+theorem grid_sharp {A : Finset ℝ²} (s : DistancesSeparated A)
+    (X Y : ℝ² → ℝ) (xy : ∀ p q, dist p q ^ 2 = (X p-X q)^2+(Y p-Y q)^2)
+    (dense : 7*(A.image X).card*(A.image Y).card ≤ 10*A.card)
+    (few : 300*((A.image X).card+(A.image Y).card) ≤ A.card) :
+    (A.card : ℝ)-1 ≤ diam (A : Set ℝ²) := by
+  exact grid_occupancy (Nat.cast_nonneg _) diam_nonneg
+    (by exact_mod_cast dense) (by exact_mod_cast few) (grid_bound s X Y xy)
+
+/-- An asymptotic consequence for orthogonal grids, including highly skewed aspect ratios. -/
+theorem occupied_grid :
+    ∀ᶠ n : ℕ in Filter.atTop, ∀ A : Finset ℝ², A.card = n → DistancesSeparated A →
+      ∀ X Y : ℝ² → ℝ, (∀ p q, dist p q^2 = (X p-X q)^2+(Y p-Y q)^2) →
+      7*(A.image X).card*(A.image Y).card ≤ 10*n →
+      (n : ℝ)-1 ≤ diam (A : Set ℝ²) := by
+  obtain ⟨K,pk,rows⟩ := parallel_rows 1000
+  obtain ⟨N,hN⟩ := exists_nat_gt K
+  filter_upwards [Filter.eventually_ge_atTop N] with n hn
+  intro A hc s X Y xy high
+  subst n
+  have size : K < A.card := hN.trans_le (Nat.cast_le.mpr hn)
+  rcases le_or_gt (A.image Y).card 1000 with few|many
+  · exact (rows A s X Y xy few).2 size
+  rcases le_or_gt (A.image X).card 1000 with small|large
+  · exact (rows A s Y X (by intro p q; rw [xy,add_comm]) small).2 size
+  apply grid_sharp s X Y xy high
+  have xx : 1000*(A.image X).card ≤ (A.image X).card*(A.image Y).card := by
+    rw [mul_comm 1000]; exact Nat.mul_le_mul_left _ many.le
+  have yy : 1000*(A.image Y).card ≤ (A.image X).card*(A.image Y).card :=
+    Nat.mul_le_mul_right _ large.le
+  rw [mul_assoc 7] at high
+  omega
+
 /-- Sparse spectrum, with a segment shorter than two. -/
 def H1 : Prop :=
   ∃ c : ℕ, 1 ≤ c ∧ ∀ᶠ n in Filter.atTop, ∀ P : Finset ℝ², P.card = n → DistancesSeparated P →
     {d : ℝ | ∃ p ∈ P, ∃ q ∈ P, p ≠ q ∧ d = dist p q}.ncard ≤ n-3 →
     (∀ S ⊆ P, Collinear ℝ (S : Set ℝ²) → c*S.card < n) →
+    (∀ X Y : ℝ² → ℝ, (∀ p q, dist p q^2 = (X p-X q)^2+(Y p-Y q)^2) →
+      10*n < 7*(P.image X).card*(P.image Y).card) →
     (∀ X Y : ℝ² → ℝ, (∀ p q, dist p q^2 = (X p-X q)^2+(Y p-Y q)^2) →
       ∀ l W : ℝ, 0 ≤ W → (∀ p ∈ P, l ≤ Y p ∧ Y p ≤ l+W) → (n : ℝ) < W^2*4096) →
     (∀ p ∈ P, ∀ q ∈ P, p ≠ q → 1/10000000000000 < (n : ℝ)^2*(dist p q-1)) →
@@ -1881,6 +2198,8 @@ def H2 : Prop :=
     {d : ℝ | ∃ p ∈ P, ∃ q ∈ P, p ≠ q ∧ d = dist p q}.ncard ≤ n-3 →
     (∀ S ⊆ P, Collinear ℝ (S : Set ℝ²) → c*S.card < n) →
     (∀ X Y : ℝ² → ℝ, (∀ p q, dist p q^2 = (X p-X q)^2+(Y p-Y q)^2) →
+      10*n < 7*(P.image X).card*(P.image Y).card) →
+    (∀ X Y : ℝ² → ℝ, (∀ p q, dist p q^2 = (X p-X q)^2+(Y p-Y q)^2) →
       ∀ l W : ℝ, 0 ≤ W → (∀ p ∈ P, l ≤ Y p ∧ Y p ≤ l+W) → (n : ℝ) < W^2*4096) →
     (∀ p ∈ P, ∀ q ∈ P, p ≠ q → 2 ≤ dist p q) →
     diam (P : Set ℝ²) ≥ (n : ℝ)-1
@@ -1889,23 +2208,28 @@ theorem main : H1 → H2 → OMA.R_Erdos100_erdos_100_variants_strong_R4.H3 := b
   classical
   rintro ⟨c,hc,h1⟩ ⟨d,hd,h2⟩
   filter_upwards [show ∀ᶠ n : ℕ in Filter.atTop, 100000 ≤ n from
-    Filter.eventually_ge_atTop 100000,h1,h2,positive_proportion c hc,positive_proportion d hd] with
-    n hn small large lines1 lines2
+    Filter.eventually_ge_atTop 100000,h1,h2,positive_proportion c hc,positive_proportion d hd,occupied_grid] with
+    n hn small large lines1 lines2 grid
   intro P hc s hk
   subst n
   have size : 100000 ≤ (P.card : ℝ) := by exact_mod_cast hn
   by_contra! bad
+  have holes : ∀ X Y : ℝ² → ℝ, (∀ p q, dist p q^2 = (X p-X q)^2+(Y p-Y q)^2) →
+      10*P.card < 7*(P.image X).card*(P.image Y).card := by
+    intro X Y xy
+    by_contra! filled
+    exact bad.not_ge (grid P rfl s X Y xy filled)
   have wide : ∀ X Y : ℝ² → ℝ, (∀ p q, dist p q^2 = (X p-X q)^2+(Y p-Y q)^2) →
       ∀ l W : ℝ, 0 ≤ W → (∀ p ∈ P, l ≤ Y p ∧ Y p ≤ l+W) → (P.card : ℝ) < W^2*4096 := by
     intro X Y xy l W hw band
     by_contra! thin
     exact bad.not_ge (strip_bound s X Y xy hw band (by linarith) thin)
   by_cases short : ∃ p ∈ P, ∃ q ∈ P, p ≠ q ∧ dist p q < 2
-  · apply bad.not_ge (small P rfl s hk (lines1 P rfl s bad) wide _ short)
+  · apply bad.not_ge (small P rfl s hk (lines1 P rfl s bad) holes wide _ short)
     intro p hp q hq ne
     by_contra! near
     exact bad.not_ge (almost_unit s size hp hq ne near)
-  · apply bad.not_ge (large P rfl s hk (lines2 P rfl s bad) wide _)
+  · apply bad.not_ge (large P rfl s hk (lines2 P rfl s bad) holes wide _)
     intro p hp q hq ne
     exact le_of_not_gt (fun h => short ⟨p,hp,q,hq,ne,h⟩)
 
