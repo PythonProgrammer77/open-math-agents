@@ -13,7 +13,9 @@ This reduces a positive proportion on a line to boundedly many parallel rows.
 A separate induction on the row count controls the horizontal span.
 
 An occupancy estimate also gives the eventual sharp result on orthogonal grids
-with at least seven tenths of their intersections occupied.
+with at least seven tenths of their intersections occupied. A separate bound
+for separated columns needs no common heights. These are local estimates
+that can be applied to subsets of a putative counterexample.
 
 The sharp bound holds in any strip of width W with 4096 W² ≤ n for n ≥ 1024.
 It also holds with a segment of length at most 1 + 10^(-13)/n² for n ≥ 100000.
@@ -2178,6 +2180,202 @@ theorem occupied_grid :
     Nat.mul_le_mul_right _ large.le
   rw [mul_assoc 7] at high
   omega
+
+/-- One column in a short interval. The pin may lie outside the interval. -/
+lemma column_pin {A S : Finset ℝ²} (s : DistancesSeparated A) (sub : S ⊆ A)
+    {X Y : ℝ² → ℝ} (xy : ∀ p q, dist p q ^ 2 = (X p-X q)^2+(Y p-Y q)^2)
+    {w : ℝ²} (hw : w ∈ A) {x T W H : ℝ} (pt : 0 ≤ T) (pw : 0 ≤ W) (ph : 0 < H)
+    (col : ∀ p ∈ S, X p = x) (far : H ≤ |x-X w|)
+    (thin : ∀ p ∈ S, ∀ q ∈ S, |Y p-Y q| ≤ T)
+    (span : ∀ p ∈ S, |Y p-Y w| ≤ W) :
+    (S.card : ℝ) ≤ 2+2*(T*W/H) := by
+  classical
+  let f := fun p => dist p w
+  have lower (p) (hp : p ∈ S) : H ≤ f p := by
+    have e := xy p w
+    rw [col p hp,← sq_abs (x-X w)] at e
+    apply far.trans
+    unfold f
+    nlinarith only [dist_nonneg (x:=p) (y:=w),e,sq_nonneg (Y p-Y w)]
+  have upper (p) (hp : p ∈ S) (q) (hq : q ∈ S) : f p - f q ≤ T*W/H := by
+    rw [le_div_iff₀ ph]
+    rcases le_or_gt (f p) (f q) with u|u
+    · exact le_trans (mul_nonpos_of_nonpos_of_nonneg (sub_nonpos.mpr u) ph.le) (by positivity)
+    have e := xy p w
+    have d := xy q w
+    rw [col p hp] at e
+    rw [col q hq] at d
+    have l : |Y p-Y w+(Y q-Y w)| ≤ 2*W :=
+      (abs_add_le _ _).trans (by linarith [span p hp,span q hq])
+    have b := mul_le_mul (thin p hp q hq) l (abs_nonneg _) pt
+    rw [← abs_mul] at b
+    have a := (le_abs_self _).trans b
+    have t := mul_le_mul_of_nonneg_left (add_le_add (lower p hp) (lower q hq))
+      (sub_nonneg.mpr u.le)
+    unfold f at t ⊢
+    nlinarith only [t,e,d,a]
+  have list := pack (S.image f) id zero_lt_one (show 0 ≤ T*W/H by positivity)
+    (by
+      intro p hp q hq ne
+      obtain ⟨i,hi,rfl⟩ := mem_image.mp hp
+      obtain ⟨j,hj,rfl⟩ := mem_image.mp hq
+      exact s i w j w (sub hi) hw (sub hj) hw ne)
+    (by
+      intro p hp q hq
+      obtain ⟨i,hi,rfl⟩ := mem_image.mp hp
+      obtain ⟨j,hj,rfl⟩ := mem_image.mp hq
+      exact abs_sub_le_iff.mpr ⟨upper i hi j hj,upper j hj i hi⟩)
+  have few (d : ℝ) (_ : d ∈ S.image f) : (S.filter (fun p => f p = d)).card ≤ 2 := by
+    let B := S.filter (fun p => f p = d)
+    let g := fun p => decide (Y p-Y w < 0)
+    have inj : Set.InjOn g (B : Set ℝ²) := by
+      intro p hp q hq eq
+      obtain ⟨hp,ep⟩ := mem_filter.mp hp
+      obtain ⟨hq,eq'⟩ := mem_filter.mp hq
+      have e : dist p w = dist q w := ep.trans eq'.symm
+      have a := xy p w
+      rw [e,xy q w,col p hp,col q hq] at a
+      have yy : Y p = Y q := sub_left_inj.mp
+        (abs_inj (add_left_cancel a).symm (by simpa [g] using eq))
+      apply dist_eq_zero.mp
+      have z := xy p q
+      rw [col p hp,col q hq,yy,sub_self,sub_self] at z
+      nlinarith only [z]
+    simpa using card_le_card_of_injOn (s:=B) (t:=(univ : Finset Bool)) g
+      (by intro p _; exact mem_univ _) inj
+  have cnt : (S.card : ℝ) ≤ 2*((S.image f).card : ℝ) := by
+    exact_mod_cast card_le_mul_card_image_of_maps_to (fun _ h => mem_image_of_mem f h) 2 few
+  linarith
+
+lemma count_bins {α β : Type*} [DecidableEq β] (S : Finset α) (B : Finset β)
+    (f : α → β) (maps : ∀ p ∈ S, f p ∈ B) {M : ℝ}
+    (cnt : ∀ i ∈ B, ((S.filter (fun p => f p = i)).card : ℝ) ≤ M) :
+    (S.card : ℝ) ≤ B.card*M := by
+  have h := sum_le_sum cnt
+  rw [← Nat.cast_sum,← card_eq_sum_card_fiberwise maps,sum_const,nsmul_eq_mul] at h
+  exact h
+
+lemma column_slice {A S : Finset ℝ²} (s : DistancesSeparated A) (sub : S ⊆ A)
+    {X Y : ℝ² → ℝ} (xy : ∀ p q, dist p q ^ 2 = (X p-X q)^2+(Y p-Y q)^2)
+    {T W H L : ℝ} (pt : 0 ≤ T) (pw : 0 ≤ W) (ph : 0 < H) (pl : 0 < L)
+    (sep : ∀ p ∈ A, ∀ q ∈ A, X p ≠ X q → H ≤ |X p-X q|)
+    (reach : ∀ p ∈ A, ∃ w ∈ A, L ≤ |X p-X w|)
+    (thin : ∀ p ∈ S, ∀ q ∈ S, |Y p-Y q| ≤ T)
+    (span : ∀ p ∈ A, ∀ q ∈ A, |Y p-Y q| ≤ W) :
+    (S.card : ℝ) ≤ 2+2*(T*W/L)+(A.image X).card*(2+2*(T*T/H)) := by
+  classical
+  have a : 0 ≤ 2+2*(T*W/L) := by positivity
+  have b : 0 ≤ ((A.image X).card : ℝ)*(2+2*(T*T/H)) := by positivity
+  rcases S.eq_empty_or_nonempty with emp|ne
+  · rw [emp,card_empty,Nat.cast_zero]
+    exact add_nonneg a b
+  obtain ⟨p,hp⟩ := ne
+  by_cases one : ∀ q ∈ S, X q = X p
+  · obtain ⟨w,hw,far⟩ := reach p (sub hp)
+    exact (column_pin s sub xy hw pt pw pl one far thin
+      (fun q hq => span q (sub hq) w hw)).trans (le_add_of_nonneg_right b)
+  push Not at one
+  obtain ⟨q,hq,diff⟩ := one
+  apply le_trans _ (le_add_of_nonneg_left a)
+  apply count_bins S (A.image X) X (fun z hz => mem_image_of_mem X (sub hz))
+  intro i hi
+  rcases (S.filter (fun z => X z = i)).eq_empty_or_nonempty with emp|ne
+  · rw [emp,card_empty,Nat.cast_zero]
+    positivity
+  obtain ⟨z,hz⟩ := ne
+  obtain ⟨hz,ez⟩ := mem_filter.mp hz
+  obtain ⟨w,hw,d⟩ : ∃ w ∈ S, X z ≠ X w := by
+    by_cases h : X z = X p
+    · exact ⟨q,hq,h ▸ Ne.symm diff⟩
+    exact ⟨p,hp,h⟩
+  exact column_pin s ((filter_subset _ S).trans sub) xy (sub hw) pt pt ph
+    (fun v hv => (mem_filter.mp hv).2) (by rw [← ez]; exact sep z (sub hz) w (sub hw) d)
+    (fun v hv u hu => thin v (mem_filter.mp hv).1 u (mem_filter.mp hu).1)
+    (fun v hv => thin v (mem_filter.mp hv).1 w hw)
+
+/-- Horizontal slices control the occupancy of separated columns even if the
+vertical coordinates in different columns have no values in common. -/
+theorem column_bound {A : Finset ℝ²} (s : DistancesSeparated A)
+    (X Y : ℝ² → ℝ) (xy : ∀ p q, dist p q ^ 2 = (X p-X q)^2+(Y p-Y q)^2)
+    {T W H L b : ℝ} (pt : 0 < T) (pw : 0 ≤ W) (ph : 0 < H) (pl : 0 < L)
+    (sep : ∀ p ∈ A, ∀ q ∈ A, X p ≠ X q → H ≤ |X p-X q|)
+    (reach : ∀ p ∈ A, ∃ w ∈ A, L ≤ |X p-X w|)
+    (ys : ∀ p ∈ A, b ≤ Y p ∧ Y p ≤ b+W) :
+    (A.card : ℝ) ≤ (W/T+1)*(2+2*(T*W/L)+(A.image X).card*(2+2*(T*T/H))) := by
+  classical
+  let f := fun p => ⌊(Y p-b)/T⌋₊
+  let B := range (⌊W/T⌋₊+1)
+  have mem (p) (hp : p ∈ A) : f p ∈ B :=
+    mem_range.mpr (Nat.lt_succ_of_le (Nat.floor_mono
+      (div_le_div_of_nonneg_right (by linarith [(ys p hp).2]) pt.le)))
+  have span (p) (hp : p ∈ A) (q) (hq : q ∈ A) : |Y p-Y q| ≤ W := by
+    have u := ys p hp
+    have v := ys q hq
+    exact abs_le.mpr (by constructor <;> linarith)
+  have size : (B.card : ℝ) ≤ W/T+1 := by
+    unfold B
+    rw [card_range,Nat.cast_add,Nat.cast_one]
+    exact add_le_add_left (Nat.floor_le (by positivity)) _
+  apply le_trans _ (mul_le_mul_of_nonneg_right size (by positivity))
+  apply count_bins A B f mem
+  intro i _
+  apply column_slice s (filter_subset _ A) xy pt.le pw ph pl sep reach _ span
+  have rng (p) (hp : p ∈ A.filter (fun p => f p = i)) :
+      (i : ℝ)*T ≤ Y p-b ∧ Y p-b < (i+1)*T := by
+    obtain ⟨h,eq⟩ := mem_filter.mp hp
+    rw [← eq]
+    exact ⟨(le_div_iff₀ pt).mp (Nat.floor_le (div_nonneg (sub_nonneg.mpr (ys p h).1) pt.le)),
+      (div_lt_iff₀ pt).mp (Nat.lt_floor_add_one _)⟩
+  intro p hp q hq
+  have u := rng p hp
+  have v := rng q hq
+  exact abs_le.mpr (by constructor <;> linarith)
+
+/-- In k columns with spacing at least H, the quadratic term improves to
+20 W² / (k H). There is no matching or spacing assumption along a column. -/
+theorem separated_columns {A : Finset ℝ²} (s : DistancesSeparated A)
+    (X Y : ℝ² → ℝ) (xy : ∀ p q, dist p q ^ 2 = (X p-X q)^2+(Y p-Y q)^2)
+    {W H b : ℝ} (pw : 0 < W) (ph : 0 < H)
+    (sep : ∀ p ∈ A, ∀ q ∈ A, X p ≠ X q → H ≤ |X p-X q|)
+    (ys : ∀ p ∈ A, b ≤ Y p ∧ Y p ≤ b+W)
+    (large : 2 ≤ ((A.image X).card : ℝ)) :
+    let k := ((A.image X).card : ℝ)
+    (A.card : ℝ) ≤ 8*k^3 + 20*W^2/(k*H) := by
+  classical
+  let k := ((A.image X).card : ℝ)
+  change 2 ≤ k at large
+  have pk : 0 < k := by linarith
+  have reach (p) (hp : p ∈ A) : ∃ w ∈ A, k*H/4 ≤ |X p-X w| := by
+    by_contra! bad
+    obtain ⟨w,hw,hwmax⟩ := A.exists_max_image (fun q => |X p-X q|) ⟨p,hp⟩
+    have cnt := pack (A.image X) id ph (show 0 ≤ 2*|X p-X w| by positivity)
+      (by
+        intro x hx y hy ne
+        obtain ⟨u,hu,rfl⟩ := mem_image.mp hx
+        obtain ⟨v,hv,rfl⟩ := mem_image.mp hy
+        exact sep u hu v hv ne)
+      (by
+        intro x hx y hy
+        obtain ⟨u,hu,rfl⟩ := mem_image.mp hx
+        obtain ⟨v,hv,rfl⟩ := mem_image.mp hy
+        have h := abs_sub_le (X u) (X p) (X v)
+        rw [abs_sub_comm (X u) (X p)] at h
+        exact h.trans (by rw [two_mul]; exact add_le_add (hwmax u hu) (hwmax v hv)))
+    change H*k ≤ _ at cnt
+    nlinarith only [cnt,bad w hw,mul_le_mul_of_nonneg_right large ph.le]
+  have bound := column_bound s X Y xy (show 0 < W/k^2 by positivity)
+    pw.le ph (by positivity) sep reach ys
+  rw [show W/(W/k^2) = k^2 by field_simp] at bound
+  have k2 : 1 ≤ k^2 := by nlinarith
+  have a : k^2+1 ≤ 2*k^2 := by linarith
+  refine bound.trans ((mul_le_mul_of_nonneg_right a (by positivity)).trans ?_)
+  change 2*k^2*(2+2*(W/k^2*W/(k*H/4))+k*(2+2*(W/k^2*(W/k^2)/H))) ≤
+    8*k^3 + 20*W^2/(k*H)
+  calc
+    _ = 4*k^2+4*k^3 + 20*W^2/(k*H) := by field_simp; ring
+    _ ≤ _ := by
+      nlinarith only [mul_le_mul_of_nonneg_right large (sq_nonneg k),
+        sq_nonneg k]
 
 /-- Sparse spectrum, with a segment shorter than two. -/
 def H1 : Prop :=
