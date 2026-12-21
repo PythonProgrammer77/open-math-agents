@@ -8003,6 +8003,153 @@ theorem irrational_lattice {P : Finset ℝ²} (s : DistancesSeparated P)
   exact projected_bound s X Y xy read
 end E100Forms
 
+namespace E100Ref
+open scoped EuclideanGeometry RealInnerProductSpace Pointwise Classical
+open Metric Finset Erdos100
+
+lemma turn_along {a b c d x y : ℝ} (nz : x ≠ 0 ∨ y ≠ 0)
+    (u : x*a+y*b=0) (v : x*c+y*d=0) : a*d-b*c=0 := by
+  rcases nz with h|h
+  · apply mul_left_cancel₀ h
+    linear_combination d*u-b*v
+  · apply mul_left_cancel₀ h
+    linear_combination a*v-c*u
+
+lemma normal_along {a b c d x y : ℝ} (nz : c ≠ 0 ∨ d ≠ 0)
+    (u : a*d-b*c=0) (v : x*c+y*d=0) : x*a+y*b=0 := by
+  rcases nz with h|h
+  · apply mul_left_cancel₀ h
+    linear_combination a*v-y*u
+  · apply mul_left_cancel₀ h
+    linear_combination b*v+x*u
+
+lemma step_ne {u v : ℝ²} (ne : u ≠ v) :
+    u 0-v 0 ≠ 0 ∨ u 1-v 1 ≠ 0 := by
+  by_contra! e
+  apply ne
+  ext i
+  fin_cases i
+  · exact sub_eq_zero.mp e.1
+  · exact sub_eq_zero.mp e.2
+
+/-- Every chain of proper doubled midpoints with successive gaps below
+one has a single reflection axis. At each midpoint, every pair of points
+with that sum is a reflection pair for this same axis. -/
+theorem chain_axis {P : Finset ℝ²} (sep : DistancesSeparated P)
+    {s t : ℝ²} (st : s ≠ t) (close : dist s t < 1)
+    (mt : ∃ a ∈ P, ∃ b ∈ P, t=a+b) :
+    ∃ X Y : ℝ² → ℝ, (∀ p q, dist p q^2=(X p-X q)^2+(Y p-Y q)^2) ∧
+      ∀ u : ℝ², Relation.ReflTransGen
+        (fun x y : ℝ² => x ≠ y ∧ dist x y < 1 ∧
+          ∃ a ∈ P, ∃ b ∈ P, a ≠ b ∧ x=a+b ∧ (∃ p ∈ P, ∃ q ∈ P, y=p+q)) s u →
+      ∀ p ∈ P, ∀ q ∈ P, u=p+q → X p= -X q ∧ Y p=Y q := by
+  let a := s 0-t 0
+  let b := s 1-t 1
+  let r := dist s t
+  have pr : 0 < r := dist_pos.mpr st
+  have e : r^2=a^2+b^2 := sqdist _ _
+  let X : ℝ² → ℝ := fun p => (b*(p 0-s 0/2)-a*(p 1-s 1/2))/r
+  let Y : ℝ² → ℝ := fun p => (a*p 0+b*p 1)/r
+  refine ⟨X,Y,?_,?_⟩
+  · intro p q
+    unfold X Y
+    rw [sqdist]
+    field_simp
+    linear_combination 4*((p 0-q 0)^2+(p 1-q 1)^2)*e
+  let aligned := fun u : ℝ² => a*(u 1-s 1)-b*(u 0-s 0)=0 ∧
+    ∀ p ∈ P, ∀ q ∈ P, u=p+q → (p 0-q 0)*a+(p 1-q 1)*b=0
+  intro u chain
+  have good : aligned u := by
+    induction chain with
+    | refl =>
+      refine ⟨by ring,?_⟩
+      intro p hp q hq eq
+      obtain ⟨z,hz,w,hw,tw⟩ := mt
+      unfold a b
+      rw [eq,tw]
+      exact midpoint_normal sep hp hq hz hw (by rwa [←eq,←tw])
+    | @tail i j _ step ih =>
+      obtain ⟨ne,sm,x,hx,y,hy,diff,ij,jm⟩ := step
+      have h := ih.2 _ hx _ hy ij
+      have z : a*(i 1-j 1)-b*(i 0-j 0)=0 := by
+        obtain ⟨p,hp,q,hq,je⟩ := jm
+        refine turn_along (step_ne diff) h ?_
+        rw [ij,je]
+        exact midpoint_normal sep hx hy hp hq (by rwa [←ij,←je])
+      refine ⟨by linarith only [ih.1,z],?_⟩
+      intro p hp q hq je
+      refine normal_along (step_ne ne) z ?_
+      have f := midpoint_normal sep hp hq hx hy (by rw [←ij,←je,dist_comm]; exact sm)
+      rw [←ij,←je] at f
+      linarith only [f]
+  intro p hp q hq eq
+  have v := good.1
+  rw [eq] at v
+  simp only [PiLp.add_apply] at v
+  constructor
+  · unfold X
+    rw [←neg_div,div_left_inj' pr.ne']
+    linarith only [v]
+  · unfold Y
+    rw [div_left_inj' pr.ne']
+    linarith only [good.2 _ hp _ hq eq]
+end E100Ref
+
+namespace E100Ref
+open scoped EuclideanGeometry RealInnerProductSpace Pointwise Classical
+open Metric Finset Erdos100
+lemma two_sums {P : Finset ℝ²} (sep : DistancesSeparated P)
+    {p b q a : ℝ²} (hp : p ∈ P) (hb : b ∈ P) (hq : q ∈ P) (ha : a ∈ P)
+    (ne : p+b ≠ q+a) (close : dist (p+b) (q+a) < 1) (proper : p ≠ b) :
+    ∃ X Y : ℝ² → ℝ, (∀ p q, dist p q^2=(X p-X q)^2+(Y p-Y q)^2) ∧
+      X p= -X b ∧ Y p=Y b ∧ X q= -X a ∧ Y q=Y a := by
+  obtain ⟨X,Y,xy,h⟩ := chain_axis sep ne close ⟨q,hq,a,ha,rfl⟩
+  obtain ⟨u,v⟩ := h _ .refl _ hp _ hb rfl
+  exact ⟨X,Y,xy,u,v,h _ (.single ⟨ne,close,p,hp,b,hb,proper,rfl,q,hq,a,ha,rfl⟩) _ hq _ ha rfl⟩
+
+/-- Reflection in the line X=0 exchanges the two edges with their
+orientations reversed. The height gap is exactly half the vector error.
+The argument allows shared endpoints. -/
+theorem reversed {P : Finset ℝ²} (sep : DistancesSeparated P)
+    {p q a b : ℝ²} (hp : p ∈ P) (hq : q ∈ P) (ha : a ∈ P) (hb : b ∈ P)
+    (ne : q-p ≠ b-a) (close : dist (q-p) (b-a)<1) :
+    ∃ X Y : ℝ² → ℝ, (∀ p q, dist p q^2=(X p-X q)^2+(Y p-Y q)^2) ∧
+      X p= -X b ∧ Y p=Y b ∧ X q= -X a ∧ Y q=Y a ∧
+      2*|Y q-Y p|=dist (q-p) (b-a) ∧ 0 < |Y q-Y p| ∧ |Y q-Y p|<1/2 := by
+  have c : dist (p+b) (q+a)=dist (q-p) (b-a) := by
+    rw [dist_comm (p+b),dist_eq_norm,dist_eq_norm]
+    congr 1
+    abel
+  have nd : p+b ≠ q+a := dist_pos.mp (c.symm ▸ dist_pos.mpr ne)
+  have less := c.trans_lt close
+  have ex : ∃ X Y : ℝ² → ℝ, (∀ p q, dist p q^2=(X p-X q)^2+(Y p-Y q)^2) ∧
+      X p= -X b ∧ Y p=Y b ∧ X q= -X a ∧ Y q=Y a := by
+    by_cases h : p=b
+    · have k : q ≠ a := by
+        intro g
+        subst b a
+        have z : p ≠ q := fun e => nd (by rw [e])
+        have d : dist (p+p) (q+q)=2*dist p q := by
+          rw [dist_eq_norm,dist_eq_norm,show p+p-(q+q)= (2:ℝ) • (p-q) by rw [two_smul]; abel,
+            norm_smul,Real.norm_eq_abs,abs_of_pos (by norm_num : (0:ℝ)<2)]
+        have l := sep p q p p hp hq hp hp (by rw [dist_self];exact dist_ne_zero.mpr z)
+        rw [dist_self,sub_zero,abs_of_nonneg dist_nonneg] at l
+        linarith only [d,l,less]
+      obtain ⟨X,Y,xy,i,j,u,v⟩ := two_sums sep hq ha hp hb nd.symm (by rwa [dist_comm]) k
+      exact ⟨X,Y,xy,u,v,i,j⟩
+    exact two_sums sep hp hb hq ha nd less h
+  obtain ⟨X,Y,xy,u,v,i,j⟩ := ex
+  have id : dist (p+b) (q+a)^2 =
+      dist p q^2+dist p a^2+dist b q^2+dist b a^2-dist p b^2-dist q a^2 := by
+    simp only [sqdist,PiLp.add_apply]
+    ring
+  rw [c,xy p q,xy p a,xy b q,xy b a,xy p b,xy q a,u,v,i,j] at id
+  have eq : 2*|Y q-Y p|=dist (q-p) (b-a) := by
+    rw [←sq_eq_sq₀ (by positivity) dist_nonneg,mul_pow,sq_abs,j,v]
+    linarith only [id]
+  exact ⟨X,Y,xy,u,v,i,j,eq,by linarith only [eq,dist_pos.mpr ne],by linarith only [eq,close]⟩
+end E100Ref
+
 
 /-- Sparse spectrum, with a segment shorter than two. -/
 def H1 : Prop :=
