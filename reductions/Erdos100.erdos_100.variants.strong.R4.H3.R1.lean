@@ -7672,6 +7672,337 @@ theorem short_rich (L m : ℕ) (pm : 1 ≤ m) :
 
 end E100Spread
 
+namespace E100Forms
+open scoped Pointwise Classical
+
+lemma layers {α : Type*} (S : Finset α) (f : α → ℝ) {N : ℕ} (hn : S.card ≤ N) :
+    ∑ j ∈ range N, ((S.image f).filter (fun y => j < (S.filter (fun x => f x=y)).card)).card =
+      S.card := by
+  conv_lhs => arg 2; ext j; rw [card_filter]
+  rw [sum_comm,card_eq_sum_card_fiberwise (f:=f) (t:=S.image f) (fun x hx => mem_image_of_mem f hx)]
+  refine sum_congr rfl ?_
+  intro y _
+  rw [←card_filter]
+  have h : (range N).filter (fun j => j < (S.filter (fun x => f x=y)).card) =
+      range (S.filter (fun x => f x=y)).card := by
+    ext i
+    simp only [mem_filter,mem_range]
+    exact and_iff_right_of_imp (fun e => e.trans_le ((card_filter_le _ _).trans hn))
+  rw [h,card_range]
+
+lemma signed_bound {B C : Finset ℝ} (hb : B.Nonempty) (hc : C.Nonempty) :
+    B.card+C.card-1 ≤ (B-C).card := by
+  simpa only [sub_eq_add_neg,card_neg] using
+    (cauchy_davenport_add_of_linearOrder_isCancelAdd hb (show (-C).Nonempty by simpa))
+
+lemma row_read {A B : Finset ℝ²} (X Y : ℝ² → ℝ)
+    (xy : ∀ p q, dist p q^2=(X p-X q)^2+(Y p-Y q)^2)
+    {u v : ℝ} (ha : ∀ p ∈ A, Y p=u) (hb : ∀ p ∈ B, Y p=v)
+    {F : Finset ℝ} (all : ∀ p ∈ A, ∀ q ∈ B, dist p q ∈ F)
+    {j : ℕ} (ja : j < A.card) (jb : j < B.card) :
+    j < F.card := by
+  have inject (D : Finset ℝ²) (w : ℝ) (h : ∀ p ∈ D, Y p=w) : (D.image X).card=D.card := by
+    apply card_image_of_injOn
+    intro x hx y hy e
+    have r := xy x y
+    rw [e,h x hx,h y hy,sub_self,sub_self] at r
+    exact dist_eq_zero.mp (by nlinarith)
+  have a := inject A _ ha
+  have b := inject B _ hb
+  let T := A.image X-B.image X
+  have low : A.card+B.card-1 ≤ T.card := by
+    rw [←a,←b]
+    exact signed_bound ((card_pos.mp (Nat.zero_le j |>.trans_lt ja)).image _)
+      ((card_pos.mp (Nat.zero_le j |>.trans_lt jb)).image _)
+  let g := fun z : ℝ => Real.sqrt (z^2+(u-v)^2)
+  have mem (z : ℝ) (hz : z ∈ T) : g z ∈ F := by
+    obtain ⟨r,hr,t,ht,rfl⟩ := mem_sub.mp hz
+    obtain ⟨p,hp,rfl⟩ := mem_image.mp hr
+    obtain ⟨q,hq,rfl⟩ := mem_image.mp ht
+    have e := xy p q
+    rw [ha p hp, hb q hq] at e
+    unfold g
+    rw [←e, Real.sqrt_sq dist_nonneg]
+    exact all _ hp _ hq
+  have high : T.card ≤ 2*F.card := by
+    refine card_le_mul_card_image_of_maps_to mem 2 ?_
+    intro d _
+    let t := Real.sqrt (d^2-(u-v)^2)
+    have sub : T.filter (fun x => g x=d) ⊆ {t,-t} := by
+      intro x hx
+      have h := (mem_filter.mp hx).2
+      have eq : t=|x| := by
+        unfold t
+        rw [←h]
+        unfold g
+        rw [Real.sq_sqrt (by positivity),add_sub_cancel_right,Real.sqrt_sq_eq_abs]
+      rw [eq,mem_insert,mem_singleton]
+      rcases le_total 0 x with a'|a'
+      · exact Or.inl (abs_of_nonneg a').symm
+      · exact Or.inr (by rw [abs_of_nonpos a', neg_neg])
+    exact (card_le_card sub).trans (card_le_two)
+  omega
+end E100Forms
+
+namespace E100Forms
+open scoped Pointwise Classical
+
+set_option maxHeartbeats 400000 in
+/-- If the length determines the absolute gap on one axis, the
+spectrum including zero has at least as many members as the point set. -/
+theorem projected_spectrum {P : Finset ℝ²} (X Y : ℝ² → ℝ)
+    (xy : ∀ p q, dist p q^2=(X p-X q)^2+(Y p-Y q)^2)
+    (read : ∀ p ∈ P, ∀ q ∈ P, ∀ x ∈ P, ∀ y ∈ P, dist p q = dist x y →
+      |Y p-Y q|=|Y x-Y y|)
+    {F : Finset ℝ} (all : ∀ p ∈ P, ∀ q ∈ P, dist p q ∈ F) :
+    P.card ≤ F.card := by
+  have pick (d : ℝ) : ∃ z : ℝ, ∀ p ∈ P, ∀ q ∈ P, dist p q=d → |Y p-Y q|=z := by
+    by_cases ex : ∃ x ∈ P, ∃ y ∈ P, dist x y=d
+    · obtain ⟨x,hx,y,hy,rfl⟩ := ex
+      exact ⟨_,fun p hp q hq => read p hp q hq x hx y hy⟩
+    exact ⟨0,fun x hx y hy e => False.elim (ex ⟨x,hx,y,hy,e⟩)⟩
+  choose g hg using pick
+  let N := P.card+F.card
+  have a := layers P Y (show P.card ≤ N from Nat.le_add_right _ _)
+  have b := layers F g (show F.card ≤ N from Nat.le_add_left _ _)
+  rw [←a,←b]
+  apply sum_le_sum
+  intro j _
+  let U := (P.image Y).filter (fun u => j < (P.filter (fun p => Y p=u)).card)
+  rcases U.eq_empty_or_nonempty with e|ne
+  · exact (card_eq_zero.mpr e).le.trans (Nat.zero_le _)
+  let u := U.min' ne
+  have low := (mem_filter.mp (U.min'_mem ne)).2
+  apply card_le_card_of_injOn (s:=U) (fun v : ℝ => v-u)
+  · intro v hv
+    have high := (mem_filter.mp hv).2
+    have le : u ≤ v := U.min'_le _ hv
+    have h := row_read (A:=P.filter (fun p => Y p=v)) (B:=P.filter (fun p => Y p=u)) X Y xy (u:=v) (v:=u)
+      (fun p hp => (mem_filter.mp hp).2) (fun p hp => (mem_filter.mp hp).2)
+      (F:=F.filter (fun d => g d=v-u)) (by
+        intro p hp q hq
+        obtain ⟨p',yp⟩ := mem_filter.mp hp
+        obtain ⟨q',yq⟩ := mem_filter.mp hq
+        refine mem_filter.mpr ⟨all p p' q q',?_⟩
+        rw [←hg _ p p' q q' rfl,yp,yq,abs_of_nonneg (sub_nonneg.mpr le)]) high low
+    obtain ⟨d,hd⟩ := card_pos.mp ((Nat.zero_le j).trans_lt h)
+    exact mem_filter.mpr ⟨mem_image.mpr ⟨d,(mem_filter.mp hd).1,(mem_filter.mp hd).2⟩,h⟩
+  exact fun x _ y _ h => sub_left_inj.mp h
+
+theorem projected_bound {P : Finset ℝ²} (sep : DistancesSeparated P)
+    (X Y : ℝ² → ℝ) (xy : ∀ p q, dist p q^2=(X p-X q)^2+(Y p-Y q)^2)
+    (read : ∀ p ∈ P, ∀ q ∈ P, ∀ x ∈ P, ∀ y ∈ P, dist p q = dist x y →
+      |Y p-Y q|=|Y x-Y y|) :
+    diam (P:Set ℝ²) ≥ (P.card:ℝ)-1 := by
+  let F := (P ×ˢ P).image (fun e => dist e.1 e.2)
+  have low := projected_spectrum X Y xy read (F:=F)
+    (fun p hp q hq => mem_image.mpr ⟨(p,q),mem_product.mpr ⟨hp,hq⟩,rfl⟩)
+  have high := interval F id (r:=1) zero_lt_one (by
+    intro x hx y hy ne
+    obtain ⟨⟨p,q⟩,e,rfl⟩ := mem_image.mp hx
+    obtain ⟨⟨a,b⟩,f,rfl⟩ := mem_image.mp hy
+    exact sep p q a b (mem_product.mp e).1 (mem_product.mp e).2
+      (mem_product.mp f).1 (mem_product.mp f).2 ne)
+    0 (diam (P:Set ℝ²)) (by linarith [diam_nonneg (s:=(P:Set ℝ²))]) (by
+      intro d hd
+      obtain ⟨⟨p,q⟩,e,rfl⟩ := mem_image.mp hd
+      exact ⟨dist_nonneg,dist_le_diam_of_mem P.finite_toSet.isBounded
+        (mem_product.mp e).1 (mem_product.mp e).2⟩)
+  linarith only [high,show (P.card:ℝ) ≤ F.card by exact_mod_cast low]
+end E100Forms
+namespace E100Forms
+
+/-- An axis for a nonzero traceless real quadratic form. -/
+lemma choose_axis {a b : ℝ} (ne : a ≠ 0 ∨ b ≠ 0) :
+    ∃ z : ℝ, z ≠ 0 ∧ z^2-b^2=4*a*z := by
+  let r := Real.sqrt (4*a^2+b^2)
+  have h : 0 < 4*a^2+b^2 := by
+    rcases ne with e|e
+    · exact add_pos_of_pos_of_nonneg (by positivity) (sq_nonneg _)
+    exact add_pos_of_nonneg_of_pos (by positivity) (by positivity)
+  have pr : 0 < r := Real.sqrt_pos.mpr h
+  have sq : r^2=4*a^2+b^2 := Real.sq_sqrt h.le
+  rcases le_or_gt 0 a with ha|ha
+  · exact ⟨2*a+r,(show 0 < 2*a+r by linarith only [pr,ha]).ne',by linarith only [sq]⟩
+  exact ⟨2*a-r,(show 2*a-r < 0 by linarith only [pr,ha]).ne,by linarith only [sq]⟩
+
+lemma axis_form {a b z : ℝ} (key : z^2-b^2=4*a*z) (x y : ℝ) :
+    2*(z*x+b*y)^2=(z^2+b^2)*(x^2+y^2)+4*z*(a*(x^2-y^2)+b*(x*y)) := by
+  linear_combination (x^2-y^2)*key
+
+/-- Any non-scalar real quadratic form determined by distance on all
+displacements gives an orthonormal coordinate with the same property
+for its absolute differences. -/
+theorem determine {P : Finset ℝ²} {a b : ℝ} (ne : a ≠ 0 ∨ b ≠ 0)
+    (form : ∀ p ∈ P, ∀ q ∈ P, ∀ x ∈ P, ∀ y ∈ P, dist p q = dist x y →
+      a*((p 0-q 0)^2-(p 1-q 1)^2)+b*((p 0-q 0)*(p 1-q 1)) =
+      a*((x 0-y 0)^2-(x 1-y 1)^2)+b*((x 0-y 0)*(x 1-y 1))) :
+    ∃ X Y : ℝ² → ℝ, (∀ p q, dist p q^2=(X p-X q)^2+(Y p-Y q)^2) ∧
+      ∀ p ∈ P, ∀ q ∈ P, ∀ x ∈ P, ∀ y ∈ P, dist p q = dist x y →
+        |Y p-Y q|=|Y x-Y y| := by
+  obtain ⟨z,nz,key⟩ := choose_axis ne
+  let D := Real.sqrt (z^2+b^2)
+  have pos : 0 < z^2+b^2 := by positivity
+  have pd : 0 < D := Real.sqrt_pos.mpr pos
+  have sq : D^2=z^2+b^2 := Real.sq_sqrt pos.le
+  let X := fun p : ℝ² => (z*p 1-b*p 0)/D
+  let Y := fun p : ℝ² => (z*p 0+b*p 1)/D
+  have yd (p q : ℝ²) : Y p-Y q=(z*(p 0-q 0)+b*(p 1-q 1))/D := by
+    unfold Y
+    rw [←sub_div]
+    ring
+  refine ⟨X,Y,?_,?_⟩
+  · intro p q
+    unfold X Y
+    rw [sqdist,←sub_div,←sub_div,div_pow,div_pow,←add_div,eq_div_iff (by positivity),sq]
+    ring
+  intro p hp q hq x hx y hy eq
+  have value := axis_form key (p 0-q 0) (p 1-q 1)
+  rw [←sqdist,eq,sqdist,form p hp q hq x hx y hy eq,←axis_form key] at value
+  rw [←sq_eq_sq₀ (abs_nonneg _) (abs_nonneg _),sq_abs,sq_abs,yd,yd,div_pow,div_pow]
+  exact congrArg (fun t : ℝ => t/D^2) (mul_left_cancel₀ (by norm_num : (2:ℝ) ≠ 0) value)
+
+end E100Forms
+
+
+namespace E100Forms
+open scoped EuclideanGeometry RealInnerProductSpace Pointwise Classical
+open Metric Finset Erdos100
+
+lemma gram_pencil {A B C : ℝ}
+    (irr : ¬ ∃ u v : ℚ, B=(u:ℝ)*A ∧ C=(v:ℝ)*A) :
+    ∃ a b : ℝ, (a ≠ 0 ∨ b ≠ 0) ∧ ∀ i j k : ℤ,
+      (i:ℝ)*A+2*j*B+k*C=0 → a*j+b*k=0 := by
+  by_cases h : ∀ i j k : ℤ, (i:ℝ)*A+2*j*B+k*C=0 → j=0
+  · refine ⟨1,0,Or.inl one_ne_zero,?_⟩
+    intro i j k e
+    rw [h i j k e]
+    simp
+  push Not at h
+  obtain ⟨r,s,t,eq,nz⟩ := h
+  refine ⟨-(t:ℝ),s,Or.inr (by exact_mod_cast nz),?_⟩
+  intro i j k e
+  by_contra ne
+  have n : (s:ℝ)*k-j*t ≠ 0 := by intro d; apply ne; linarith only [d]
+  refine irr ⟨((i:ℚ)*t-r*k)/(2*(s*k-j*t)),((j:ℚ)*r-s*i)/(s*k-j*t),?_,?_⟩
+  · push_cast
+    rw [div_mul_eq_mul_div, eq_div_iff (mul_ne_zero (by norm_num) n)]
+    linear_combination (k:ℝ)*eq - (t:ℝ)*e
+  push_cast
+  field_simp
+  linear_combination (s:ℝ)*e - (j:ℝ)*eq
+lemma form_axes (u v : ℝ) (pos : u^2+v^2 ≠ 0) {a b : ℝ} (nz : a ≠ 0 ∨ b ≠ 0) :
+    ∃ r s : ℝ, (r ≠ 0 ∨ s ≠ 0) ∧ ∀ x y z w : ℝ, x^2+y^2=z^2+w^2 →
+      a*((u*x+v*y)*(u*y-v*x))+b*(u*y-v*x)^2 =
+      a*((u*z+v*w)*(u*w-v*z))+b*(u*w-v*z)^2 →
+      r*(x^2-y^2)+s*(x*y)=r*(z^2-w^2)+s*(z*w) := by
+  let U := u^2-v^2
+  let V := 2*u*v
+  refine ⟨-a*V-b*U, 2*a*U-2*b*V, ?_, ?_⟩
+  · by_contra! h
+    obtain ⟨x,y⟩ := h
+    have den : U^2+V^2 ≠ 0 := by
+      rw [show U^2+V^2=(u^2+v^2)^2 by unfold U V; ring]
+      exact pow_ne_zero _ pos
+    rcases nz with c|c
+    · apply c
+      apply mul_right_cancel₀ den
+      linear_combination -V*x + (U/2)*y
+    apply c
+    apply mul_right_cancel₀ den
+    linear_combination -U*x - (V/2)*y
+  intro x y z w h f
+  unfold U V
+  linear_combination 2*f-b*(u^2+v^2)*h
+lemma gram_coords {P : Finset ℝ²} (o e f : ℝ²)
+    (grid : ∀ p ∈ P, ∃ i j : ℤ, p=o+i • e+j • f) {p q : ℝ²} (hp : p ∈ P) (hq : q ∈ P) :
+    ∃ i j : ℤ, dist p q^2 = (i:ℝ)^2*(e 0^2+e 1^2)+
+      (2:ℝ)*i*j*(e 0*f 0+e 1*f 1)+(j:ℝ)^2*(f 0^2+f 1^2) ∧
+      e 0*(p 0-q 0)+e 1*(p 1-q 1)=(i:ℝ)*(e 0^2+e 1^2)+j*(e 0*f 0+e 1*f 1) ∧
+      e 0*(p 1-q 1)-e 1*(p 0-q 0)=(j:ℝ)*(e 0*f 1-e 1*f 0) := by
+  obtain ⟨a,b,hp⟩ := grid p hp
+  obtain ⟨c,d,hq⟩ := grid q hq
+  refine ⟨a-c,b-d,?_⟩
+  have coord (m : Fin 2) : p m-q m = ((a-c:ℤ):ℝ)*e m+((b-d:ℤ):ℝ)*f m := by
+    rw [hp,hq]
+    simp only [PiLp.add_apply,PiLp.smul_apply,zsmul_eq_mul,Int.cast_sub]
+    ring
+  rw [sqdist,coord,coord]
+  exact ⟨by ring,by ring,by ring⟩
+/-- A Gram matrix with no nonzero real multiple lying in the rational
+matrices admits an independent quadratic invariant of each lattice length. -/
+theorem irrational_form {P : Finset ℝ²} (o e f : ℝ²) (ind : e 0*f 1-e 1*f 0 ≠ 0)
+    (grid : ∀ p ∈ P, ∃ i j : ℤ, p=o+i • e+j • f)
+    (irr : ¬ ∃ u v : ℚ, e 0*f 0+e 1*f 1=(u:ℝ)*(e 0^2+e 1^2) ∧
+      f 0^2+f 1^2=(v:ℝ)*(e 0^2+e 1^2)) :
+    ∃ a b : ℝ, (a ≠ 0 ∨ b ≠ 0) ∧ ∀ p ∈ P, ∀ q ∈ P, ∀ x ∈ P, ∀ y ∈ P,
+      dist p q = dist x y →
+        a*((p 0-q 0)^2-(p 1-q 1)^2)+b*((p 0-q 0)*(p 1-q 1)) =
+        a*((x 0-y 0)^2-(x 1-y 1)^2)+b*((x 0-y 0)*(x 1-y 1)) := by
+  let A := e 0^2+e 1^2
+  let B := e 0*f 0+e 1*f 1
+  let D := e 0*f 1-e 1*f 0
+  have pa : A ≠ 0 := by
+    unfold A
+    intro h
+    have z : e 0=0 := by nlinarith [sq_nonneg (e 1)]
+    have w : e 1=0 := by nlinarith [sq_nonneg (e 0)]
+    exact ind (by rw [z,w]; ring)
+  obtain ⟨u,v,nz,pencil⟩ := gram_pencil irr
+  have coeff : u*D ≠ 0 ∨ v*A-u*B ≠ 0 := by
+    by_cases h : u=0
+    · right
+      rw [h,zero_mul,sub_zero]
+      exact mul_ne_zero (nz.resolve_left (not_not.mpr h)) pa
+    exact Or.inl (mul_ne_zero h ind)
+  obtain ⟨a,b,non,axis⟩ := form_axes (e 0) (e 1) pa coeff
+  refine ⟨a,b,non,?_⟩
+  intro p hp q hq x hx y hy same
+  obtain ⟨i,j,len,α,β⟩ := gram_coords o e f grid hp hq
+  obtain ⟨k,l,len',γ,δ⟩ := gram_coords o e f grid hx hy
+  have r := pencil (i^2-k^2) (i*j-k*l) (j^2-l^2) (by
+    push_cast
+    rw [same] at len
+    linarith only [len,len'])
+  push_cast at r
+  apply axis
+  · rw [←sqdist,←sqdist,same]
+  rw [α,β,γ,δ]
+  change u*D*((i*A+j*B)*(j*D))+(v*A-u*B)*(j*D)^2 =
+    u*D*((k*A+l*B)*(l*D))+(v*A-u*B)*(l*D)^2
+  linear_combination A*D^2*r
+
+end E100Forms
+
+namespace E100Forms
+
+/-- Every real quadratic form constant on each represented distance
+class of a counterexample is a multiple of the Euclidean one. -/
+theorem scalar_only {P : Finset ℝ²} (s : DistancesSeparated P)
+    (bad : diam (P:Set ℝ²) < (P.card:ℝ)-1) (a b : ℝ)
+    (form : ∀ p ∈ P, ∀ q ∈ P, ∀ x ∈ P, ∀ y ∈ P, dist p q = dist x y →
+      a*((p 0-q 0)^2-(p 1-q 1)^2)+b*((p 0-q 0)*(p 1-q 1)) =
+      a*((x 0-y 0)^2-(x 1-y 1)^2)+b*((x 0-y 0)*(x 1-y 1))) :
+    a=0 ∧ b=0 := by
+  by_contra no
+  obtain ⟨X,Y,xy,read⟩ := determine (a:=a) (b:=b)
+    (or_iff_not_imp_left.mpr (fun z h => no ⟨not_not.mp z,h⟩)) form
+  exact bad.not_ge (projected_bound s X Y xy read)
+
+/-- The sharp bound on any subset of an oblique lattice whose Gram
+matrix is not proportional to a rational matrix, with no occupancy,
+aspect ratio, or cardinality constraint. -/
+theorem irrational_lattice {P : Finset ℝ²} (s : DistancesSeparated P)
+    (o e f : ℝ²) (ind : e 0*f 1-e 1*f 0 ≠ 0)
+    (grid : ∀ p ∈ P, ∃ i j : ℤ, p=o+i • e+j • f)
+    (irr : ¬ ∃ u v : ℚ, e 0*f 0+e 1*f 1=(u:ℝ)*(e 0^2+e 1^2) ∧
+      f 0^2+f 1^2=(v:ℝ)*(e 0^2+e 1^2)) :
+    diam (P:Set ℝ²) ≥ (P.card:ℝ)-1 := by
+  obtain ⟨a,b,ne,form⟩ := irrational_form o e f ind grid irr
+  obtain ⟨X,Y,xy,read⟩ := determine ne form
+  exact projected_bound s X Y xy read
+end E100Forms
+
 
 /-- Sparse spectrum, with a segment shorter than two. -/
 def H1 : Prop :=
@@ -7679,6 +8010,9 @@ def H1 : Prop :=
     {d : ℝ | ∃ p ∈ P, ∃ q ∈ P, p ≠ q ∧ d = dist p q}.ncard ≤ n-3 →
     (∀ S ⊆ P, Collinear ℝ (S : Set ℝ²) → c*S.card < n) →
     (∀ S ⊆ P, ∀ o : ℝ², ∀ R : ℝ, (∀ p ∈ S, dist p o=R) → S.card^50 < n^49) →
+    (∀ a b : ℝ, (∀ p ∈ P, ∀ q ∈ P, ∀ x ∈ P, ∀ y ∈ P, dist p q = dist x y →
+      a*((p 0-q 0)^2-(p 1-q 1)^2)+b*((p 0-q 0)*(p 1-q 1)) =
+      a*((x 0-y 0)^2-(x 1-y 1)^2)+b*((x 0-y 0)*(x 1-y 1))) → a=0 ∧ b=0) →
     (∀ X Y : ℝ² → ℝ, (∀ p q, dist p q^2 = (X p-X q)^2+(Y p-Y q)^2) →
       10*n < 7*(P.image X).card*(P.image Y).card) →
     (∀ X Y : ℝ² → ℝ, (∀ p q, dist p q^2 = (X p-X q)^2+(Y p-Y q)^2) →
@@ -7693,6 +8027,9 @@ def H2 : Prop :=
     {d : ℝ | ∃ p ∈ P, ∃ q ∈ P, p ≠ q ∧ d = dist p q}.ncard ≤ n-3 →
     (∀ S ⊆ P, Collinear ℝ (S : Set ℝ²) → c*S.card < n) →
     (∀ S ⊆ P, ∀ o : ℝ², ∀ R : ℝ, (∀ p ∈ S, dist p o=R) → S.card^50 < n^49) →
+    (∀ a b : ℝ, (∀ p ∈ P, ∀ q ∈ P, ∀ x ∈ P, ∀ y ∈ P, dist p q = dist x y →
+      a*((p 0-q 0)^2-(p 1-q 1)^2)+b*((p 0-q 0)*(p 1-q 1)) =
+      a*((x 0-y 0)^2-(x 1-y 1)^2)+b*((x 0-y 0)*(x 1-y 1))) → a=0 ∧ b=0) →
     (∀ X Y : ℝ² → ℝ, (∀ p q, dist p q^2 = (X p-X q)^2+(Y p-Y q)^2) →
       10*n < 7*(P.image X).card*(P.image Y).card) →
     (∀ X Y : ℝ² → ℝ, (∀ p q, dist p q^2 = (X p-X q)^2+(Y p-Y q)^2) →
@@ -7726,11 +8063,11 @@ theorem main : H1 → H2 → OMA.R_Erdos100_erdos_100_variants_strong_R4.H3 := b
     by_contra! thin
     exact bad.not_ge (strip_bound s X Y xy hw band (by linarith) thin)
   by_cases short : ∃ p ∈ P, ∃ q ∈ P, p ≠ q ∧ dist p q < 2
-  · apply bad.not_ge (small P rfl s hk (lines1 P rfl s bad) circles holes wide _ short)
+  · apply bad.not_ge (small P rfl s hk (lines1 P rfl s bad) circles (E100Forms.scalar_only s bad) holes wide _ short)
     intro p hp q hq ne
     by_contra! near
     exact bad.not_ge (almost_unit s size hp hq ne near)
-  · apply bad.not_ge (large P rfl s hk (lines2 P rfl s bad) circles holes wide _)
+  · apply bad.not_ge (large P rfl s hk (lines2 P rfl s bad) circles (E100Forms.scalar_only s bad) holes wide _)
     intro p hp q hq ne
     exact le_of_not_gt (fun h => short ⟨p,hp,q,hq,ne,h⟩)
 
