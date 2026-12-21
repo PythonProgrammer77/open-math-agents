@@ -1,0 +1,24 @@
+Lean leanprover/lean4:v4.33.1
+'SignedTwelve.MinimumOrbits.orbit_weight' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SignedTwelve.MinimumOrbits.overlap_weight' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SignedTwelve.MinimumOrbits.short_lift' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SignedTwelve.MinimumOrbits.support_rigidity' depends on axioms: [propext, Classical.choice, Quot.sound]
+replaying MinimumOrbits
+'SignedTwelve.MinimumOrbits.line_complexity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SignedTwelve.MinimumOrbits.four_to_fourteen' depends on axioms: [propext, Classical.choice, Quot.sound]
+replaying LineComplexity
+'SignedTwelve.MinimumOrbits.uses_coeff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SignedTwelve.MinimumOrbits.minimum_plane_support' depends on axioms: [propext, Classical.choice, Quot.sound]
+replaying MinimumPlane
+'SignedTwelve.MinimumOrbits.path_intersection' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SignedTwelve.MinimumOrbits.star_intersection' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SignedTwelve.MinimumOrbits.common_family_card' depends on axioms: [propext, Classical.choice, Quot.sound]
+replaying NeutralPaths
+'SignedTwelve.ProjectiveRays.weight_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SignedTwelve.ProjectiveRays.support_at_least_26' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SignedTwelve.ProjectiveRays.four_marks' depends on axioms: [propext, Classical.choice, Quot.sound]
+replaying ProjectiveRays
+'SignedTwelve.Arcs.partitions_support' does not depend on any axioms
+'SignedTwelve.Arcs.covers_disjoint_pair' does not depend on any axioms
+'SignedTwelve.Arcs.nine_blocks' depends on axioms: [propext, Classical.choice, Quot.sound]
+replaying ArcClassCover
