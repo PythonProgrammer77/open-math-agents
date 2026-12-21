@@ -14,9 +14,9 @@
     "ordinary_real_gram": "rational factor for every compatible boundary, without positivity"
   },
   "support_30": {
-    "input_0": "open",
+    "input_0": "63739 nonisomorphic internal designs. A zero-cost rational dual on exterior types forces a common point on all ten fibers, giving four order-three subplanes in a common maximal four-arc. Labeled coverage is in progress.",
     "input_1": "excluded for every internal realization: 21888 affine fiber representatives, 2008 isomorphism types, 572507 independently replayed nodes",
-    "input_2": "148 representatives; all except representative 147 excluded by projected exact cover. 147 passes the disjoint-pair orbit-count relaxation",
+    "input_2": "fully excluded; last case forces a maximal 40-arc with four order-three subplanes on each line, contradicting Tomar Theorem A",
     "input_3": "excluded for every internal realization",
     "input_4": "excluded for every internal realization",
     "each_of_five_original_examples": "excluded by independently replayed exact-cover certificates"
@@ -32,5 +32,10 @@
   },
   "lean_reductions": {
     "exactTargetIffArray": "both directions kernel-replayed in Lean 4.33.1"
+  },
+  "latin_nets": {
+    "abelian_developed_pair": "all 16512 normalized pairs over C6 x C2 excluded as subnets of every plane, allowing arbitrary further squares",
+    "general_pair": "open",
+    "group_developed_pair": "all five groups of order twelve covered, 26688 normalized maps over all five groups, 84 explicit relabeling orbits; arbitrary completion excluded"
   }
 }
