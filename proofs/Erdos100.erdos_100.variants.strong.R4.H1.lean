@@ -277,6 +277,57 @@ theorem unit_bound {A : Finset ℝ²} (size : 77 ≤ A.card)
     have sz : (77 : ℝ) ≤ A.card := by exact_mod_cast size
     linarith
 
+/-- Scaling gives the sharp bound whenever the shortest distance is
+no greater than the smallest gap between distinct positive distances. -/
+theorem scaled_bound {A : Finset ℝ²} (size : 77 ≤ A.card)
+    {a b : ℝ²} (ha : a ∈ A) (hb : b ∈ A)
+    {r : ℝ} (hr : 0 < r) (edge : dist a b = r)
+    (shortest : ∀ p ∈ A, ∀ q ∈ A, p ≠ q → r ≤ dist p q)
+    (gaps : ∀ p ∈ A, ∀ q ∈ A, ∀ u ∈ A, ∀ v ∈ A, p ≠ q → u ≠ v →
+      dist p q ≠ dist u v → r ≤ |dist p q - dist u v|) :
+    r * ((A.card : ℝ)-1) ≤ diam (A : Set ℝ²) := by
+  classical
+  let f := fun p : ℝ² => r⁻¹ • p
+  let B := A.image f
+  have df (p q : ℝ²) : dist (f p) (f q) = r⁻¹ * dist p q := by
+    simp only [f,dist_smul₀,Real.norm_eq_abs,abs_of_pos (inv_pos.mpr hr)]
+  have inj : Function.Injective f := by
+    intro p q h
+    have e := df p q
+    rw [h,dist_self] at e
+    exact dist_eq_zero.mp ((mul_eq_zero.mp e.symm).resolve_left (inv_ne_zero hr.ne'))
+  have card : B.card=A.card := card_image_of_injective A inj
+  have sep : DistancesSeparated B := by
+    intro p q u v hp hq hu hv ne
+    obtain ⟨p',hp',rfl⟩ := mem_image.mp hp
+    obtain ⟨q',hq',rfl⟩ := mem_image.mp hq
+    obtain ⟨u',hu',rfl⟩ := mem_image.mp hu
+    obtain ⟨v',hv',rfl⟩ := mem_image.mp hv
+    rw [df,df] at ne ⊢
+    rw [← mul_sub,abs_mul,abs_of_pos (inv_pos.mpr hr)]
+    apply (le_inv_mul_iff₀ hr).mpr
+    rw [mul_one]
+    have neq : dist p' q' ≠ dist u' v' := fun h => ne (by rw [h])
+    by_cases ep : p'=q'
+    · have nu : u' ≠ v' := by intro h; apply neq; rw [ep,h,dist_self,dist_self]
+      rw [ep,dist_self,zero_sub,abs_neg,abs_of_nonneg dist_nonneg]
+      exact shortest u' hu' v' hv' nu
+    by_cases eu : u'=v'
+    · rw [eu,dist_self,sub_zero,abs_of_nonneg dist_nonneg]
+      exact shortest p' hp' q' hq' ep
+    exact gaps p' hp' q' hq' u' hu' v' hv' ep eu neq
+  have unit : dist (f a) (f b) = 1 := by rw [df,edge,inv_mul_cancel₀ hr.ne']
+  have lo := unit_bound (A:=B) (by omega) sep (mem_image_of_mem f ha) (mem_image_of_mem f hb) unit
+  rw [card] at lo
+  apply (le_inv_mul_iff₀ hr).mp
+  refine lo.trans (diam_le_of_forall_dist_le (mul_nonneg (inv_nonneg.mpr hr.le) diam_nonneg) ?_)
+  intro p hp q hq
+  obtain ⟨p',hp',rfl⟩ := mem_image.mp hp
+  obtain ⟨q',hq',rfl⟩ := mem_image.mp hq
+  rw [df]
+  exact mul_le_mul_of_nonneg_left
+    (dist_le_diam_of_mem A.finite_toSet.isBounded hp' hq') (inv_nonneg.mpr hr.le)
+
 end UnitCross
 
 theorem OMA.solution : OMA.R_Erdos100_erdos_100_variants_strong_R4.H1 := by
