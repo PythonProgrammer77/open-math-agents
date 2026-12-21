@@ -35,7 +35,8 @@
     "blockingThirteen": "kernel replayed from the actual projective-plane axioms",
     "balancedTwentyFive": "integer moment equality, 48 lines, and every pencil multiplicity kernel-replayed",
     "threeOnOneLineFirst_and_Second_and_Third": "kernel replayed in Lean 4.33.1, no axioms",
-    "balancedKernelEnergy_and_dualPencilVariation": "replayed in Lean 4.33.1 with standard axioms"
+    "balancedKernelEnergy_and_dualPencilVariation": "replayed in Lean 4.33.1 with standard axioms",
+    "centerMoveSyndrome_and_centerMoveInvolution": "the integer lift exchanges point values, preserves ternary syndrome, and squares to the identity"
   },
   "latin_nets": {
     "abelian_developed_pair": "all 16512 normalized pairs over C6 x C2 excluded as subnets of every plane, allowing arbitrary further squares",
@@ -69,7 +70,8 @@
     "unconditional": "self-dual dimension 65; zero fiber contains exactly the 144 nonradial lines, each of 1716 single-coordinate defects has size 12; all tuple fibers have constant absolute residues on the 144 nonradial lines, with zero center value for every clipped difference",
     "under_H": "all other fibers empty or singleton; pointwise Fourier convolution identity; five-block shortenings zero, six-block dimension at most five; a center has at least 30589 classes of reduced cost 39, and at least 61178 weight-39 words in its length-156 puncture",
     "contradiction": "open",
-    "surviving_witness": "ordinary puncture spectrum pencil-156-witness.json passes every MacWilliams identity with A39=61178"
+    "surviving_witness": "ordinary puncture spectrum pencil-156-witness.json passes every MacWilliams identity with A39=61178",
+    "cross_center": "Each ordered point pair gives 144 sparse reflections between punctured codes sharing a 77-space; weight-40 transfer counts agree for every fixed pair of lines and endpoint values under H."
   },
   "nonzero_syndrome_pencil_collision": {
     "aligned_weight_25": "excluded unconditionally across all 94 cubic graphs by independent marking and clique enumeration",
