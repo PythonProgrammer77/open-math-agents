@@ -3396,6 +3396,192 @@ theorem deficit_motions {P : Finset ℝ²} (s : DistancesSeparated P)
   intro z hz
   obtain ⟨v,w⟩ := mem_filter.mp hz
   exact mem_filter.mpr ⟨inc v,inc w⟩
+
+/-- Unit separation applies to the four endpoints, including coincident ones. -/
+lemma close_edges {P : Finset ℝ²} (s : DistancesSeparated P)
+    {p q a b : ℝ²} (hp : p ∈ P) (hq : q ∈ P) (ha : a ∈ P) (hb : b ∈ P)
+    (small : dist (q-p) (b-a) < 1) :
+    dist p q = dist a b ∧ dist p a = dist q b ∧
+    (p 0+q 0-(a 0+b 0))*((q-p) 0-(b-a) 0) +
+    (p 1+q 1-(a 1+b 1))*((q-p) 1-(b-a) 1) = 0 := by
+  have rule {x y z w : ℝ²} (hx : x ∈ P) (hy : y ∈ P) (hz : z ∈ P) (hw : w ∈ P)
+      (sm : ‖(y-x)-(w-z)‖ < 1) : dist x y=dist z w := by
+    by_contra ne
+    have e := s x y z w hx hy hz hw ne
+    rw [dist_comm x y,dist_comm z w,dist_eq_norm,dist_eq_norm] at e
+    exact sm.not_ge (e.trans (abs_norm_sub_norm_le _ _))
+  rw [dist_eq_norm] at small
+  have h := rule hp ha hq hb (by rw [show a-p-(b-q)=q-p-(b-a) by abel]; exact small)
+  refine ⟨rule hp hq ha hb small,h,?_⟩
+  have hh := congrArg (fun x : ℝ => x^2) h
+  rw [sqdist,sqdist] at hh
+  simp only [PiLp.sub_apply]
+  linear_combination -hh
+
+lemma nonzero_coords {a b : ℝ²} (ne : a ≠ b) :
+    a 0 ≠ b 0 ∨ a 1 ≠ b 1 := by
+  by_contra! h
+  apply ne
+  ext i
+  fin_cases i
+  · exact h.1
+  exact h.2
+
+lemma chord_normal {a b : ℝ²} {u v : ℝ}
+    (ne : a ≠ b) (rad : (a 0)^2+(a 1)^2=(b 0)^2+(b 1)^2)
+    (orth : u*(a 0-b 0)+v*(a 1-b 1)=0) :
+    u*(a 1+b 1)-v*(a 0+b 0)=0 := by
+  rcases nonzero_coords ne with e|e
+  · apply (mul_eq_zero.mp (show (a 0-b 0)*(u*(a 1+b 1)-v*(a 0+b 0))=0 by
+      linear_combination (a 1+b 1)*orth-v*rad)).resolve_left (sub_ne_zero.mpr e)
+  apply (mul_eq_zero.mp (show (a 1-b 1)*(u*(a 1+b 1)-v*(a 0+b 0))=0 by
+    linear_combination u*rad-(a 0+b 0)*orth)).resolve_left (sub_ne_zero.mpr e)
+
+lemma three_directions {a b c : ℝ²} {u v : ℝ} (ab : a ≠ b) (ac : a ≠ c) (bc : b ≠ c)
+    (rad : (a 0)^2+(a 1)^2=(c 0)^2+(c 1)^2)
+    (rad' : (b 0)^2+(b 1)^2=(c 0)^2+(c 1)^2)
+    (h : u*(a 0-c 0)+v*(a 1-c 1)=0)
+    (k : u*(b 0-c 0)+v*(b 1-c 1)=0) : u=0 ∧ v=0 := by
+  have e : u*(a 1-b 1)-v*(a 0-b 0)=0 := by
+    linarith only [chord_normal ac rad h,chord_normal bc rad' k]
+  have f : u*(a 0-b 0)+v*(a 1-b 1)=0 := by linarith only [h,k]
+  have z : (a 0-b 0)^2+(a 1-b 1)^2 ≠ 0 := by
+    rw [← sqdist]
+    exact pow_ne_zero _ (dist_ne_zero.mpr ab)
+  constructor
+  · exact (mul_eq_zero.mp (show ((a 0-b 0)^2+(a 1-b 1)^2)*u=0 by
+      linear_combination (a 0-b 0)*f+(a 1-b 1)*e)).resolve_left z
+  exact (mul_eq_zero.mp (show ((a 0-b 0)^2+(a 1-b 1)^2)*v=0 by
+    linear_combination (a 1-b 1)*f-(a 0-b 0)*e)).resolve_left z
+
+lemma spin_coeff {x y : ℝ} {a b : ℝ²} (ab : a ≠ b)
+    (h : x*(a 0-b 0)+y*(a 1-b 1)=0) :
+    ∃ t : ℝ, x= -t*(a 1-b 1) ∧ y=t*(a 0-b 0) := by
+  rcases nonzero_coords ab with e|e
+  · have h0 := sub_ne_zero.mpr e
+    refine ⟨y/(a 0-b 0),?_,by field_simp⟩
+    field_simp
+    linarith only [h]
+  have h1 := sub_ne_zero.mpr e
+  refine ⟨-x/(a 1-b 1),by field_simp,?_⟩
+  field_simp
+  linarith only [h]
+
+/-- Three distinct directions determine the same quarter-turn formula even
+when a direction occurs at several indices. X and Y are doubled midpoints. -/
+lemma midpoint_frame {ι : Type*} (V : ι → ℝ²) (X Y : ι → ℝ)
+    (rad : ∀ i j, (V i 0)^2+(V i 1)^2=(V j 0)^2+(V j 1)^2)
+    (dot : ∀ i j, (X i-X j)*(V i 0-V j 0)+(Y i-Y j)*(V i 1-V j 1)=0)
+    {a b c : ι} (ab : V a ≠ V b) (ac : V a ≠ V c) (bc : V b ≠ V c) :
+    ∃ x y t : ℝ, ∀ i, X i=x-t*V i 1 ∧ Y i=y+t*V i 0 := by
+  obtain ⟨t,e,f⟩ := spin_coeff ab (dot a b)
+  let x := X a+t*V a 1
+  let y := Y a-t*V a 0
+  let fits := fun i => X i=x-t*V i 1 ∧ Y i=y+t*V i 0
+  have ha : fits a := by unfold fits x y; constructor <;> ring
+  have hb : fits b := by unfold fits x y; constructor <;> linarith only [e,f]
+  have step (i j) (h : fits j) :
+      (X i-(x-t*V i 1))*(V j 0-V i 0)+(Y i-(y+t*V i 0))*(V j 1-V i 1)=0 := by
+    have u := dot i j
+    rw [h.1,h.2] at u
+    linear_combination -u
+  have complete (i j k) (hj : fits j) (hk : fits k) (jk : V j ≠ V k)
+      (ji : V j ≠ V i) (ki : V k ≠ V i) : fits i := by
+    have p := three_directions jk ji ki (rad j i) (rad k i) (step i j hj) (step i k hk)
+    exact ⟨sub_eq_zero.mp p.1,sub_eq_zero.mp p.2⟩
+  have hc := complete c a b ha hb ab ac bc
+  refine ⟨x,y,t,?_⟩
+  intro i
+  by_cases h : V a=V i
+  · exact complete i b c hb hc bc (h ▸ ab.symm) (h ▸ ac.symm)
+  by_cases k : V b=V i
+  · exact complete i a c ha hc ac h (k ▸ bc.symm)
+  exact complete i a b ha hb ab h k
+
+lemma endpoints_radius {p q : ℝ²} {x y t : ℝ}
+    (hx : p 0+q 0=x-t*(q-p) 1) (hy : p 1+q 1=y+t*(q-p) 0) :
+    dist p (!₂[x/2,y/2] : ℝ²)^2 = (1+t^2)*dist p q^2/4 ∧
+    dist q (!₂[x/2,y/2] : ℝ²)^2 = (1+t^2)*dist p q^2/4 := by
+  simp only [PiLp.sub_apply] at hx hy
+  have ex : x=p 0+q 0+t*(q 1-p 1) := by linarith only [hx]
+  have ey : y=p 1+q 1-t*(q 0-p 0) := by linarith only [hy]
+  rw [sqdist,sqdist,sqdist]
+  change (p 0-x/2)^2+(p 1-y/2)^2=_ ∧ (q 0-x/2)^2+(q 1-y/2)^2=_
+  rw [ex,ey]
+  constructor <;> ring
+
+/-- Complete classification for nonempty indexed families of directed
+segments of displacement diameter less than one. The middle alternative
+puts all doubled midpoints on one line. The last gives a common circle
+and a common quarter-turn coefficient. -/
+theorem displacement_cluster {P : Finset ℝ²} (s : DistancesSeparated P)
+    {ι : Type*} (a : ι) (p q : ι → ℝ²)
+    (hp : ∀ i, p i ∈ P) (hq : ∀ i, q i ∈ P)
+    (small : ∀ i j, dist (q i-p i) (q j-p j) < 1) :
+    (∀ i, q i-p i=q a-p a) ∨
+    (∃ b : ι, q b-p b ≠ q a-p a ∧
+      (∀ i, q i-p i=q a-p a ∨ q i-p i=q b-p b) ∧
+      ∃ u v d : ℝ, (u ≠ 0 ∨ v ≠ 0) ∧ ∀ i,
+        u*(p i 0+q i 0)+v*(p i 1+q i 1)=d) ∨
+    (∃ o : ℝ², ∃ t R : ℝ, 0 < R ∧ ∀ i,
+      p i 0+q i 0=2*o 0-t*(q i-p i) 1 ∧ p i 1+q i 1=2*o 1+t*(q i-p i) 0 ∧
+      dist (p i) o=R ∧ dist (q i) o=R) := by
+  let V := fun i => q i-p i
+  let X := fun i => p i 0+q i 0
+  let Y := fun i => p i 1+q i 1
+  have edges (i j) := close_edges s (hp i) (hq i) (hp j) (hq j) (small i j)
+  have eq (i j) : dist (p i) (q i)=dist (p j) (q j) := (edges i j).1
+  have dot (i j) : (X i-X j)*(V i 0-V j 0)+(Y i-Y j)*(V i 1-V j 1)=0 :=
+    (edges i j).2.2
+  have rad (i j) : (V i 0)^2+(V i 1)^2=(V j 0)^2+(V j 1)^2 := by
+    have h : dist (q i) (p i)^2=dist (q j) (p j)^2 := by
+      rw [dist_comm,dist_comm (q j),eq i j]
+    rw [sqdist,sqdist] at h
+    exact h
+  by_cases h : ∀ i, V i=V a
+  · exact Or.inl h
+  push Not at h
+  obtain ⟨b,ba⟩ := h
+  by_cases two : ∀ i, V i=V a ∨ V i=V b
+  · let u := V a 0-V b 0
+    let v := V a 1-V b 1
+    refine Or.inr (Or.inl ⟨b,ba,two,u,v,u*X a+v*Y a,?_,?_⟩)
+    · exact (nonzero_coords ba.symm).imp sub_ne_zero.mpr sub_ne_zero.mpr
+    intro i
+    change u*X i+v*Y i=u*X a+v*Y a
+    unfold u v
+    rcases two i with e|e
+    · have h := dot i b
+      rw [e] at h
+      linarith only [h,dot a b]
+    have h := dot i a
+    rw [e] at h
+    linarith only [h]
+  push Not at two
+  obtain ⟨c,ca,cb⟩ := two
+  obtain ⟨x,y,t,frame⟩ := midpoint_frame V X Y rad dot ba.symm ca.symm cb.symm
+  have non : p a ≠ q a := by
+    intro h
+    have k : p b=q b := dist_eq_zero.mp (by rw [eq b a,h,dist_self])
+    apply ba
+    unfold V
+    rw [k,h,sub_self,sub_self]
+  let R := Real.sqrt ((1+t^2)*dist (p a) (q a)^2/4)
+  have pos := dist_pos.mpr non
+  have pr : 0 < R := by unfold R; positivity
+  have rr : R^2 = (1+t^2)*dist (p a) (q a)^2/4 := Real.sq_sqrt (by positivity)
+  refine Or.inr (Or.inr ⟨!₂[x/2,y/2],t,R,pr,?_⟩)
+  intro i
+  obtain ⟨fx,fy⟩ := frame i
+  have e := endpoints_radius (p:=p i) (q:=q i) (x:=x) (y:=y) (t:=t) fx fy
+  rw [eq i a,← rr] at e
+  refine ⟨?_,?_,?_,?_⟩
+  · change X i = 2*(x/2)-t*V i 1
+    linarith only [fx]
+  · change Y i = 2*(y/2)+t*V i 0
+    linarith only [fy]
+  · exact (sq_eq_sq₀ dist_nonneg pr.le).mp e.1
+  exact (sq_eq_sq₀ dist_nonneg pr.le).mp e.2
 /-- Sparse spectrum, with a segment shorter than two. -/
 def H1 : Prop :=
   ∃ c : ℕ, 1 ≤ c ∧ ∀ᶠ n in Filter.atTop, ∀ P : Finset ℝ², P.card = n → DistancesSeparated P →
