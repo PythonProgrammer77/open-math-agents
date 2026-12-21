@@ -6046,6 +6046,893 @@ theorem circle_power {P S : Finset ℝ²} (s : DistancesSeparated P)
 end E100Mass
 
 
+namespace E100Ref
+open scoped EuclideanGeometry RealInnerProductSpace Pointwise Classical
+open Metric Finset Erdos100 E100Proj
+
+lemma mirror_close_edges {P : Finset ℝ²} (s : DistancesSeparated P)
+    {p q a b : ℝ²} (hp : p ∈ P) (hq : q ∈ P) (ha : a ∈ P) (hb : b ∈ P)
+    (small : dist (q-p) (b-a) < 1) :
+    dist p q = dist a b ∧ dist p a = dist q b ∧
+    (p 0+q 0-(a 0+b 0))*((q-p) 0-(b-a) 0) +
+    (p 1+q 1-(a 1+b 1))*((q-p) 1-(b-a) 1) = 0 := by
+  have rule {x y z w : ℝ²} (hx : x ∈ P) (hy : y ∈ P) (hz : z ∈ P) (hw : w ∈ P)
+      (sm : ‖(y-x)-(w-z)‖ < 1) : dist x y=dist z w := by
+    by_contra ne
+    have e := s x y z w hx hy hz hw ne
+    rw [dist_comm x y,dist_comm z w,dist_eq_norm,dist_eq_norm] at e
+    exact sm.not_ge (e.trans (abs_norm_sub_norm_le _ _))
+  rw [dist_eq_norm] at small
+  have h := rule hp ha hq hb (by rw [show a-p-(b-q)=q-p-(b-a) by abel]; exact small)
+  refine ⟨rule hp hq ha hb small,h,?_⟩
+  have hh := congrArg (fun x : ℝ => x^2) h
+  rw [sqdist,sqdist] at hh
+  simp only [PiLp.sub_apply]
+  linear_combination -hh
+
+lemma mirror_det_core {x y u v c d : ℝ}
+    (h : (x+u)*c+(y+v)*d=0)
+    (e : 2*((u-x)*c+(v-y)*d)=c^2+d^2) (non : c^2+d^2 ≠ 0) :
+    4*(x*v-y*u)=(x+u)*d-(y+v)*c := by
+  apply mul_right_cancel₀ non
+  linear_combination ((x+u)*d-(y+v)*c)*e+2*(c*(v-y)-d*(u-x))*h
+
+/-- For two distinct nearby displacements, reflecting the second edge
+places the midpoint of the first on the perpendicular bisector of their
+difference through the center. -/
+lemma mirror_det {P : Finset ℝ²} (s : DistancesSeparated P)
+    {o : ℝ²} (central : ∀ x ∈ P, o+o-x ∈ P)
+    {p q a b : ℝ²} (hp : p ∈ P) (hq : q ∈ P) (ha : a ∈ P) (hb : b ∈ P)
+    (ne : q-p ≠ b-a) (small : dist (q-p) (b-a)<1) :
+    4*((p 0-o 0)*(q 1-o 1)-(p 1-o 1)*(q 0-o 0))^2 ≤ (max (dist p o) (dist q o))^2 := by
+  let c := (q-p) 0-(b-a) 0
+  let d := (q-p) 1-(b-a) 1
+  obtain ⟨len,_,first⟩ := mirror_close_edges s hp hq ha hb small
+  have swap : (o+o-a)-(o+o-b)=b-a := by abel
+  have second := (mirror_close_edges s hp hq (central b hb) (central a ha)
+    (by rw [swap]; exact small)).2.2
+  rw [swap] at second
+  simp only [PiLp.sub_apply,PiLp.add_apply] at first second
+  have bc : ((p 0-o 0)+(q 0-o 0))*c+((p 1-o 1)+(q 1-o 1))*d=0 := by
+    unfold c d
+    simp only [PiLp.sub_apply]
+    linarith only [first,second]
+  have diff : 2*(((q 0-o 0)-(p 0-o 0))*c+((q 1-o 1)-(p 1-o 1))*d)=c^2+d^2 := by
+    have e := congrArg (fun t : ℝ => t^2) len
+    rw [sqdist,sqdist] at e
+    unfold c d
+    simp only [PiLp.sub_apply]
+    linear_combination e
+  have nz : c^2+d^2 ≠ 0 := by
+    have h := (sq_pos_of_pos (dist_pos.mpr ne)).ne'
+    rw [sqdist] at h
+    exact h
+  have eq := mirror_det_core bc diff nz
+  have tiny : c^2+d^2 ≤ 1 := by
+    have h := pow_le_pow_left₀ dist_nonneg small.le 2
+    rw [sqdist,one_pow] at h
+    exact h
+  let t := max (dist p o) (dist q o)
+  have l := pow_le_pow_left₀ dist_nonneg (le_max_left (dist p o) (dist q o)) 2
+  have r := pow_le_pow_left₀ dist_nonneg (le_max_right (dist p o) (dist q o)) 2
+  rw [sqdist] at l r
+  let x := (p 0-o 0)+(q 0-o 0)
+  let y := (p 1-o 1)+(q 1-o 1)
+  have side : x^2+y^2 ≤ 4*t^2 := by
+    unfold x y t
+    linarith only [l,r,sq_nonneg (p 0-q 0),sq_nonneg (p 1-q 1)]
+  have bound : (x*d-y*c)^2 ≤ 4*t^2 := by
+    linarith only [mul_le_mul_of_nonneg_left tiny (add_nonneg (sq_nonneg x) (sq_nonneg y)),
+      side,sq_nonneg (x*c+y*d)]
+  change _ = x*d-y*c at eq
+  rw [←eq] at bound
+  unfold t at bound
+  linarith only [bound]
+
+lemma axis_strip {o x : ℝ²} (ne : x ≠ o) :
+    ∃ X Y : ℝ² → ℝ, (∀ p q, dist p q^2=(X p-X q)^2+(Y p-Y q)^2) ∧
+      ∀ y : ℝ², 4*((x 0-o 0)*(y 1-o 1)-(x 1-o 1)*(y 0-o 0))^2 ≤ dist x o^2 →
+      |Y y| ≤ 1/2 := by
+  let a := x 0-o 0
+  let b := x 1-o 1
+  let r := dist x o
+  have pr : 0 < r := dist_pos.mpr ne
+  have e : r^2=a^2+b^2 := sqdist x o
+  refine ⟨fun y => (a*(y 0-o 0)+b*(y 1-o 1))/r,
+    fun y => (a*(y 1-o 1)-b*(y 0-o 0))/r,?_,?_⟩
+  · intro p q
+    rw [sqdist]
+    field_simp
+    linear_combination ((p 0-q 0)^2+(p 1-q 1)^2)*e
+  intro y h
+  change 4*(a*(y 1-o 1)-b*(y 0-o 0))^2 ≤ r^2 at h
+  rw [←sq_le_sq₀ (abs_nonneg _) (by norm_num : (0:ℝ) ≤ 1/2),sq_abs,div_pow,
+    div_le_iff₀ (by positivity)]
+  linarith only [h]
+
+lemma up_not_rev {x y : ℝ²} (h : (x 1 < y 1 ∨ x 1 = y 1 ∧ x 0 < y 0)) : ¬(y 1 < x 1 ∨ y 1 = x 1 ∧ y 0 < x 0) := by
+  rintro (a|a) <;> rcases h with h|h <;> linarith
+
+/-- Collect up-oriented edges by their farther endpoint. The other
+endpoint belongs to a strip of width one through that endpoint and o. -/
+lemma central_cover {P : Finset ℝ²} (o : ℝ²) {L : ℕ}
+    (strip : ∀ X Y : ℝ² → ℝ, (∀ p q, dist p q^2=(X p-X q)^2+(Y p-Y q)^2) →
+      ∀ S ⊆ P, (∀ y ∈ S, |Y y| ≤ 1/2) → S.card ≤ L) :
+    ∃ C : Finset (ℝ² × ℝ²), C.card ≤ P.card*L ∧
+      ∀ p ∈ P, ∀ q ∈ P, (p 1 < q 1 ∨ p 1 = q 1 ∧ p 0 < q 0) →
+      4*((p 0-o 0)*(q 1-o 1)-(p 1-o 1)*(q 0-o 0))^2 ≤
+        (max (dist p o) (dist q o))^2 → (p,q) ∈ C := by
+  classical
+  let close := fun e : ℝ² × ℝ² => e.1 ≠ o ∧
+    4*((e.1 0-o 0)*(e.2 1-o 1)-(e.1 1-o 1)*(e.2 0-o 0))^2 ≤ dist e.1 o^2
+  let B := (P ×ˢ P).filter close
+  let orient := fun e : ℝ² × ℝ² => if (e.1 1 < e.2 1 ∨ e.1 1 = e.2 1 ∧ e.1 0 < e.2 0) then e else (e.2,e.1)
+  refine ⟨B.image orient,card_image_le.trans ?_,?_⟩
+  · rw [mul_comm]
+    apply card_le_mul_card_image_of_maps_to
+      (fun e (he : e ∈ B) => (mem_product.mp (mem_filter.mp he).1).1)
+    intro x _
+    let T := B.filter (fun e => e.1=x)
+    change T.card ≤ L
+    rcases T.eq_empty_or_nonempty with eq|⟨w,hw⟩
+    · rw [eq,card_empty]; exact Nat.zero_le _
+    have ne : x ≠ o := by
+      rw [←(mem_filter.mp hw).2]
+      exact (mem_filter.mp (mem_filter.mp hw).1).2.1
+    obtain ⟨X,Y,xy,bound⟩ := axis_strip ne
+    have inj : Set.InjOn Prod.snd (T : Set (ℝ² × ℝ²)) := by
+      intro p hp q hq eq
+      exact Prod.ext ((mem_filter.mp hp).2.trans (mem_filter.mp hq).2.symm) eq
+    rw [←card_image_of_injOn inj]
+    apply strip X Y xy
+    · intro y hy
+      obtain ⟨p,hp,rfl⟩ := mem_image.mp hy
+      exact (mem_product.mp (mem_filter.mp (mem_filter.mp hp).1).1).2
+    intro y hy
+    obtain ⟨p,hp,rfl⟩ := mem_image.mp hy
+    apply bound
+    rw [←(mem_filter.mp hp).2]
+    exact (mem_filter.mp (mem_filter.mp hp).1).2.2
+  intro p hp q hq dir det
+  have pn : p ≠ q := by intro eq; simp [eq] at dir
+  have top : 0 < max (dist p o) (dist q o) := by
+    have t := dist_triangle p o q
+    rw [dist_comm o q] at t
+    linarith only [t,dist_pos.mpr pn,le_max_left (dist p o) (dist q o),
+      le_max_right (dist p o) (dist q o)]
+  rcases le_total (dist q o) (dist p o) with h|h
+  · rw [max_eq_left h] at top det
+    refine mem_image.mpr ⟨(p,q),mem_filter.mpr
+      ⟨mem_product.mpr ⟨hp,hq⟩,dist_pos.mp top,det⟩,?_⟩
+    exact if_pos dir
+  rw [max_eq_right h] at top det
+  refine mem_image.mpr ⟨(q,p),mem_filter.mpr
+    ⟨mem_product.mpr ⟨hq,hp⟩,dist_pos.mp top,?_⟩,?_⟩
+  · change 4*((q 0-o 0)*(p 1-o 1)-(q 1-o 1)*(p 0-o 0))^2 ≤ dist q o^2
+    linarith only [det]
+  exact if_neg (up_not_rev dir)
+
+/-- Every edge of a nonconstant group lies near the line through the
+center and its farther endpoint. Every edge of a constant group of size
+at least three has an equal-displacement alternative beyond its central
+mate. Counting all edges retains the full factor b+1. -/
+theorem central_bound {P : Finset ℝ²} (s : DistancesSeparated P)
+    {o : ℝ²} (central : ∀ x ∈ P, o+o-x ∈ P)
+    {U : Finset (ℝ² × ℝ²)}
+    (extra : ∀ e ∈ P ×ˢ P, (e.1 1 < e.2 1 ∨ e.1 1 = e.2 1 ∧ e.1 0 < e.2 0) → ∀ f ∈ P ×ˢ P, (f.1 1 < f.2 1 ∨ f.1 1 = f.2 1 ∧ f.1 0 < f.2 0) →
+      f ≠ e → f ≠ (o+o-e.2,o+o-e.1) → f.2-f.1=e.2-e.1 → e ∈ U)
+    {L : ℕ}
+    (strip : ∀ X Y : ℝ² → ℝ, (∀ p q, dist p q^2=(X p-X q)^2+(Y p-Y q)^2) →
+      ∀ S ⊆ P, (∀ y ∈ S, |Y y| ≤ 1/2) → S.card ≤ L)
+    {b : ℕ} (big : 2 ≤ b) {G : Finset (Finset (ℝ² × ℝ²))}
+    (g : ((∀ T ∈ G, (∀ e ∈ T, e ∈ P ×ˢ P ∧ (e.1 1 < e.2 1 ∨ e.1 1 = e.2 1 ∧ e.1 0 < e.2 0)) ∧ T.card = b+1 ∧ (∀ e ∈ T, ∀ f ∈ T, dist (e.2-e.1) (f.2-f.1) < 1)) ∧
+      ∀ T ∈ G, ∀ U ∈ G, T ≠ U → Disjoint T U)) : (b+1)*G.card ≤ U.card+P.card*L := by
+  classical
+  obtain ⟨C,cap,cover⟩ := central_cover o strip
+  have contained : G.biUnion id ⊆ U ∪ C := by
+    intro e he
+    obtain ⟨T,hT,et⟩ := mem_biUnion.mp he
+    change e ∈ T at et
+    obtain ⟨inside,cnt,cl⟩ := g.1 T hT
+    obtain ⟨hp,dir⟩ := inside e et
+    obtain ⟨px,py⟩ := mem_product.mp hp
+    by_cases equal : ∀ f ∈ T, f.2-f.1=e.2-e.1
+    · apply mem_union_left
+      by_contra miss
+      have two : T.card ≤ 2 := by
+        refine le_trans ?_ (card_le_two (a:=e) (b:=(o+o-e.2,o+o-e.1)))
+        apply card_le_card
+        intro f hf
+        obtain ⟨u,v⟩ := inside f hf
+        by_cases eq : f=e
+        · rw [eq]; exact mem_insert_self _ _
+        by_cases mate : f=(o+o-e.2,o+o-e.1)
+        · exact mem_insert_of_mem (mem_singleton.mpr mate)
+        exact (miss (extra e hp dir f u v eq mate (equal f hf))).elim
+      omega
+    push Not at equal
+    obtain ⟨f,hf,n⟩ := equal
+    obtain ⟨fa,fb⟩ := mem_product.mp (inside f hf).1
+    exact mem_union_right _ (cover _ px _ py dir
+      (mirror_det s central px py fa fb n.symm (cl e et f hf)))
+  have cnt : (G.biUnion id).card = (b+1)*G.card := by
+    rw [card_biUnion]
+    · simp only [id_eq]
+      rw [sum_congr rfl (g:=fun _ => b+1) (fun T hT => (g.1 T hT).2.1),
+        sum_const,smul_eq_mul,mul_comm]
+    intro T hT V hV ne
+    exact g.2 T hT V hV ne
+  exact cnt.symm.le.trans ((card_le_card contained).trans
+    ((card_union_le _ _).trans (Nat.add_le_add_left cap U.card)))
+
+theorem central_triples {P : Finset ℝ²} (s : DistancesSeparated P)
+    (top : diam (P : Set ℝ²) ≤ (P.card:ℝ))
+    (few : 5*{d : ℝ | ∃ p ∈ P, ∃ q ∈ P, p ≠ q ∧ d = dist p q}.ncard ≤ P.card)
+    {o : ℝ²} (central : ∀ x ∈ P, o+o-x ∈ P)
+    {U : Finset (ℝ² × ℝ²)}
+    (extra : ∀ e ∈ P ×ˢ P, (e.1 1 < e.2 1 ∨ e.1 1 = e.2 1 ∧ e.1 0 < e.2 0) → ∀ f ∈ P ×ˢ P, (f.1 1 < f.2 1 ∨ f.1 1 = f.2 1 ∧ f.1 0 < f.2 0) →
+      f ≠ e → f ≠ (o+o-e.2,o+o-e.1) → f.2-f.1=e.2-e.1 → e ∈ U)
+    {L : ℕ}
+    (strip : ∀ X Y : ℝ² → ℝ, (∀ p q, dist p q^2=(X p-X q)^2+(Y p-Y q)^2) →
+      ∀ S ⊆ P, (∀ y ∈ S, |Y y| ≤ 1/2) → S.card ≤ L) :
+    (P.card : ℝ)^2/1800-P.card/2 ≤ U.card+(P.card:ℝ)*L := by
+  obtain ⟨G,g,rich⟩ := triples P s top few
+  have ct : (3:ℝ)*G.card ≤ U.card+(P.card:ℝ)*L := by
+    exact_mod_cast central_bound s central extra strip le_rfl g
+  linarith only [ct,rich]
+
+/-- In the sparse regime with large minimum spacing, quadratically many
+up-oriented edges have a copy other than their central mate. -/
+theorem extra_edges {P : Finset ℝ²} (s : DistancesSeparated P)
+    (top : diam (P : Set ℝ²) ≤ (P.card:ℝ))
+    (few : 5*{d : ℝ | ∃ p ∈ P, ∃ q ∈ P, p ≠ q ∧ d = dist p q}.ncard ≤ P.card)
+    {o : ℝ²} (central : ∀ x ∈ P, o+o-x ∈ P)
+    (large : 10000 ≤ P.card)
+    (spacing : ∀ p ∈ P, ∀ q ∈ P, p ≠ q → 10001 ≤ dist p q) :
+    P.card^2 ≤ 3600*((P ×ˢ P).filter (fun e => (e.1 1 < e.2 1 ∨ e.1 1 = e.2 1 ∧ e.1 0 < e.2 0) ∧
+      ∃ f ∈ P ×ˢ P, (f.1 1 < f.2 1 ∨ f.1 1 = f.2 1 ∧ f.1 0 < f.2 0) ∧ f ≠ e ∧ f ≠ (o+o-e.2,o+o-e.1) ∧ f.2-f.1=e.2-e.1)).card := by
+  classical
+  let U := (P ×ˢ P).filter (fun e => (e.1 1 < e.2 1 ∨ e.1 1 = e.2 1 ∧ e.1 0 < e.2 0) ∧
+      ∃ f ∈ P ×ˢ P, (f.1 1 < f.2 1 ∨ f.1 1 = f.2 1 ∧ f.1 0 < f.2 0) ∧ f ≠ e ∧ f ≠ (o+o-e.2,o+o-e.1) ∧ f.2-f.1=e.2-e.1)
+  let L := P.card/5000
+  have strip (X Y : ℝ² → ℝ) (xy : ∀ p q, dist p q^2=(X p-X q)^2+(Y p-Y q)^2)
+      (S) (sub : S ⊆ P) (thin : ∀ y ∈ S, |Y y| ≤ 1/2) : S.card ≤ L := by
+    have low : 10000*(S.card:ℝ) ≤ (P.card:ℝ)+10000 := by
+      refine pack S X (by norm_num) (by positivity) ?_ ?_
+      · intro p hp q hq ne
+        have w : |Y p-Y q| ≤ 1 := (abs_sub _ _).trans
+          (by linarith only [thin p hp,thin q hq])
+        rw [←sq_le_sq₀ (by norm_num : (0:ℝ) ≤ 10000) (abs_nonneg _),sq_abs]
+        have a := pow_le_pow_left₀ (abs_nonneg _) w 2
+        rw [sq_abs] at a
+        have b := pow_le_pow_left₀ (by norm_num : (0:ℝ) ≤ 10001)
+          (spacing p (sub hp) q (sub hq) ne) 2
+        linarith only [a,b,xy p q]
+      intro p hp q hq
+      refine le_trans ?_ ((dist_le_diam_of_mem P.finite_toSet.isBounded
+        (sub hp) (sub hq)).trans top)
+      rw [←sq_le_sq₀ (abs_nonneg _) dist_nonneg,sq_abs,xy]
+      exact le_add_of_nonneg_right (sq_nonneg _)
+    have t : 10000*S.card ≤ P.card+10000 := by exact_mod_cast low
+    unfold L
+    omega
+  have out := central_triples s top few central (U:=U)
+    (fun e he h f hf hf' a b c => mem_filter.mpr ⟨he,h,f,hf,hf',a,b,c⟩) strip
+  have ll : (5000:ℝ)*L ≤ P.card := by
+    exact_mod_cast (show 5000*L ≤ P.card by unfold L; omega)
+  have ss : (10000:ℝ) ≤ P.card := by exact_mod_cast large
+  have hit : (P.card:ℝ)^2 ≤ 3600*U.card := by
+    linarith only [out,mul_le_mul_of_nonneg_left ll (Nat.cast_nonneg P.card),
+      mul_le_mul_of_nonneg_left ss (Nat.cast_nonneg P.card),sq_nonneg (P.card:ℝ)]
+  exact_mod_cast hit
+
+end E100Ref
+
+namespace E100Sym
+open scoped Pointwise Classical
+
+lemma mates_mem {A : Finset ℝ²} {s x : ℝ²} :
+    x ∈ (A.filter (fun ρ => s-ρ ∈ A)) ↔ x ∈ A ∧ s-x ∈ A := mem_filter
+
+lemma starts_mem {A : Finset ℝ²} {v x : ℝ²} :
+    x ∈ (A.filter (fun ρ => ρ+v ∈ A)) ↔ x ∈ A ∧ x+v ∈ A := mem_filter
+
+lemma mates_card (A : Finset ℝ²) (s : ℝ²) :
+    ((A.filter (fun ρ => s-ρ ∈ A))).card = ((A ×ˢ A).filter (fun p => p.1+p.2=s)).card := by
+  let E := (A ×ˢ A).filter (fun p => p.1+p.2=s)
+  have e : (A.filter (fun ρ => s-ρ ∈ A))=E.image Prod.fst := by
+    ext x
+    constructor
+    · intro hx
+      obtain ⟨a,b⟩ := mates_mem.mp hx
+      exact mem_image.mpr ⟨(x,s-x),mem_filter.mpr ⟨mem_product.mpr ⟨a,b⟩,add_sub_cancel _ _⟩,rfl⟩
+    intro hx
+    obtain ⟨⟨x,y⟩,h,rfl⟩ := mem_image.mp hx
+    obtain ⟨k,f⟩ := mem_filter.mp h
+    change x+y=s at f
+    rw [←f]
+    exact mates_mem.mpr ⟨(mem_product.mp k).1,by simpa using (mem_product.mp k).2⟩
+  rw [e]
+  refine card_image_of_injOn ?_
+  intro p hp q hq eq
+  have t := (mem_filter.mp hp).2.trans (mem_filter.mp hq).2.symm
+  rw [eq] at t
+  exact Prod.ext eq (add_left_cancel t)
+
+lemma starts_card (A : Finset ℝ²) (v : ℝ²) :
+    ((A.filter (fun ρ => ρ+v ∈ A))).card = ((A ×ˢ A).filter (fun p => p.1-p.2=v)).card := by
+  let E := (A ×ˢ A).filter (fun p => p.1-p.2=v)
+  have e : (A.filter (fun ρ => ρ+v ∈ A))=E.image Prod.snd := by
+    ext x
+    constructor
+    · intro hx
+      obtain ⟨a,b⟩ := starts_mem.mp hx
+      exact mem_image.mpr ⟨(x+v,x),mem_filter.mpr ⟨mem_product.mpr ⟨b,a⟩,add_sub_cancel_left _ _⟩,rfl⟩
+    intro hx
+    obtain ⟨⟨y,x⟩,h,rfl⟩ := mem_image.mp hx
+    obtain ⟨k,f⟩ := mem_filter.mp h
+    change y-x=v at f
+    rw [←f]
+    exact starts_mem.mpr ⟨(mem_product.mp k).2,by simpa using (mem_product.mp k).1⟩
+  rw [e]
+  refine card_image_of_injOn ?_
+  intro p hp q hq eq
+  have t := (mem_filter.mp hp).2.trans (mem_filter.mp hq).2.symm
+  rw [eq] at t
+  exact Prod.ext (sub_left_inj.mp t) eq
+
+lemma starts_card' (A : Finset ℝ²) (v : ℝ²) :
+    ((A.filter (fun ρ => ρ+v ∈ A))).card = ((A ×ˢ A).filter (fun p => p.2-p.1=v)).card := by
+  rw [starts_card]
+  exact card_equiv (Equiv.prodComm _ _) (by intro p; simp [and_comm])
+
+theorem sum_mates (A : Finset ℝ²) :
+    ∑ s ∈ A+A, ((A.filter (fun ρ => s-ρ ∈ A))).card = A.card^2 := by
+  simp only [mates_card]
+  rw [←card_eq_sum_card_fiberwise (f:=fun p : ℝ² × ℝ² => p.1+p.2) (s:=A ×ˢ A) (t:=A+A)
+    (fun p hp => add_mem_add (mem_product.mp hp).1 (mem_product.mp hp).2),card_product,sq]
+
+theorem sum_starts (A : Finset ℝ²) :
+    ∑ v ∈ A-A, ((A.filter (fun ρ => ρ+v ∈ A))).card = A.card^2 := by
+  simp only [starts_card]
+  rw [←card_eq_sum_card_fiberwise (f:=fun p : ℝ² × ℝ² => p.1-p.2) (s:=A ×ˢ A) (t:=A-A)
+    (fun p hp => sub_mem_sub (mem_product.mp hp).1 (mem_product.mp hp).2),card_product,sq]
+
+theorem mates_energy (A : Finset ℝ²) :
+    ∑ s ∈ A+A, ((A.filter (fun ρ => s-ρ ∈ A))).card^2 = Finset.addEnergy A A := by
+  simp only [mates_card,Finset.addEnergy_eq_sum_sq']
+
+theorem starts_energy (A : Finset ℝ²) :
+    ∑ v ∈ A-A, ((A.filter (fun ρ => ρ+v ∈ A))).card^2 = Finset.addEnergy A A := by
+  let E := ((A ×ˢ A) ×ˢ (A ×ˢ A)).filter (fun t => t.1.1+t.2.1=t.1.2+t.2.2)
+  let f := fun t : (ℝ² × ℝ²) × (ℝ² × ℝ²) => t.1.1-t.1.2
+  have maps (t) (ht : t ∈ E) : f t ∈ A-A := by
+    obtain ⟨h,k⟩ := mem_product.mp (mem_product.mp (mem_filter.mp ht).1).1
+    exact sub_mem_sub h k
+  change _ = E.card
+  rw [card_eq_sum_card_fiberwise maps]
+  refine sum_congr rfl ?_
+  intro v _
+  rw [sq,starts_card]
+  conv_lhs => rhs; rw [←starts_card,starts_card']
+  rw [←card_product]
+  congr 1
+  ext t
+  simp only [E,f,mem_filter,mem_product]
+  constructor
+  · rintro ⟨⟨a,e⟩,⟨b,k⟩⟩
+    have same : t.1.1-t.1.2=t.2.2-t.2.1 := e.trans k.symm
+    exact ⟨⟨⟨a,b⟩,(sub_eq_sub_iff_add_eq_add.mp same).trans (add_comm _ _)⟩,e⟩
+  rintro ⟨⟨⟨a,b⟩,eq⟩,e⟩
+  exact ⟨⟨a,e⟩,⟨b,(sub_eq_sub_iff_add_eq_add.mpr (eq.trans (add_comm _ _))).symm.trans e⟩⟩
+
+theorem common_center_bound (A : Finset ℝ²) (s t : ℝ²) :
+    ((A.filter (fun ρ => s-ρ ∈ A)) ∩ (A.filter (fun ρ => t-ρ ∈ A))).card ≤ ((A.filter (fun ρ => ρ+(t-s) ∈ A))).card := by
+  apply card_le_card_of_injOn (fun x => s-x)
+  · intro x hx
+    obtain ⟨a,b⟩ := mem_inter.mp hx
+    change s-x ∈ (A.filter (fun ρ => ρ+(t-s) ∈ A))
+    rw [starts_mem,show s-x+(t-s)=t-x by abel]
+    exact ⟨(mates_mem.mp a).2,(mates_mem.mp b).2⟩
+  exact fun _ _ _ _ eq => sub_right_inj.mp eq
+
+lemma exceptional_mem {x s t : ℝ²} {A H : Finset ℝ²} (hs : s ∈ H) (ht : t ∈ H)
+    (ne : s ≠ t) (a : x ∈ (A.filter (fun ρ => s-ρ ∈ A))) (b : x ∈ (A.filter (fun ρ => t-ρ ∈ A))) : x ∈ (A.filter (fun ξ => ∃ σ ∈ H, ∃ τ ∈ H, σ ≠ τ ∧ ξ ∈ (A.filter (fun ρ => σ-ρ ∈ A)) ∧ ξ ∈ (A.filter (fun ρ => τ-ρ ∈ A)))) :=
+  mem_filter.mpr ⟨(mates_mem.mp a).1,s,hs,t,ht,ne,a,b⟩
+
+theorem one_center {x s t : ℝ²} {A H : Finset ℝ²} (hx : x ∉ (A.filter (fun ξ => ∃ σ ∈ H, ∃ τ ∈ H, σ ≠ τ ∧ ξ ∈ (A.filter (fun ρ => σ-ρ ∈ A)) ∧ ξ ∈ (A.filter (fun ρ => τ-ρ ∈ A)))))
+    (hs : s ∈ H) (ht : t ∈ H) (a : x ∈ (A.filter (fun ρ => s-ρ ∈ A))) (b : x ∈ (A.filter (fun ρ => t-ρ ∈ A))) : s=t := by
+  by_contra ne
+  exact hx (exceptional_mem hs ht ne a b)
+
+theorem exceptional_bound (A H : Finset ℝ²) {m : ℕ}
+    (cap : ∀ v : ℝ², v ≠ 0 → ((A.filter (fun ρ => ρ+v ∈ A))).card ≤ m) :
+    ((A.filter (fun ξ => ∃ σ ∈ H, ∃ τ ∈ H, σ ≠ τ ∧ ξ ∈ (A.filter (fun ρ => σ-ρ ∈ A)) ∧ ξ ∈ (A.filter (fun ρ => τ-ρ ∈ A))))).card ≤ H.card^2*m := by
+  let W := fun p : ℝ² × ℝ² => if p.1=p.2 then ∅ else (A.filter (fun ρ => p.1-ρ ∈ A)) ∩ (A.filter (fun ρ => p.2-ρ ∈ A))
+  have cov : (A.filter (fun ξ => ∃ σ ∈ H, ∃ τ ∈ H, σ ≠ τ ∧ ξ ∈ (A.filter (fun ρ => σ-ρ ∈ A)) ∧ ξ ∈ (A.filter (fun ρ => τ-ρ ∈ A)))) ⊆ (H ×ˢ H).biUnion W := by
+    intro x hx
+    obtain ⟨s,hs,t,ht,ne,a,b⟩ := (mem_filter.mp hx).2
+    exact mem_biUnion.mpr ⟨(s,t),mem_product.mpr ⟨hs,ht⟩,by
+      simpa only [W,if_neg ne] using mem_inter.mpr ⟨a,b⟩⟩
+  rw [sq,←card_product]
+  refine (card_le_card cov).trans (card_biUnion_le_card_mul _ _ _ ?_)
+  rintro ⟨s,t⟩ _
+  by_cases h : s=t
+  · simp [W,h]
+  simp only [W,if_neg h]
+  exact (common_center_bound A s t).trans (cap _ (sub_ne_zero.mpr (Ne.symm h)))
+
+/-- The first two moments of center membership, retaining the exact
+diagonal term. -/
+lemma center_moments (A H : Finset ℝ²) {m : ℕ}
+    (cap : ∀ v : ℝ², v ≠ 0 → ((A.filter (fun ρ => ρ+v ∈ A))).card ≤ m) :
+    (∑ s ∈ H, (((A.filter (fun ρ => s-ρ ∈ A))).card:ℝ))^2 ≤
+      A.card*((∑ s ∈ H, (((A.filter (fun ρ => s-ρ ∈ A))).card:ℝ)) + (H.card:ℝ)^2*m) := by
+  let I := fun s x => if x ∈ (A.filter (fun ρ => s-ρ ∈ A)) then (1:ℝ) else 0
+  let f := fun x => ∑ s ∈ H, I s x
+  have count (B : Finset ℝ²) (sub : B ⊆ A) :
+      (∑ x ∈ A, if x ∈ B then (1:ℝ) else 0) = (B.card:ℝ) := by
+    rw [←sum_filter,filter_mem_eq_inter,inter_eq_right.mpr sub]
+    simp
+  have mass : (∑ x ∈ A, f x)=∑ s ∈ H, (((A.filter (fun ρ => s-ρ ∈ A))).card:ℝ) := by
+    unfold f
+    rw [sum_comm]
+    exact sum_congr rfl (fun _ _ => count _ (filter_subset _ _))
+  have expn : (∑ x ∈ A, f x ^ 2) = ∑ s ∈ H, ∑ t ∈ H, ∑ x ∈ A, I s x * I t x := by
+    simp only [f,sq,sum_mul]
+    simp only [mul_sum]
+    rw [sum_comm]
+    exact sum_congr rfl (fun _ _ => sum_comm)
+  have cross (s t : ℝ²) :
+      (∑ x ∈ A, I s x * I t x) ≤ (if s=t then (((A.filter (fun ρ => s-ρ ∈ A))).card:ℝ) else 0) + m := by
+    have e : (∑ x ∈ A, I s x * I t x) = (((A.filter (fun ρ => s-ρ ∈ A)) ∩ (A.filter (fun ρ => t-ρ ∈ A))).card:ℝ) := by
+      rw [←count ((A.filter (fun ρ => s-ρ ∈ A)) ∩ (A.filter (fun ρ => t-ρ ∈ A))) (inter_subset_left.trans (filter_subset _ _))]
+      apply sum_congr rfl
+      intro x _
+      by_cases h : x ∈ (A.filter (fun ρ => s-ρ ∈ A)) <;> by_cases k : x ∈ (A.filter (fun ρ => t-ρ ∈ A)) <;> simp [I,h,k,-mem_filter]
+    rw [e]
+    by_cases eq : s=t
+    · subst t
+      rw [if_pos rfl,inter_self]
+      exact le_add_of_nonneg_right (Nat.cast_nonneg _)
+    rw [if_neg eq,zero_add]
+    exact_mod_cast (common_center_bound A s t).trans (cap _ (sub_ne_zero.mpr (Ne.symm eq)))
+  rw [←mass]
+  refine (sq_sum_le_card_mul_sum_sq (s:=A) (f:=f)).trans
+    (mul_le_mul_of_nonneg_left ?_ (Nat.cast_nonneg _))
+  rw [expn,mass]
+  have row (s) (hs : s ∈ H) :
+      (∑ t ∈ H, ∑ x ∈ A, I s x * I t x) ≤ (((A.filter (fun ρ => s-ρ ∈ A))).card:ℝ) + H.card*m := by
+    simpa only [sum_add_distrib,sum_const,nsmul_eq_mul,sum_ite_eq,if_pos hs] using
+      sum_le_sum (s:=H) (fun t _ => cross s t)
+  simpa only [sum_add_distrib,sum_const,nsmul_eq_mul,sq,mul_assoc] using sum_le_sum row
+
+/-- If each selected center covers an η fraction of the points and no
+translation covers over η²/2, at most 2/η centers can be selected.
+Outside at most 4m/η² points their domains are pairwise disjoint. -/
+theorem rich_centers (A H : Finset ℝ²) (non : A.Nonempty)
+    {η : ℝ} (pos : 0 < η)
+    (rich : ∀ s ∈ H, η*A.card ≤ ((A.filter (fun ρ => s-ρ ∈ A))).card)
+    {m : ℕ} (cap : ∀ v : ℝ², v ≠ 0 → ((A.filter (fun ρ => ρ+v ∈ A))).card ≤ m)
+    (small : 2*(m:ℝ) ≤ η^2*A.card) :
+    η*H.card ≤ 2 ∧ η^2*((A.filter (fun ξ => ∃ σ ∈ H, ∃ τ ∈ H, σ ≠ τ ∧ ξ ∈ (A.filter (fun ρ => σ-ρ ∈ A)) ∧ ξ ∈ (A.filter (fun ρ => τ-ρ ∈ A))))).card ≤ 4*(m:ℝ) := by
+  let M := ∑ s ∈ H, (((A.filter (fun ρ => s-ρ ∈ A))).card:ℝ)
+  have pn : 0 < (A.card:ℝ) := by exact_mod_cast card_pos.mpr non
+  have lo : (H.card:ℝ)*(η*A.card) ≤ M := by
+    simpa only [sum_const,nsmul_eq_mul] using sum_le_sum rich
+  have high : M^2 ≤ A.card*(M+(H.card:ℝ)^2*m) := center_moments A H cap
+  have mm : M^2 ≤ M*(2*A.card) := by
+    have s := pow_le_pow_left₀ (show 0 ≤ (H.card:ℝ)*(η*A.card) by positivity) lo 2
+    have u := mul_le_mul_of_nonneg_left small (show 0 ≤ (A.card:ℝ)*H.card^2 by positivity)
+    linarith only [s,u,high]
+  have many : η*H.card ≤ 2 := by
+    by_contra! h
+    have gt : 2*A.card < M := by
+      linarith only [lo,mul_lt_mul_of_pos_right h pn]
+    have pm := lt_trans (show 0 < 2*(A.card:ℝ) by positivity) gt
+    exact mm.not_gt (by rw [sq]; exact mul_lt_mul_of_pos_left gt pm)
+  refine ⟨many,?_⟩
+  have ex : (((A.filter (fun ξ => ∃ σ ∈ H, ∃ τ ∈ H, σ ≠ τ ∧ ξ ∈ (A.filter (fun ρ => σ-ρ ∈ A)) ∧ ξ ∈ (A.filter (fun ρ => τ-ρ ∈ A))))).card:ℝ) ≤ (H.card:ℝ)^2*m := by
+    exact_mod_cast exceptional_bound A H cap
+  have bd := pow_le_pow_left₀ (show 0 ≤ η*H.card by positivity) many 2
+  linarith only [mul_le_mul_of_nonneg_left ex (sq_nonneg η),
+    mul_le_mul_of_nonneg_right bd (Nat.cast_nonneg m)]
+
+lemma paired_mem {A : Finset ℝ²} {s : ℝ²} {e : ℝ² × ℝ²} :
+    e ∈ (((A.filter (fun ρ => s-ρ ∈ A))).offDiag.filter (fun ω => ω.1+ω.2 ≠ s)) ↔
+      (e.1 ∈ (A.filter (fun ρ => s-ρ ∈ A)) ∧ e.2 ∈ (A.filter (fun ρ => s-ρ ∈ A)) ∧ e.1 ≠ e.2) ∧ e.1+e.2 ≠ s := by
+  simp only [mem_filter,mem_offDiag]
+
+lemma paired_subset (A : Finset ℝ²) (s : ℝ²) : (((A.filter (fun ρ => s-ρ ∈ A))).offDiag.filter (fun ω => ω.1+ω.2 ≠ s)) ⊆ A.offDiag := by
+  intro e he
+  obtain ⟨⟨x,y,ne⟩,_⟩ := paired_mem.mp he
+  exact mem_offDiag.mpr ⟨(mates_mem.mp x).1,(mates_mem.mp y).1,ne⟩
+
+lemma self_count (A : Finset ℝ²) (s : ℝ²) :
+    ((((A.filter (fun ρ => s-ρ ∈ A))).offDiag).filter (fun e => e.1+e.2=s)).card =
+      (((A.filter (fun ρ => s-ρ ∈ A))).filter (fun x => ¬x+x=s)).card := by
+  let E := (((A.filter (fun ρ => s-ρ ∈ A))).offDiag).filter (fun e => e.1+e.2=s)
+  have eq : ((A.filter (fun ρ => s-ρ ∈ A))).filter (fun x => ¬x+x=s) = E.image Prod.fst := by
+    ext x
+    constructor
+    · intro h
+      obtain ⟨hx,no⟩ := mem_filter.mp h
+      have hy : s-x ∈ (A.filter (fun ρ => s-ρ ∈ A)) := by
+        rw [mates_mem,sub_sub_cancel]
+        exact ⟨(mates_mem.mp hx).2,(mates_mem.mp hx).1⟩
+      have ne : x ≠ s-x := by
+        intro e
+        exact no ((congrArg (x+·) e).trans (add_sub_cancel _ _))
+      exact mem_image.mpr ⟨(x,s-x),mem_filter.mpr ⟨mem_offDiag.mpr ⟨hx,hy,ne⟩,add_sub_cancel _ _⟩,rfl⟩
+    intro h
+    obtain ⟨p,hp,rfl⟩ := mem_image.mp h
+    obtain ⟨e,k⟩ := mem_filter.mp hp
+    obtain ⟨a,_,ne⟩ := mem_offDiag.mp e
+    exact mem_filter.mpr ⟨a,fun bad => ne (add_left_cancel (bad.trans k.symm))⟩
+  rw [eq,card_image_of_injOn]
+  intro p hp q hq e
+  have d := (mem_filter.mp hp).2.trans (mem_filter.mp hq).2.symm
+  rw [e] at d
+  exact Prod.ext e (add_left_cancel d)
+
+theorem paired_count (A : Finset ℝ²) (s : ℝ²) :
+    ((((A.filter (fun ρ => s-ρ ∈ A))).offDiag.filter (fun ω => ω.1+ω.2 ≠ s))).card + 2*((A.filter (fun ρ => s-ρ ∈ A))).card =
+      ((A.filter (fun ρ => s-ρ ∈ A))).card^2 + (A.filter (fun x => x+x=s)).card := by
+  have fixed : ((A.filter (fun ρ => s-ρ ∈ A))).filter (fun x => x+x=s)=A.filter (fun x => x+x=s) := by
+    ext x
+    simp only [mem_filter]
+    exact ⟨fun h => ⟨h.1.1,h.2⟩,fun h => ⟨⟨h.1,by rw [←h.2,add_sub_cancel_left];exact h.1⟩,h.2⟩⟩
+  have sk := card_filter_add_card_filter_not (s:=(A.filter (fun ρ => s-ρ ∈ A))) (fun x => x+x=s)
+  rw [fixed] at sk
+  have q := card_filter_add_card_filter_not (s:=((A.filter (fun ρ => s-ρ ∈ A))).offDiag) (fun e => e.1+e.2=s)
+  rw [self_count,offDiag_card] at q
+  have le : ((A.filter (fun ρ => s-ρ ∈ A))).card ≤ ((A.filter (fun ρ => s-ρ ∈ A))).card*((A.filter (fun ρ => s-ρ ∈ A))).card := Nat.le_mul_self _
+  rw [sq]
+  change _ + ((((A.filter (fun ρ => s-ρ ∈ A))).offDiag.filter (fun ω => ω.1+ω.2 ≠ s))).card = _ at q
+  omega
+
+theorem light_mass (A H : Finset ℝ²) :
+    (∑ s ∈ H, ((((A.filter (fun ρ => s-ρ ∈ A))).offDiag.filter (fun ω => ω.1+ω.2 ≠ s))).card) + 2*(∑ s ∈ H, ((A.filter (fun ρ => s-ρ ∈ A))).card) =
+      (∑ s ∈ H, ((A.filter (fun ρ => s-ρ ∈ A))).card^2) + (A.filter (fun x => x+x ∈ H)).card := by
+  have h := sum_congr (s₁:=H) rfl (fun s _ => paired_count A s)
+  rw [sum_add_distrib,sum_add_distrib,←mul_sum,sum_card_fiberwise_eq_card_filter A H (fun x => x+x)] at h
+  exact h
+
+theorem all_pairs (A : Finset ℝ²) :
+    (∑ s ∈ A+A, ((((A.filter (fun ρ => s-ρ ∈ A))).offDiag.filter (fun ω => ω.1+ω.2 ≠ s))).card) + 2*A.card^2 = Finset.addEnergy A A + A.card := by
+  have h := light_mass A (A+A)
+  rw [sum_mates,mates_energy,filter_eq_self.mpr (fun x hx => add_mem_add hx hx)] at h
+  exact h
+
+lemma double_subset (A H : Finset ℝ²) :
+    (H.offDiag.biUnion (fun τ => ((A.filter (fun ρ => τ.1-ρ ∈ A)) ∩ (A.filter (fun ρ => τ.2-ρ ∈ A))).offDiag)) ⊆ ((A.filter (fun ξ => ∃ σ ∈ H, ∃ τ ∈ H, σ ≠ τ ∧ ξ ∈ (A.filter (fun ρ => σ-ρ ∈ A)) ∧ ξ ∈ (A.filter (fun ρ => τ-ρ ∈ A))))).offDiag := by
+  intro e he
+  obtain ⟨t,ht,k⟩ := mem_biUnion.mp he
+  obtain ⟨s,u,n⟩ := mem_offDiag.mp ht
+  obtain ⟨a,b,m⟩ := mem_offDiag.mp k
+  exact mem_offDiag.mpr ⟨exceptional_mem s u n (mem_inter.mp a).1 (mem_inter.mp a).2,
+    exceptional_mem s u n (mem_inter.mp b).1 (mem_inter.mp b).2,m⟩
+
+lemma double_count (A H : Finset ℝ²) {m : ℕ}
+    (cap : ∀ v : ℝ², v ≠ 0 → ((A.filter (fun ρ => ρ+v ∈ A))).card ≤ m) :
+    ((H.offDiag.biUnion (fun τ => ((A.filter (fun ρ => τ.1-ρ ∈ A)) ∩ (A.filter (fun ρ => τ.2-ρ ∈ A))).offDiag))).card ≤ H.card^2*m^2 := by
+  have h : H.offDiag.card ≤ H.card^2 := by rw [offDiag_card,sq]; exact Nat.sub_le _ _
+  refine le_trans (card_biUnion_le_card_mul _ _ (m^2) ?_) (Nat.mul_le_mul_right _ h)
+  intro t ht
+  have le := (common_center_bound A t.1 t.2).trans
+    (cap _ (sub_ne_zero.mpr (mem_offDiag.mp ht).2.2.symm))
+  rw [offDiag_card]
+  exact (Nat.sub_le _ _).trans (by rw [sq]; exact Nat.mul_le_mul le le)
+
+lemma weight_swap (A H : Finset ℝ²) (e : ℝ² × ℝ²) :
+    (fun ξ : ℝ² × ℝ² =>
+      (((A+A) \ H).filter (fun σ => ξ ∈ (((A.filter (fun ρ => σ-ρ ∈ A))).offDiag.filter (fun ω => ω.1+ω.2 ≠ σ)))).card +
+        if ξ ∈ (H.offDiag.biUnion (fun τ => ((A.filter (fun ρ => τ.1-ρ ∈ A)) ∩ (A.filter (fun ρ => τ.2-ρ ∈ A))).offDiag)) then 2 else 0) e.swap=(fun ξ : ℝ² × ℝ² =>
+      (((A+A) \ H).filter (fun σ => ξ ∈ (((A.filter (fun ρ => σ-ρ ∈ A))).offDiag.filter (fun ω => ω.1+ω.2 ≠ σ)))).card +
+        if ξ ∈ (H.offDiag.biUnion (fun τ => ((A.filter (fun ρ => τ.1-ρ ∈ A)) ∩ (A.filter (fun ρ => τ.2-ρ ∈ A))).offDiag)) then 2 else 0) e := by
+  have single (s) : e.swap ∈ (((A.filter (fun ρ => s-ρ ∈ A))).offDiag.filter (fun ω => ω.1+ω.2 ≠ s)) ↔ e ∈ (((A.filter (fun ρ => s-ρ ∈ A))).offDiag.filter (fun ω => ω.1+ω.2 ≠ s)) := by
+    simp only [paired_mem,Prod.fst_swap,Prod.snd_swap]
+    rw [add_comm e.2,ne_comm (a:=e.2)]
+    tauto
+  have db : e.swap ∈ (H.offDiag.biUnion (fun τ => ((A.filter (fun ρ => τ.1-ρ ∈ A)) ∩ (A.filter (fun ρ => τ.2-ρ ∈ A))).offDiag)) ↔ e ∈ (H.offDiag.biUnion (fun τ => ((A.filter (fun ρ => τ.1-ρ ∈ A)) ∩ (A.filter (fun ρ => τ.2-ρ ∈ A))).offDiag)) := by
+    simp only [mem_biUnion,mem_offDiag,Prod.fst_swap,Prod.snd_swap]
+    simp only [ne_comm (a:=e.2)]
+    simp only [and_left_comm (a:=e.2 ∈ _)]
+  dsimp only
+  simp only [single,db]
+
+lemma weight_sum (A H : Finset ℝ²) :
+    ∑ e ∈ A.offDiag, (fun ξ : ℝ² × ℝ² =>
+      (((A+A) \ H).filter (fun σ => ξ ∈ (((A.filter (fun ρ => σ-ρ ∈ A))).offDiag.filter (fun ω => ω.1+ω.2 ≠ σ)))).card +
+        if ξ ∈ (H.offDiag.biUnion (fun τ => ((A.filter (fun ρ => τ.1-ρ ∈ A)) ∩ (A.filter (fun ρ => τ.2-ρ ∈ A))).offDiag)) then 2 else 0) e ≤
+      (∑ s ∈ (A+A) \ H, ((((A.filter (fun ρ => s-ρ ∈ A))).offDiag.filter (fun ω => ω.1+ω.2 ≠ s))).card)+2*((H.offDiag.biUnion (fun τ => ((A.filter (fun ρ => τ.1-ρ ∈ A)) ∩ (A.filter (fun ρ => τ.2-ρ ∈ A))).offDiag))).card := by
+  dsimp only
+  rw [sum_add_distrib]
+  apply Nat.add_le_add
+  · simp only [card_filter]
+    rw [sum_comm]
+    apply sum_le_sum
+    intro s _
+    rw [←card_filter,filter_mem_eq_inter,inter_eq_right.mpr (paired_subset A s),←card_filter]
+  rw [←sum_filter,filter_mem_eq_inter,sum_const,smul_eq_mul,mul_comm]
+  exact Nat.mul_le_mul_left _ (card_le_card inter_subset_right)
+
+lemma two_votes {A H : Finset ℝ²} {s t : ℝ²} {e : ℝ² × ℝ²}
+    (hs : s ∈ A+A) (ht : t ∈ A+A) (a : e ∈ (((A.filter (fun ρ => s-ρ ∈ A))).offDiag.filter (fun ω => ω.1+ω.2 ≠ s)))
+    (b : e ∈ (((A.filter (fun ρ => t-ρ ∈ A))).offDiag.filter (fun ω => ω.1+ω.2 ≠ t))) (ne : s ≠ t) :
+    1 ≤ (fun ξ : ℝ² × ℝ² =>
+      (((A+A) \ H).filter (fun σ => ξ ∈ (((A.filter (fun ρ => σ-ρ ∈ A))).offDiag.filter (fun ω => ω.1+ω.2 ≠ σ)))).card +
+        if ξ ∈ (H.offDiag.biUnion (fun τ => ((A.filter (fun ρ => τ.1-ρ ∈ A)) ∩ (A.filter (fun ρ => τ.2-ρ ∈ A))).offDiag)) then 2 else 0) e ∧ ((s ∈ H ↔ t ∈ H) → 2 ≤ (fun ξ : ℝ² × ℝ² =>
+      (((A+A) \ H).filter (fun σ => ξ ∈ (((A.filter (fun ρ => σ-ρ ∈ A))).offDiag.filter (fun ω => ω.1+ω.2 ≠ σ)))).card +
+        if ξ ∈ (H.offDiag.biUnion (fun τ => ((A.filter (fun ρ => τ.1-ρ ∈ A)) ∩ (A.filter (fun ρ => τ.2-ρ ∈ A))).offDiag)) then 2 else 0) e) := by
+  let F := ((A+A) \ H).filter (fun z => e ∈ (((A.filter (fun ρ => z-ρ ∈ A))).offDiag.filter (fun ω => ω.1+ω.2 ≠ z)))
+  have st (h : s ∉ H) : s ∈ F := mem_filter.mpr ⟨mem_sdiff.mpr ⟨hs,h⟩,a⟩
+  have tt (h : t ∉ H) : t ∈ F := mem_filter.mpr ⟨mem_sdiff.mpr ⟨ht,h⟩,b⟩
+  have plus : F.card ≤ (fun ξ : ℝ² × ℝ² =>
+      (((A+A) \ H).filter (fun σ => ξ ∈ (((A.filter (fun ρ => σ-ρ ∈ A))).offDiag.filter (fun ω => ω.1+ω.2 ≠ σ)))).card +
+        if ξ ∈ (H.offDiag.biUnion (fun τ => ((A.filter (fun ρ => τ.1-ρ ∈ A)) ∩ (A.filter (fun ρ => τ.2-ρ ∈ A))).offDiag)) then 2 else 0) e := Nat.le_add_right _ _
+  have rich (u : s ∈ H) (v : t ∈ H) : 2 ≤ (fun ξ : ℝ² × ℝ² =>
+      (((A+A) \ H).filter (fun σ => ξ ∈ (((A.filter (fun ρ => σ-ρ ∈ A))).offDiag.filter (fun ω => ω.1+ω.2 ≠ σ)))).card +
+        if ξ ∈ (H.offDiag.biUnion (fun τ => ((A.filter (fun ρ => τ.1-ρ ∈ A)) ∩ (A.filter (fun ρ => τ.2-ρ ∈ A))).offDiag)) then 2 else 0) e := by
+    obtain ⟨⟨a₁,a₂,n⟩,_⟩ := paired_mem.mp a
+    obtain ⟨⟨b₁,b₂,_⟩,_⟩ := paired_mem.mp b
+    have d : e ∈ (H.offDiag.biUnion (fun τ => ((A.filter (fun ρ => τ.1-ρ ∈ A)) ∩ (A.filter (fun ρ => τ.2-ρ ∈ A))).offDiag)) := mem_biUnion.mpr
+      ⟨(s,t),mem_offDiag.mpr ⟨u,v,ne⟩,mem_offDiag.mpr
+        ⟨mem_inter.mpr ⟨a₁,b₁⟩,mem_inter.mpr ⟨a₂,b₂⟩,n⟩⟩
+    dsimp only
+    rw [if_pos d]
+    omega
+  constructor
+  · by_cases u : s ∈ H
+    · by_cases v : t ∈ H
+      · exact le_trans (by decide : 1 ≤ 2) (rich u v)
+      exact (card_pos.mpr ⟨_,tt v⟩).trans_le plus
+    exact (card_pos.mpr ⟨_,st u⟩).trans_le plus
+  intro h
+  by_cases u : s ∈ H
+  · exact rich u (h.mp u)
+  exact (one_lt_card.mpr ⟨s,st u,t,tt (mt h.mpr u),ne⟩).trans_le plus
+
+lemma parallel_pair {A : Finset ℝ²} {e f : ℝ² × ℝ²} (he : e ∈ A.offDiag)
+    (hf : f ∈ A.offDiag) (ne : e ≠ f) (eq : e.2-e.1=f.2-f.1) :
+    e.1+f.2=f.1+e.2 ∧ e.1+f.2 ∈ A+A ∧ e ∈ (((A.filter (fun ρ => (e.1+f.2)-ρ ∈ A))).offDiag.filter (fun ω => ω.1+ω.2 ≠ (e.1+f.2))) ∧
+    f ∈ (((A.filter (fun ρ => (e.1+f.2)-ρ ∈ A))).offDiag.filter (fun ω => ω.1+ω.2 ≠ (e.1+f.2))) := by
+  have c : e.1+f.2=f.1+e.2 := by
+    calc
+      _ = e.1+(f.2-f.1)+f.1 := by abel
+      _ = _ := by rw [←eq]; abel
+  obtain ⟨a,b,k⟩ := mem_offDiag.mp he
+  obtain ⟨x,y,l⟩ := mem_offDiag.mp hf
+  have np : e.1 ≠ f.1 := by
+    intro h
+    rw [h] at eq
+    exact ne (Prod.ext h (sub_left_inj.mp eq))
+  have nq : e.2 ≠ f.2 := by
+    intro h
+    rw [h] at eq
+    exact np (sub_right_inj.mp eq)
+  refine ⟨c,add_mem_add a y,paired_mem.mpr ⟨⟨mates_mem.mpr ⟨a,?_⟩,
+    mates_mem.mpr ⟨b,?_⟩,k⟩,?_⟩,paired_mem.mpr ⟨⟨mates_mem.mpr ⟨x,?_⟩,
+    mates_mem.mpr ⟨y,?_⟩,l⟩,?_⟩⟩
+  · rwa [add_sub_cancel_left]
+  · rwa [c,add_sub_cancel_right]
+  · exact fun t => nq (add_left_cancel t)
+  · rwa [c,add_sub_cancel_left]
+  · rwa [add_sub_cancel_right]
+  exact fun t => np (add_right_cancel t.symm)
+
+lemma parallel_distinct {e f g : ℝ² × ℝ²} (ne : f ≠ g) (eq : f.2-f.1=g.2-g.1) :
+    e.1+f.2 ≠ e.1+g.2 := by
+  intro h
+  have hg := add_left_cancel h
+  rw [hg] at eq
+  exact ne (Prod.ext (sub_right_inj.mp eq) hg)
+
+lemma triangle_labels (P Q R : Prop) : (P ↔ Q) ∨ (P ↔ R) ∨ (Q ↔ R) := by
+  by_cases p : P <;> by_cases q : Q <;> by_cases r : R <;> simp [p,q,r]
+
+lemma triple_weight {A : Finset ℝ²} (H : Finset ℝ²)
+    {T : Finset (ℝ² × ℝ²)} (inc : T ⊆ A.offDiag) (count : 3 ≤ T.card)
+    (parallel : ∀ e ∈ T, ∀ f ∈ T, e.2-e.1=f.2-f.1) :
+    4 ≤ ∑ e ∈ T, (fun ξ : ℝ² × ℝ² =>
+      (((A+A) \ H).filter (fun σ => ξ ∈ (((A.filter (fun ρ => σ-ρ ∈ A))).offDiag.filter (fun ω => ω.1+ω.2 ≠ σ)))).card +
+        if ξ ∈ (H.offDiag.biUnion (fun τ => ((A.filter (fun ρ => τ.1-ρ ∈ A)) ∩ (A.filter (fun ρ => τ.2-ρ ∈ A))).offDiag)) then 2 else 0) e := by
+  obtain ⟨e,he,f,hf,g,hg,ef,eg,fg⟩ := two_lt_card.mp count
+  obtain ⟨x,s,a,b⟩ := parallel_pair (inc he) (inc hf) ef (parallel e he f hf)
+  obtain ⟨y,t,c,d⟩ := parallel_pair (inc he) (inc hg) eg (parallel e he g hg)
+  obtain ⟨z,u,i,j⟩ := parallel_pair (inc hf) (inc hg) fg (parallel f hf g hg)
+  have st : e.1+f.2 ≠ e.1+g.2 := parallel_distinct fg (parallel f hf g hg)
+  have su : e.1+f.2 ≠ f.1+g.2 := by
+    rw [x]
+    exact parallel_distinct eg (parallel e he g hg)
+  have tu : e.1+g.2 ≠ f.1+g.2 := by
+    rw [y,z]
+    exact parallel_distinct ef (parallel e he f hf)
+  obtain ⟨ae,be⟩ := two_votes (H:=H) s t a c st
+  obtain ⟨af,bf⟩ := two_votes (H:=H) s u b i su
+  obtain ⟨ag,bg⟩ := two_votes (H:=H) t u d j tu
+  have lim : (fun ξ : ℝ² × ℝ² =>
+      (((A+A) \ H).filter (fun σ => ξ ∈ (((A.filter (fun ρ => σ-ρ ∈ A))).offDiag.filter (fun ω => ω.1+ω.2 ≠ σ)))).card +
+        if ξ ∈ (H.offDiag.biUnion (fun τ => ((A.filter (fun ρ => τ.1-ρ ∈ A)) ∩ (A.filter (fun ρ => τ.2-ρ ∈ A))).offDiag)) then 2 else 0) e+(fun ξ : ℝ² × ℝ² =>
+      (((A+A) \ H).filter (fun σ => ξ ∈ (((A.filter (fun ρ => σ-ρ ∈ A))).offDiag.filter (fun ω => ω.1+ω.2 ≠ σ)))).card +
+        if ξ ∈ (H.offDiag.biUnion (fun τ => ((A.filter (fun ρ => τ.1-ρ ∈ A)) ∩ (A.filter (fun ρ => τ.2-ρ ∈ A))).offDiag)) then 2 else 0) f+(fun ξ : ℝ² × ℝ² =>
+      (((A+A) \ H).filter (fun σ => ξ ∈ (((A.filter (fun ρ => σ-ρ ∈ A))).offDiag.filter (fun ω => ω.1+ω.2 ≠ σ)))).card +
+        if ξ ∈ (H.offDiag.biUnion (fun τ => ((A.filter (fun ρ => τ.1-ρ ∈ A)) ∩ (A.filter (fun ρ => τ.2-ρ ∈ A))).offDiag)) then 2 else 0) g ≤ ∑ w ∈ T, (fun ξ : ℝ² × ℝ² =>
+      (((A+A) \ H).filter (fun σ => ξ ∈ (((A.filter (fun ρ => σ-ρ ∈ A))).offDiag.filter (fun ω => ω.1+ω.2 ≠ σ)))).card +
+        if ξ ∈ (H.offDiag.biUnion (fun τ => ((A.filter (fun ρ => τ.1-ρ ∈ A)) ∩ (A.filter (fun ρ => τ.2-ρ ∈ A))).offDiag)) then 2 else 0) w := by
+    have sub : ({e,f,g} : Finset (ℝ² × ℝ²)) ⊆ T := by
+      exact insert_subset_iff.mpr ⟨he,insert_subset_iff.mpr ⟨hf,singleton_subset_iff.mpr hg⟩⟩
+    have h := sum_le_sum_of_subset_of_nonneg (f:=(fun ξ : ℝ² × ℝ² =>
+      (((A+A) \ H).filter (fun σ => ξ ∈ (((A.filter (fun ρ => σ-ρ ∈ A))).offDiag.filter (fun ω => ω.1+ω.2 ≠ σ)))).card +
+        if ξ ∈ (H.offDiag.biUnion (fun τ => ((A.filter (fun ρ => τ.1-ρ ∈ A)) ∩ (A.filter (fun ρ => τ.2-ρ ∈ A))).offDiag)) then 2 else 0)) sub (fun _ _ _ => Nat.zero_le _)
+    simp only [sum_insert (by simp [ef,eg] : e ∉ ({f,g} : Finset (ℝ² × ℝ²))),
+      sum_insert (by simp [fg] : f ∉ ({g} : Finset (ℝ² × ℝ²))),sum_singleton] at h
+    rw [add_assoc]
+    exact h
+  have eq : (e.1+f.2 ∈ H ↔ e.1+g.2 ∈ H) ∨ (e.1+f.2 ∈ H ↔ f.1+g.2 ∈ H) ∨
+      (e.1+g.2 ∈ H ↔ f.1+g.2 ∈ H) := triangle_labels _ _ _
+  rcases eq with r|r|r
+  · have := be r; omega
+  · have := bf r; omega
+  have := bg r; omega
+
+/-- For a family of edge-disjoint groups of at least three equal
+displacements, count interactions from centers outside H and from
+pairs of centers inside H. The family uses at most one orientation
+of each edge. -/
+theorem matching_bound (A H : Finset ℝ²) (G : Finset (Finset (ℝ² × ℝ²)))
+    (edge : ∀ T ∈ G, T ⊆ A.offDiag)
+    (once : ∀ T ∈ G, ∀ e ∈ T, ∀ U ∈ G, e.swap ∉ U)
+    (dis : ∀ T ∈ G, ∀ U ∈ G, T ≠ U → Disjoint T U)
+    (num : ∀ T ∈ G, 3 ≤ T.card)
+    (same : ∀ T ∈ G, ∀ e ∈ T, ∀ f ∈ T, e.2-e.1=f.2-f.1) :
+    8*G.card ≤ (∑ s ∈ (A+A) \ H, ((((A.filter (fun ρ => s-ρ ∈ A))).offDiag.filter (fun ω => ω.1+ω.2 ≠ s))).card)+2*((H.offDiag.biUnion (fun τ => ((A.filter (fun ρ => τ.1-ρ ∈ A)) ∩ (A.filter (fun ρ => τ.2-ρ ∈ A))).offDiag))).card := by
+  let E := G.biUnion id
+  have sub : E ⊆ A.offDiag := by
+    intro e he
+    obtain ⟨T,hT,k⟩ := mem_biUnion.mp he
+    exact edge T hT k
+  have div : Disjoint E (E.image Prod.swap) := by
+    apply disjoint_left.mpr
+    intro e he hf
+    obtain ⟨f,fx,rfl⟩ := mem_image.mp hf
+    obtain ⟨T,hT,k⟩ := mem_biUnion.mp fx
+    obtain ⟨U,hU,l⟩ := mem_biUnion.mp he
+    exact once T hT f k U hU l
+  have both : E ∪ E.image Prod.swap ⊆ A.offDiag := by
+    intro e he
+    rcases mem_union.mp he with h|h
+    · exact sub h
+    obtain ⟨f,hf,rfl⟩ := mem_image.mp h
+    obtain ⟨a,b,n⟩ := mem_offDiag.mp (sub hf)
+    exact mem_offDiag.mpr ⟨b,a,n.symm⟩
+  have low : G.card*4 ≤ ∑ e ∈ E, (fun ξ : ℝ² × ℝ² =>
+      (((A+A) \ H).filter (fun σ => ξ ∈ (((A.filter (fun ρ => σ-ρ ∈ A))).offDiag.filter (fun ω => ω.1+ω.2 ≠ σ)))).card +
+        if ξ ∈ (H.offDiag.biUnion (fun τ => ((A.filter (fun ρ => τ.1-ρ ∈ A)) ∩ (A.filter (fun ρ => τ.2-ρ ∈ A))).offDiag)) then 2 else 0) e := by
+    have d : (G : Set (Finset (ℝ² × ℝ²))).PairwiseDisjoint id := by
+      intro T hT U hU n
+      exact dis T hT U hU n
+    unfold E
+    rw [sum_biUnion d]
+    simpa only [sum_const,smul_eq_mul,id_eq] using
+      sum_le_sum (s:=G) (fun T hT => triple_weight H (edge T hT) (num T hT) (same T hT))
+  have dup : (∑ e ∈ E.image Prod.swap, (fun ξ : ℝ² × ℝ² =>
+      (((A+A) \ H).filter (fun σ => ξ ∈ (((A.filter (fun ρ => σ-ρ ∈ A))).offDiag.filter (fun ω => ω.1+ω.2 ≠ σ)))).card +
+        if ξ ∈ (H.offDiag.biUnion (fun τ => ((A.filter (fun ρ => τ.1-ρ ∈ A)) ∩ (A.filter (fun ρ => τ.2-ρ ∈ A))).offDiag)) then 2 else 0) e) = ∑ e ∈ E, (fun ξ : ℝ² × ℝ² =>
+      (((A+A) \ H).filter (fun σ => ξ ∈ (((A.filter (fun ρ => σ-ρ ∈ A))).offDiag.filter (fun ω => ω.1+ω.2 ≠ σ)))).card +
+        if ξ ∈ (H.offDiag.biUnion (fun τ => ((A.filter (fun ρ => τ.1-ρ ∈ A)) ∩ (A.filter (fun ρ => τ.2-ρ ∈ A))).offDiag)) then 2 else 0) e := by
+    rw [sum_image (fun e _ f _ h => Prod.swap_injective h)]
+    exact sum_congr rfl (fun _ _ => weight_swap A H _)
+  have w := (sum_le_sum_of_subset_of_nonneg (f:=(fun ξ : ℝ² × ℝ² =>
+      (((A+A) \ H).filter (fun σ => ξ ∈ (((A.filter (fun ρ => σ-ρ ∈ A))).offDiag.filter (fun ω => ω.1+ω.2 ≠ σ)))).card +
+        if ξ ∈ (H.offDiag.biUnion (fun τ => ((A.filter (fun ρ => τ.1-ρ ∈ A)) ∩ (A.filter (fun ρ => τ.2-ρ ∈ A))).offDiag)) then 2 else 0)) both
+    (fun _ _ _ => Nat.zero_le _)).trans (weight_sum A H)
+  rw [sum_union div,dup] at w
+  rw [show 8*G.card=G.card*4+G.card*4 by omega]
+  exact (Nat.add_le_add low low).trans w
+
+theorem light_bound (A H : Finset ℝ²) (G : Finset (Finset (ℝ² × ℝ²)))
+    (edge : ∀ T ∈ G, T ⊆ A.offDiag)
+    (once : ∀ T ∈ G, ∀ e ∈ T, ∀ U ∈ G, e.swap ∉ U)
+    (dis : ∀ T ∈ G, ∀ U ∈ G, T ≠ U → Disjoint T U)
+    (num : ∀ T ∈ G, 3 ≤ T.card)
+    (same : ∀ T ∈ G, ∀ e ∈ T, ∀ f ∈ T, e.2-e.1=f.2-f.1)
+    {m : ℕ} (cap : ∀ v : ℝ², v ≠ 0 → ((A.filter (fun ρ => ρ+v ∈ A))).card ≤ m) :
+    8*G.card + 2*(∑ s ∈ (A+A) \ H, ((A.filter (fun ρ => s-ρ ∈ A))).card) ≤
+      (∑ s ∈ (A+A) \ H, ((A.filter (fun ρ => s-ρ ∈ A))).card^2) + A.card + 2*H.card^2*m^2 := by
+  have a := matching_bound A H G edge once dis num same
+  have b := double_count A H cap
+  have c := light_mass A ((A+A) \ H)
+  have d := card_filter_le A (fun x => x+x ∈ (A+A) \ H)
+  rw [mul_assoc 2 (H.card^2)]
+  omega
+
+
+/-- Once the square of each selected population is at least twice the
+product of the translation bound and the population of A, the total
+number of selected incidences is at most twice the population of A. -/
+theorem high_mass (A H : Finset ℝ²) (non : A.Nonempty) {m : ℕ}
+    (cap : ∀ v : ℝ², v ≠ 0 → (A.filter (fun x => x+v ∈ A)).card ≤ m)
+    (large : ∀ s ∈ H, 2*m*A.card ≤ (A.filter (fun x => s-x ∈ A)).card^2) :
+    (∑ s ∈ H, (A.filter (fun x => s-x ∈ A)).card) ≤ 2*A.card ∧
+      H.card^2*m ≤ 2*A.card := by
+  rcases H.eq_empty_or_nonempty with h|ne
+  · subst H; simp
+  let c := fun s => (A.filter (fun x => s-x ∈ A)).card
+  let M := ∑ s ∈ H, (c s:ℝ)
+  have pn : (0:ℝ) < A.card := by exact_mod_cast card_pos.mpr non
+  obtain ⟨s,hs,mn⟩ := H.exists_min_image c ne
+  have big : 2*(m:ℝ)*A.card ≤ (c s:ℝ)^2 := by exact_mod_cast large _ hs
+  have lo : (H.card:ℝ)*c s ≤ M := by
+    simpa only [sum_const,nsmul_eq_mul] using
+      sum_le_sum (s:=H) (fun t ht => Nat.cast_le.mpr (mn t ht) : ∀ t ∈ H, (c s:ℝ) ≤ c t)
+  have hi : M^2 ≤ A.card*(M+(H.card:ℝ)^2*m) := center_moments A H cap
+  have sqr : 2*((H.card:ℝ)^2*m)*A.card ≤ M^2 := by
+    linarith only [mul_le_mul_of_nonneg_left big (sq_nonneg (H.card:ℝ)),
+      pow_le_pow_left₀ (show 0 ≤ (H.card:ℝ)*c s by positivity) lo 2]
+  have up : M ≤ 2*A.card := by
+    by_contra! h
+    have pm := lt_trans (show 0 < 2*(A.card:ℝ) by positivity) h
+    linarith only [sqr,hi,mul_lt_mul_of_pos_left h pm]
+  have cnt : (H.card:ℝ)^2*m ≤ 2*A.card := by
+    apply le_of_mul_le_mul_right _ pn
+    linarith only [sqr,hi,mul_le_mul_of_nonneg_left up pn.le]
+  refine ⟨?_,by exact_mod_cast cnt⟩
+  unfold M c at up
+  rw [←Nat.cast_sum] at up
+  exact_mod_cast up
+
+theorem medium_energy (A H : Finset ℝ²) (non : A.Nonempty) {m : ℕ}
+    (cap : ∀ v : ℝ², v ≠ 0 → (A.filter (fun x => x+v ∈ A)).card ≤ m)
+    (large : ∀ s ∈ H, 2*m*A.card ≤ (A.filter (fun x => s-x ∈ A)).card^2)
+    {η : ℝ} (pos : 0 ≤ η)
+    (small : ∀ s ∈ H, ((A.filter (fun x => s-x ∈ A)).card:ℝ) ≤ η*A.card) :
+    (∑ s ∈ H, ((A.filter (fun x => s-x ∈ A)).card:ℝ)^2) ≤ 2*η*A.card^2 := by
+  let c := fun s => (A.filter (fun x => s-x ∈ A)).card
+  have h : (∑ s ∈ H, (c s:ℝ)) ≤ 2*A.card := by
+    rw [←Nat.cast_sum]
+    exact_mod_cast (high_mass A H non cap large).1
+  calc
+    _ ≤ ∑ s ∈ H, η*A.card*(c s:ℝ) := by
+      apply sum_le_sum
+      intro s hs
+      rw [sq]
+      exact mul_le_mul_of_nonneg_right (small _ hs) (Nat.cast_nonneg _)
+    _ = η*A.card*(∑ s ∈ H, (c s:ℝ)) := by rw [mul_sum]
+    _ ≤ η*A.card*(2*A.card) := mul_le_mul_of_nonneg_left h (by positivity)
+    _ = _ := by ring
+
+/-- Only centers below the variable square-root threshold can account
+for a quadratic family of disjoint equal-vector triples when m=o(n). -/
+theorem light_tail (A : Finset ℝ²) (non : A.Nonempty) (G : Finset (Finset (ℝ² × ℝ²)))
+    (edge : ∀ T ∈ G, T ⊆ A.offDiag)
+    (once : ∀ T ∈ G, ∀ e ∈ T, ∀ U ∈ G, e.swap ∉ U)
+    (dis : ∀ T ∈ G, ∀ U ∈ G, T ≠ U → Disjoint T U)
+    (num : ∀ T ∈ G, 3 ≤ T.card)
+    (same : ∀ T ∈ G, ∀ e ∈ T, ∀ f ∈ T, e.2-e.1=f.2-f.1)
+    {m : ℕ} (cap : ∀ v : ℝ², v ≠ 0 → (A.filter (fun x => x+v ∈ A)).card ≤ m) :
+    let c := fun s => (A.filter (fun x => s-x ∈ A)).card
+    let L := (A+A).filter (fun s => c s^2 < 2*m*A.card)
+    8*G.card + 2*(∑ s ∈ L, c s) ≤ (∑ s ∈ L, c s^2) + A.card + 4*m*A.card := by
+  intro c L
+  let H := (A+A).filter (fun s => 2*m*A.card ≤ c s^2)
+  have large (s) (hs : s ∈ H) : 2*m*A.card ≤ c s^2 := (mem_filter.mp hs).2
+  have cnt := (high_mass A H non cap large).2
+  have eq : (A+A) \ H=L := by
+    ext s
+    simp only [H,L,mem_sdiff,mem_filter,not_and,not_le]
+    tauto
+  have b := light_bound A H G edge once dis num same cap
+  rw [eq] at b
+  refine b.trans (Nat.add_le_add_left ?_ _)
+  calc
+    _ = 2*m*(H.card^2*m) := by ring
+    _ ≤ 2*m*(2*A.card) := Nat.mul_le_mul_left _ cnt
+    _ = _ := by ring
+
+end E100Sym
+
+
 /-- Sparse spectrum, with a segment shorter than two. -/
 def H1 : Prop :=
   ∃ c : ℕ, 1 ≤ c ∧ ∀ᶠ n in Filter.atTop, ∀ P : Finset ℝ², P.card = n → DistancesSeparated P →
