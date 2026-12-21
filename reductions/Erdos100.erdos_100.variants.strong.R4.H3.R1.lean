@@ -7176,6 +7176,503 @@ theorem two_vector_bound {P : Finset ℝ²} (sep : DistancesSeparated P) (H X : 
 end E100Ref
 
 
+namespace E100Ref
+open scoped EuclideanGeometry RealInnerProductSpace Pointwise Classical
+open Metric Finset Erdos100 E100Proj
+
+lemma midpoint_normal {P : Finset ℝ²} (sep : DistancesSeparated P)
+    {p q a b : ℝ²} (hp : p ∈ P) (hq : q ∈ P) (ha : a ∈ P) (hb : b ∈ P)
+    (small : dist (p+q) (a+b) < 1) :
+    (p 0-q 0)*((p+q) 0-(a+b) 0)+(p 1-q 1)*((p+q) 1-(a+b) 1)=0 := by
+  have c : dist (p-a) (b-q) < 1 := by
+    rw [dist_eq_norm, show p-a-(b-q)=p+q-(a+b) by abel, ←dist_eq_norm]
+    exact small
+  obtain ⟨u,v,_⟩ := mirror_close_edges sep ha hp hq hb c
+  have e := congrArg (fun t : ℝ => t^2) u
+  have f := congrArg (fun t : ℝ => t^2) v
+  rw [sqdist,sqdist] at e f
+  simp only [PiLp.add_apply]
+  linarith only [e,f]
+
+lemma midpoint_strip {P : Finset ℝ²} (sep : DistancesSeparated P)
+    (y : ℝ²) {a b c d : ℝ²} (ha : a ∈ P) (hb : b ∈ P) (hc : c ∈ P) (hd : d ∈ P)
+    (ne : a+b ≠ c+d) :
+    ∃ X Y : ℝ² → ℝ, (∀ p q, dist p q^2=(X p-X q)^2+(Y p-Y q)^2) ∧
+      ∀ p ∈ P, ∀ q ∈ P, dist (p+q) (y+y)<1 → dist (p+q) (a+b)<1 →
+        dist (p+q) (c+d)<1 → |Y p| ≤ 1/2 := by
+  let u := (a+b) 0-(c+d) 0
+  let v := (a+b) 1-(c+d) 1
+  let r := dist (a+b) (c+d)
+  have pr : 0 < r := dist_pos.mpr ne
+  have e : r^2=u^2+v^2 := sqdist _ _
+  refine ⟨fun p => (v*(p 0-y 0)-u*(p 1-y 1))/r,
+    fun p => (u*(p 0-y 0)+v*(p 1-y 1))/r,?_,?_⟩
+  · intro p q
+    rw [sqdist]
+    field_simp
+    linear_combination ((p 0-q 0)^2+(p 1-q 1)^2)*e
+  intro p hp q hq small close₁ close₂
+  have h : (p 0-q 0)*u+(p 1-q 1)*v=0 := by
+    unfold u v
+    linarith only [midpoint_normal sep hp hq ha hb close₁,
+      midpoint_normal sep hp hq hc hd close₂]
+  let s := (p+q) 0-(y+y) 0
+  let t := (p+q) 1-(y+y) 1
+  have eq : 2*(u*(p 0-y 0)+v*(p 1-y 1))=u*s+v*t := by
+    unfold s t
+    simp only [PiLp.add_apply]
+    linarith only [h]
+  have norm : s^2+t^2 ≤ 1 := by
+    have z := pow_le_pow_left₀ dist_nonneg small.le 2
+    rw [sqdist,one_pow] at z
+    exact z
+  have le : (u*s+v*t)^2 ≤ r^2 := by
+    linarith only [mul_le_mul_of_nonneg_left norm (add_nonneg (sq_nonneg u) (sq_nonneg v)),
+      sq_nonneg (u*t-v*s),e]
+  rw [←eq] at le
+  rw [←sq_le_sq₀ (abs_nonneg _) (by norm_num : (0:ℝ) ≤ 1/2),sq_abs,div_pow,
+    div_le_iff₀ (by positivity)]
+  linarith only [le]
+lemma midpoint_bins (y : ℝ²) :
+    ∃ (B : Finset (ℤ × ℤ)) (f : ℝ² → ℤ × ℤ), B.card = 16 ∧
+      (∀ x, dist x (y+y)<1 → f x ∈ B) ∧
+      ∀ x z, f x = f z → dist x z < 1 := by
+  let I := Icc (-2:ℤ) 1
+  let c := fun (x : ℝ²) (i : Fin 2) => ⌊2*(x i-(y+y) i)⌋
+  have code {t : ℝ} (h : t^2 < 1) : ⌊2*t⌋ ∈ I := by
+    have low : (-2:ℤ) ≤ ⌊2*t⌋ := Int.le_floor.mpr (by push_cast; nlinarith)
+    have high : ⌊2*t⌋ < (2:ℤ) := Int.floor_lt.mpr (by push_cast; nlinarith)
+    exact mem_Icc.mpr ⟨low,by omega⟩
+  have tiny {a b t : ℝ} (h : ⌊2*(a-t)⌋=⌊2*(b-t)⌋) : (a-b)^2 ≤ 1/4 := by
+    have l := Int.floor_le (2*(a-t))
+    have u := Int.lt_floor_add_one (2*(a-t))
+    rw [h] at l u
+    have l' := Int.floor_le (2*(b-t))
+    have u' := Int.lt_floor_add_one (2*(b-t))
+    have sm : |a-b| ≤ 1/2 := abs_le.mpr ⟨by linarith, by linarith⟩
+    nlinarith only [sq_abs (a-b),pow_le_pow_left₀ (abs_nonneg _) sm 2]
+  refine ⟨I ×ˢ I, fun x => (c x 0,c x 1),?_,?_,?_⟩
+  · rw [card_product]
+    norm_num [I, Int.card_Icc]
+    decide
+  · intro x hx
+    have h := pow_lt_pow_left₀ hx dist_nonneg (by decide : 2 ≠ 0)
+    rw [sqdist,one_pow] at h
+    exact mem_product.mpr ⟨code (by linarith [sq_nonneg (x 1-(y+y) 1)]),
+      code (by linarith [sq_nonneg (x 0-(y+y) 0)])⟩
+  intro x z eq
+  obtain ⟨a,b⟩ := Prod.mk.inj eq
+  unfold c at a b
+  nlinarith only [tiny a,tiny b,sqdist x z]
+lemma midpoint_pin {P : Finset ℝ²} (sep : DistancesSeparated P) {H : Finset ℝ²}
+    {L m : ℕ}
+    (strip : ∀ X Y : ℝ² → ℝ, (∀ p q, dist p q^2=(X p-X q)^2+(Y p-Y q)^2) →
+      ∀ S ⊆ P, (∀ y ∈ S, |Y y| ≤ 1/2) → S.card ≤ L)
+    (light : ∀ s ∈ (P+P) \ H, (P.filter (fun x => s-x ∈ P)).card ≤ m)
+    (y : ℝ²) (thin : ∀ s ∈ H, ¬dist s (y+y)<1)
+    {α : Type*} (T : Finset α) (x z : α → ℝ²)
+    (points : ∀ e ∈ T, x e ∈ P ∧ z e ∈ P ∧ dist (x e+z e) (y+y)<1)
+    (inj : Set.InjOn x (T : Set α)) : T.card ≤ 16*max L m := by
+  obtain ⟨B,f,cnt,mem,close⟩ := midpoint_bins y
+  let s := fun e => x e+z e
+  have map (e) (he : e ∈ T) : f (s e) ∈ B := mem _ (points e he).2.2
+  rw [← cnt,mul_comm]
+  apply card_le_mul_card_image_of_maps_to (f := fun e => f (s e)) map
+  intro i _
+  let V := T.filter fun e => f (s e)=i
+  change V.card ≤ max L m
+  have vt : V ⊆ T := filter_subset _ _
+  have nearby (e) (he : e ∈ V) (g) (hg : g ∈ V) : dist (s e) (s g)<1 :=
+    close _ _ ((mem_filter.mp he).2.trans (mem_filter.mp hg).2.symm)
+  have one : Set.InjOn x (V : Set α) := inj.mono vt
+  rw [←card_image_of_injOn one]
+  by_cases same : ∀ e ∈ V, ∀ g ∈ V, s e=s g
+  · rcases V.eq_empty_or_nonempty with em|⟨a,ha⟩
+    · rw [em,image_empty,card_empty]; exact Nat.zero_le _
+    obtain ⟨p,q,h⟩ := points a (vt ha)
+    have low := light (s a) (mem_sdiff.mpr ⟨add_mem_add p q,fun hs => thin _ hs h⟩)
+    refine le_trans ?_ (low.trans (le_max_right _ _))
+    apply card_le_card
+    intro p hp
+    obtain ⟨e,he,rfl⟩ := mem_image.mp hp
+    obtain ⟨xe,ze,_⟩ := points e (vt he)
+    refine mem_filter.mpr ⟨xe,?_⟩
+    rw [same _ ha _ he]
+    simpa [s] using ze
+  push Not at same
+  obtain ⟨a,ha,b,hb,ne⟩ := same
+  obtain ⟨ap,aq,_⟩ := points a (vt ha)
+  obtain ⟨bp,bq,_⟩ := points b (vt hb)
+  obtain ⟨X,Y,xy,bound⟩ := midpoint_strip sep y ap aq bp bq ne
+  refine le_trans ?_ (le_max_left _ _)
+  apply strip X Y xy
+  · intro p hp
+    obtain ⟨e,he,rfl⟩ := mem_image.mp hp
+    exact (points _ (vt he)).1
+  intro p hp
+  obtain ⟨e,he,rfl⟩ := mem_image.mp hp
+  obtain ⟨pe,qe,sm⟩ := points e (vt he)
+  exact bound _ pe _ qe sm (nearby _ he _ ha) (nearby _ he _ hb)
+lemma midpoint_unique {P : Finset ℝ²} (sep : DistancesSeparated P) {p q s : ℝ²}
+    (hp : p ∈ P) (hq : q ∈ P) (h : dist s (p+p)<1) (k : dist s (q+q)<1) : p=q := by
+  by_contra ne
+  have z := positive_gap sep hp hq ne
+  have t : dist (p+p) (q+q)<2 := by
+    rw [dist_comm] at h
+    linarith only [h,k,dist_triangle (p+p) s (q+q)]
+  have d := pow_lt_pow_left₀ t dist_nonneg (by decide : 2 ≠ 0)
+  have b := pow_le_pow_left₀ (by norm_num) z 2
+  rw [sqdist] at b d
+  simp only [PiLp.add_apply] at d
+  linarith only [b,d]
+
+lemma midpoint_total {P : Finset ℝ²} (sep : DistancesSeparated P) {H : Finset ℝ²}
+    {L m : ℕ}
+    (strip : ∀ X Y : ℝ² → ℝ, (∀ p q, dist p q^2=(X p-X q)^2+(Y p-Y q)^2) →
+      ∀ S ⊆ P, (∀ y ∈ S, |Y y| ≤ 1/2) → S.card ≤ L)
+    (light : ∀ s ∈ (P+P) \ H, (P.filter (fun x => s-x ∈ P)).card ≤ m)
+    {α : Type*} (T : Finset α) (x y z : α → ℝ²)
+    (points : ∀ t ∈ T, x t ∈ P ∧ y t ∈ P ∧ z t ∈ P ∧ dist (x t+z t) (y t+y t)<1)
+    (inj : ∀ t ∈ T, ∀ u ∈ T, x t=x u → y t=y u → t=u) :
+    T.card ≤ P.card*(16*max L m+H.card) := by
+  let good := fun t => ∀ s ∈ H, ¬dist s (y t+y t)<1
+  let A := T.filter good
+  let B := T.filter (fun t => ¬good t)
+  have ha : A ⊆ T := filter_subset _ _
+  have hb : B ⊆ T := filter_subset _ _
+  have card : A.card+B.card=T.card := card_filter_add_card_filter_not _
+  rw [←card,mul_add]
+  apply Nat.add_le_add
+  · rw [mul_comm]
+    apply card_le_mul_card_image_of_maps_to (f:=y)
+      (fun t (ht : t ∈ A) => (points _ (ha ht)).2.1)
+    intro p _
+    let V := A.filter (fun t => y t=p)
+    change V.card ≤ 16*max L m
+    rcases V.eq_empty_or_nonempty with em|⟨a,ha'⟩
+    · rw [em,card_empty]; exact Nat.zero_le _
+    have thin : ∀ s ∈ H, ¬dist s (p+p)<1 := by
+      rw [←(mem_filter.mp ha').2]
+      exact (mem_filter.mp (mem_filter.mp ha').1).2
+    apply midpoint_pin sep strip light p thin V x z
+    · intro t ht
+      obtain ⟨ta,eq⟩ := mem_filter.mp ht
+      obtain ⟨xp,_,zp,k⟩ := points _ (ha ta)
+      exact ⟨xp,zp,by rwa [eq] at k⟩
+    intro t ht u hu eq
+    obtain ⟨ta,h⟩ := mem_filter.mp ht
+    obtain ⟨ua,k⟩ := mem_filter.mp hu
+    exact inj t (ha ta) u (ha ua) eq (h.trans k.symm)
+  have exists_label (t) (ht : t ∈ B) : ∃ s ∈ H, dist s (y t+y t)<1 := by
+    by_contra! no
+    exact (mem_filter.mp ht).2 (fun s hs => (no s hs).not_gt)
+  choose! f hf small using exists_label
+  rw [←card_product]
+  apply card_le_card_of_injOn (fun t => (x t,f t))
+  · intro t ht
+    exact mem_product.mpr ⟨(points _ (hb ht)).1,hf t ht⟩
+  intro t ht u hu eq
+  obtain ⟨e,k⟩ := Prod.mk.inj eq
+  apply inj t (hb ht) u (hb hu) e
+  exact midpoint_unique sep (points _ (hb ht)).2.1 (points _ (hb hu)).2.1 (small t ht)
+    (by rw [k]; exact small u hu)
+lemma midpoint_endpoints {P : Finset ℝ²} (sep : DistancesSeparated P)
+    (T : Finset (ℝ² × ℝ²)) (inside : ∀ e ∈ T, e ∈ P ×ˢ P)
+    (close : ∀ e ∈ T, ∀ f ∈ T, dist (e.2-e.1) (f.2-f.1) < 1)
+    (shared : ∃ e ∈ T, ∃ f ∈ T, e ≠ f ∧
+      (e.1=f.1 ∨ e.1=f.2 ∨ e.2=f.1 ∨ e.2=f.2)) :
+    ∃ x ∈ P, ∃ y ∈ P, ∃ z ∈ P, (x,y) ∈ T ∧ (y,z) ∈ T ∧ dist (x+z) (y+y)<1 := by
+  have chain (a b : ℝ² × ℝ²) (ha : a ∈ T) (hb : b ∈ T) (eq : a.2=b.1) :
+      ∃ x ∈ P, ∃ y ∈ P, ∃ z ∈ P, (x,y) ∈ T ∧ (y,z) ∈ T ∧ dist (x+z) (y+y)<1 := by
+    obtain ⟨ap,aq⟩ := mem_product.mp (inside a ha)
+    refine ⟨a.1,ap,a.2,aq,b.2,(mem_product.mp (inside b hb)).2,ha,by rw [eq]; exact hb,?_⟩
+    have h := close b hb a ha
+    rw [dist_eq_norm,←eq,show b.2-a.2-(a.2-a.1)=a.1+b.2-(a.2+a.2) by abel,←dist_eq_norm] at h
+    exact h
+  obtain ⟨e,he,f,hf,ne,h⟩ := shared
+  obtain ⟨ep,eq⟩ := mem_product.mp (inside e he)
+  obtain ⟨fp,fq⟩ := mem_product.mp (inside f hf)
+  have v := close e he f hf
+  rcases h with a|b|c|d
+  · rw [a,dist_sub_right] at v
+    exact False.elim (v.not_ge (positive_gap sep eq fq (fun h => ne (Prod.ext a h))))
+  · exact chain f e hf he b.symm
+  · exact chain e f he hf c
+  rw [d,dist_sub_left] at v
+  exact False.elim (v.not_ge (positive_gap sep ep fp (fun h => ne (Prod.ext h d))))
+
+/-- A family of edge-disjoint matched groups, each containing two edges
+sharing an endpoint, gives two charges per group. Each ordinary common
+endpoint contributes at most sixteen times the larger of the strip and
+mate bounds. Each selected label can explain at most one common endpoint. -/
+theorem degenerate_bound {P : Finset ℝ²} (sep : DistancesSeparated P) {H : Finset ℝ²}
+    {L m : ℕ}
+    (strip : ∀ X Y : ℝ² → ℝ, (∀ p q, dist p q^2=(X p-X q)^2+(Y p-Y q)^2) →
+      ∀ S ⊆ P, (∀ y ∈ S, |Y y| ≤ 1/2) → S.card ≤ L)
+    (light : ∀ s ∈ (P+P) \ H, (P.filter (fun x => s-x ∈ P)).card ≤ m)
+    {G : Finset (Finset (ℝ² × ℝ²))}
+    (form : ∀ T ∈ G, (∀ e ∈ T, e ∈ P ×ˢ P ∧
+        (e.1 1 < e.2 1 ∨ e.1 1 = e.2 1 ∧ e.1 0 < e.2 0)) ∧
+      ∀ e ∈ T, ∀ f ∈ T, dist (e.2-e.1) (f.2-f.1) < 1)
+    (dis : ∀ T ∈ G, ∀ V ∈ G, T ≠ V → Disjoint T V)
+    (shared : ∀ T ∈ G, ∃ e ∈ T, ∃ f ∈ T, e ≠ f ∧
+      (e.1=f.1 ∨ e.1=f.2 ∨ e.2=f.1 ∨ e.2=f.2)) :
+    2*G.card ≤ P.card*(16*max L m+H.card) := by
+  have pick (T) (hT : T ∈ G) :=
+    midpoint_endpoints sep T (fun e he => ((form _ hT).1 e he).1) (form _ hT).2 (shared T hT)
+  choose! x hx y hy z hz a b near using pick
+  let A := G ×ˢ (univ : Finset Bool)
+  let X := fun t : Finset (ℝ² × ℝ²) × Bool => if t.2 then x t.1 else z t.1
+  let Y := fun t : Finset (ℝ² × ℝ²) × Bool => y t.1
+  let Z := fun t : Finset (ℝ² × ℝ²) × Bool => if t.2 then z t.1 else x t.1
+  have card : A.card=2*G.card := by simp [A,mul_comm]
+  rw [←card]
+  apply midpoint_total sep strip light A X Y Z
+  · rintro ⟨T,i⟩ ht
+    have hT := (mem_product.mp ht).1
+    cases i
+    · simpa only [X,Y,Z,Bool.false_eq_true,if_false,add_comm (z T) (x T)] using
+        And.intro (hz T hT) ⟨hy T hT,hx T hT,near T hT⟩
+    simpa only [X,Y,Z,if_true] using And.intro (hx T hT) ⟨hy T hT,hz T hT,near T hT⟩
+  rintro ⟨T,i⟩ ht ⟨V,j⟩ hv eq same
+  have hT := (mem_product.mp ht).1
+  have hV := (mem_product.mp hv).1
+  change y T=y V at same
+  have uniq {e} (he : e ∈ T) (hf : e ∈ V) : T=V := by
+    by_contra ne
+    exact disjoint_left.mp (dis T hT V hV ne) he hf
+  cases i <;> cases j <;> simp only [X, Bool.false_eq_true,if_false,if_true] at eq
+  · have bt := b T hT
+    rw [eq,same] at bt
+    exact Prod.ext (uniq bt (b V hV)) rfl
+  · have bt := b T hT
+    rw [eq,same] at bt
+    exact False.elim (up_not_rev ((form T hT).1 _ bt).2 ((form V hV).1 _ (a V hV)).2)
+  · have at' := a T hT
+    rw [eq,same] at at'
+    exact False.elim (up_not_rev ((form T hT).1 _ at').2 ((form V hV).1 _ (b V hV)).2)
+  have at' := a T hT
+  rw [eq,same] at at'
+  exact Prod.ext (uniq at' (a V hV)) rfl
+
+end E100Ref
+
+namespace E100Spread
+open scoped Pointwise Classical
+/-- A cluster of short oriented edges is controlled by at most two
+translation populations or a single circle population. -/
+lemma spread_bin {P : Finset ℝ²} {T : Finset (ℝ² × ℝ²)} {L C : ℕ}
+    (sep : DistancesSeparated P) (inc : T ⊆ P.offDiag)
+    (len : ∀ e ∈ T, dist e.1 e.2 ≤ L)
+    (small : ∀ e ∈ T, ∀ f ∈ T, dist (e.2-e.1) (f.2-f.1) < 1)
+    (trans : ∀ v : ℝ², v ≠ 0 → dist v 0 ≤ L → ∀ U ⊆ P,
+      (∀ p ∈ U, p+v ∈ P) → C*U.card < P.card)
+    (circ : ∀ U ⊆ P, ∀ o : ℝ², ∀ R : ℝ, 0 < R →
+      (∀ p ∈ U, dist p o=R) → C*U.card < P.card) :
+    C*T.card < 2*P.card := by
+  classical
+  rcases T.eq_empty_or_nonempty with rfl | ⟨a,ha⟩
+  · have h := circ ∅ (empty_subset _) 0 1 zero_lt_one (by simp)
+    rw [card_empty,mul_zero]
+    omega
+  have ij (U : Finset (ℝ² × ℝ²)) (sub : U ⊆ T) :
+      (U.image Prod.fst).card = U.card := by
+    apply card_image_of_injOn
+    intro e he f hf eq
+    have me := mem_offDiag.mp (inc (sub he))
+    have mf := mem_offDiag.mp (inc (sub hf))
+    have h := (close_edges sep me.1 me.2.1 mf.1 mf.2.1 (small e (sub he) f (sub hf))).2.1
+    exact Prod.ext eq (dist_eq_zero.mp (h.symm.trans (dist_eq_zero.mpr eq)))
+  have subP (U : Finset (ℝ² × ℝ²)) (sub : U ⊆ T) : U.image Prod.fst ⊆ P := by
+    intro p hp
+    obtain ⟨e,he,rfl⟩ := mem_image.mp hp
+    exact (mem_offDiag.mp (inc (sub he))).1
+  have same (U : Finset (ℝ² × ℝ²)) (sub : U ⊆ T) (b : ℝ² × ℝ²) (hb : b ∈ T)
+      (eq : ∀ e ∈ U, e.2-e.1=b.2-b.1) : C*U.card < P.card := by
+    have ne := sub_ne_zero.mpr (mem_offDiag.mp (inc hb)).2.2.symm
+    have bound : dist (b.2-b.1) 0 ≤ L := by
+      rw [dist_zero_right,←dist_eq_norm,dist_comm]
+      exact len b hb
+    rw [← ij U sub]
+    apply trans _ ne bound _ (subP U sub)
+    intro p hp
+    obtain ⟨e,he,rfl⟩ := mem_image.mp hp
+    rw [← eq e he,add_sub_cancel]
+    exact (mem_offDiag.mp (inc (sub he))).2.1
+  rcases displacement_cluster (ι:=↥T) sep ⟨a,ha⟩ (fun i => i.val.1) (fun i => i.val.2)
+    (fun i => (mem_offDiag.mp (inc i.property)).1)
+    (fun i => (mem_offDiag.mp (inc i.property)).2.1)
+    (fun i j => small _ i.property _ j.property) with one | ⟨b,_,two,_⟩ | ⟨o,t,R,pr,hi⟩
+  · have h := same T (Subset.refl _) a ha (fun e he => one ⟨e,he⟩)
+    omega
+  · let D := fun e : ℝ² × ℝ² => e.2-e.1=a.2-a.1
+    rw [← card_filter_add_card_filter_not (s:=T) D,Nat.mul_add,two_mul]
+    apply Nat.add_lt_add
+    · exact same _ (filter_subset _ _) a ha (fun _ he => (mem_filter.mp he).2)
+    exact same _ (filter_subset _ _) b.val b.property (fun e he =>
+      (two ⟨e,(mem_filter.mp he).1⟩).resolve_left (mem_filter.mp he).2)
+  have h : C*(T.image Prod.fst).card < P.card := by
+    apply circ _ (subP T (Subset.refl _)) o R pr
+    intro p hp
+    obtain ⟨e,he,rfl⟩ := mem_image.mp hp
+    exact (hi ⟨e,he⟩).2.2.1
+  rw [ij T (Subset.refl _)] at h
+  omega
+
+lemma spread_pigeon {α β : Type*} (S : Finset α) (B : Finset β) (nb : B.Nonempty)
+    (f : α → β) (mem : ∀ p ∈ S, f p ∈ B) :
+    ∃ T ⊆ S, S.card ≤ B.card*T.card ∧ ∀ p ∈ T, ∀ q ∈ T, f p = f q := by
+  classical
+  obtain ⟨b,hb,h⟩ := B.exists_max_image (fun z => (S.filter (fun p => f p=z)).card) nb
+  refine ⟨_,filter_subset (fun p => f p=b) S,?_,?_⟩
+  · rw [mul_comm]
+    exact card_le_mul_card_image_of_maps_to mem _ h
+  intro p hp q hq
+  exact (mem_filter.mp hp).2.trans (mem_filter.mp hq).2.symm
+
+lemma spread_bins {L : ℕ} (S : Finset (ℝ² × ℝ²))
+    (len : ∀ e ∈ S, dist e.1 e.2 ≤ L) :
+    ∃ T ⊆ S, S.card ≤ (4*L+1)^2*T.card ∧
+      ∀ e ∈ T, ∀ f ∈ T, dist (e.2-e.1) (f.2-f.1) < 1 := by
+  classical
+  let B := range (4*L+1)
+  let g := fun x : ℝ => ⌊2*(x+L)⌋₊
+  let V := fun e : ℝ² × ℝ² => e.2-e.1
+  have coord (e) (he : e ∈ S) (i : Fin 2) : |V e i| ≤ L := by
+    have h := pow_le_pow_left₀ dist_nonneg ((dist_comm _ _).le.trans (len e he)) 2
+    rw [sqdist] at h
+    apply (sq_le_sq₀ (abs_nonneg _) (Nat.cast_nonneg _)).mp
+    rw [sq_abs]
+    simp only [V,PiLp.sub_apply]
+    fin_cases i
+    · exact (le_add_of_nonneg_right (sq_nonneg _)).trans h
+    exact (le_add_of_nonneg_left (sq_nonneg _)).trans h
+  have bound (e) (he : e ∈ S) (i : Fin 2) : g (V e i) ∈ B := by
+    apply mem_range.mpr
+    apply Nat.lt_succ_of_le
+    apply Nat.floor_le_of_le
+    push_cast
+    linarith [(abs_le.mp (coord e he i)).2]
+  have nb : (B ×ˢ B).Nonempty := by
+    have h0 : 0 ∈ B := mem_range.mpr (Nat.zero_lt_succ _)
+    exact ⟨(0,0),mem_product.mpr ⟨h0,h0⟩⟩
+  obtain ⟨T,sub,many,eq⟩ := spread_pigeon S _ nb
+    (fun e => (g (V e 0),g (V e 1)))
+    (fun e he => mem_product.mpr ⟨bound e he 0,bound e he 1⟩)
+  rw [card_product,show B.card=4*L+1 from card_range _,← sq] at many
+  refine ⟨T,sub,many,?_⟩
+  intro e he f hf
+  have sm (i : Fin 2) (same : g (V e i)=g (V f i)) :
+      (V e i-V f i)^2 ≤ (1/2:ℝ)^2 := by
+    rw [← sq_abs]
+    apply pow_le_pow_left₀ (abs_nonneg _)
+    have low (p) (hp : p ∈ T) : (g (V p i):ℝ) ≤ 2*(V p i+L) :=
+      Nat.floor_le (by linarith [(abs_le.mp (coord p (sub hp) i)).1])
+    have high (p) : 2*(V p i+L) < (g (V p i):ℝ)+1 := Nat.lt_floor_add_one _
+    have lo := low e he
+    have hi := high e
+    rw [same] at lo hi
+    apply abs_le.mpr
+    constructor <;> linarith only [lo,hi,low f hf,high f]
+  have sqSm : dist (V e) (V f)^2 < 1^2 := by
+    rw [sqdist]
+    linarith only [sm 0 (congrArg Prod.fst (eq e he f hf)),sm 1 (congrArg Prod.snd (eq e he f hf))]
+  exact (sq_lt_sq₀ dist_nonneg zero_le_one).mp sqSm
+
+/-- Uniform rarity of a fixed range of short translations and of circles
+implies rarity of the entire short-edge graph, counting ordered edges. -/
+theorem short_edges (L m : ℕ) (pm : 1 ≤ m) :
+    ∃ C : ℕ, 1 ≤ C ∧ ∀ P : Finset ℝ², DistancesSeparated P →
+      (∀ v : ℝ², v ≠ 0 → dist v 0 ≤ L → ∀ U ⊆ P,
+        (∀ p ∈ U, p+v ∈ P) → C*U.card < P.card) →
+      (∀ U ⊆ P, ∀ o : ℝ², ∀ R : ℝ, 0 < R →
+        (∀ p ∈ U, dist p o=R) → C*U.card < P.card) →
+      m*(P.offDiag.filter (fun e => dist e.1 e.2 ≤ L)).card < P.card := by
+  classical
+  let C := 2*m*(4*L+1)^2
+  refine ⟨C,show 0 < C by unfold C; positivity,?_⟩
+  intro P sep trans circ
+  let S := P.offDiag.filter (fun e => dist e.1 e.2 ≤ L)
+  have len (e) (he : e ∈ S) : dist e.1 e.2 ≤ L := (mem_filter.mp he).2
+  obtain ⟨T,sub,many,small⟩ := spread_bins S len
+  have h := spread_bin sep (sub.trans (filter_subset _ _))
+    (fun e he => len e (sub he)) small trans circ
+  have bound : 2*(m*S.card) < 2*P.card := calc
+    _ = 2*m*S.card := (mul_assoc _ _ _).symm
+    _ ≤ 2*m*((4*L+1)^2*T.card) := Nat.mul_le_mul_left _ many
+    _ = C*T.card := (mul_assoc _ _ _).symm
+    _ < _ := h
+  exact lt_of_mul_lt_mul_left' bound
+
+/-- After deleting less than a 1/m fraction of the points, every
+remaining point is farther than L from every other original point. -/
+theorem spread (L m : ℕ) (pm : 1 ≤ m) :
+    ∃ C : ℕ, 1 ≤ C ∧ ∀ P : Finset ℝ², DistancesSeparated P →
+      (∀ v : ℝ², v ≠ 0 → dist v 0 ≤ L → ∀ U ⊆ P,
+        (∀ p ∈ U, p+v ∈ P) → C*U.card < P.card) →
+      (∀ U ⊆ P, ∀ o : ℝ², ∀ R : ℝ, 0 < R →
+        (∀ p ∈ U, dist p o=R) → C*U.card < P.card) →
+      ∃ A ⊆ P, m*(P.card-A.card) < P.card ∧
+        ∀ p ∈ A, ∀ q ∈ P, p ≠ q → L < dist p q := by
+  classical
+  obtain ⟨C,pc,h⟩ := short_edges L m pm
+  refine ⟨C,pc,?_⟩
+  intro P sep trans circ
+  let E := P.offDiag.filter (fun e => dist e.1 e.2 ≤ L)
+  have sub : E.image Prod.fst ⊆ P := by
+    intro x hx
+    obtain ⟨e,he,rfl⟩ := mem_image.mp hx
+    exact (mem_offDiag.mp (mem_filter.mp he).1).1
+  refine ⟨P \ E.image Prod.fst,sdiff_subset,?_,?_⟩
+  · apply lt_of_le_of_lt _ (h P sep trans circ)
+    apply Nat.mul_le_mul_left
+    rw [card_sdiff_of_subset sub,Nat.sub_sub_self (card_le_card sub)]
+    exact card_image_le
+  intro p hp q hq ne
+  by_contra! le
+  exact (mem_sdiff.mp hp).2 (mem_image.mpr ⟨(p,q),mem_filter.mpr
+    ⟨mem_offDiag.mpr ⟨(mem_sdiff.mp hp).1,hq,ne⟩,le⟩,rfl⟩)
+
+end E100Spread
+namespace E100Spread
+
+/-- Many short ordered edges in a counterexample imply a bounded
+translation with positive density of starts, uniformly in the set. -/
+theorem short_rich (L m : ℕ) (pm : 1 ≤ m) :
+    ∃ H : ℕ, 1 ≤ H ∧ ∀ᶠ n : ℕ in Filter.atTop,
+      ∀ P : Finset ℝ², P.card=n → DistancesSeparated P →
+      diam (P:Set ℝ²) < (n:ℝ)-1 →
+      n ≤ m*(P.offDiag.filter (fun e => dist e.1 e.2 ≤ L)).card →
+      ∃ v : ℝ², v ≠ 0 ∧ dist v 0 < H ∧ ∃ S ⊆ P,
+        n ≤ H*S.card ∧ (∀ p ∈ S, p+v ∈ P) := by
+  obtain ⟨C,pc,h⟩ := short_edges L m pm
+  refine ⟨L+C,by omega,?_⟩
+  filter_upwards [Filter.eventually_ge_atTop (10^6000:ℕ),
+    Filter.eventually_ge_atTop (C^50)] with n huge large
+  intro P eq sep bad many
+  subst n
+  by_contra! no
+  apply not_lt_of_ge many
+  apply h P sep
+  · intro v nv len U sub hit
+    have l : dist v 0 < ((L+C:ℕ):ℝ) := len.trans_lt (by exact_mod_cast (show L < L+C by omega))
+    by_contra! big
+    obtain ⟨p,hp,miss⟩ := no v nv l U sub (big.trans (Nat.mul_le_mul_right _ (Nat.le_add_left _ _)))
+    exact miss (hit _ hp)
+  intro U sub o R _ circ
+  have c := E100Mass.circle_power sep huge bad sub circ
+  by_contra! big
+  have b := Nat.pow_le_pow_left big 50
+  rw [mul_pow] at b
+  have v := Nat.mul_le_mul_right (U.card^50) large
+  have w := Nat.mul_lt_mul_of_pos_left c (show 0 < P.card from (by
+    exact (show 0 < (10:ℕ)^6000 by positivity).trans_le huge))
+  apply (not_lt_of_ge (b.trans v))
+  simpa only [←pow_succ'] using w
+
+end E100Spread
+
+
 /-- Sparse spectrum, with a segment shorter than two. -/
 def H1 : Prop :=
   ∃ c : ℕ, 1 ≤ c ∧ ∀ᶠ n in Filter.atTop, ∀ P : Finset ℝ², P.card = n → DistancesSeparated P →
