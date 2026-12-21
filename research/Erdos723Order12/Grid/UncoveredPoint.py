@@ -35,8 +35,8 @@ def key(w,flag):
     return min(choices)
 
 
-def verify():
-    data=json.loads((HERE/'uncovered-point-rational.json').read_text())
+def verify(filename='uncovered-point-rational.json'):
+    data=json.loads((HERE/filename).read_text())
     den=int(data['denominator'])
     complete={tuple(c):int(v) for c,v in data['complete']}
     words={tuple(c):int(v) for c,v in data['words']}
@@ -98,4 +98,4 @@ def verify():
 
 
 if __name__=='__main__':
-    verify()
+    verify(sys.argv[1] if len(sys.argv)>1 else 'uncovered-point-rational.json')

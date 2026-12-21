@@ -38,3 +38,27 @@ For a verified finite-net control, Brendan McKay's five mutually orthogonal Lati
     python3 NetRelations.py
 
 The rank and lifting arguments in this file are mathematical proofs with the finite tables independently reproducible. Their complete geometric implications have not been kernel-checked in Lean.
+
+## Six relations on the same 144 rows
+
+Take McKay's seven-net as a finite test array. A six-dimensional subgroup of its binary relations labels each symbol in each direction by six bits. The 144 actual labeled rows have label sum zero. In a direction merge the symbols with identical labels. The Boolean closure allows *all* binary functions of the six-bit label in each direction and tests which sums are constant on the rows, modulo trivial constant functions. Independent elimination finds the entire closure has dimension six in both examples below. In particular, nonlinear functions of the labels do not produce any extra short binary relation here.
+
+Each label character gives a sign function X_j on the affine rows. Its ternary lift has the sum of that character over the twelve symbols at infinity point j, and zero at all other infinity points. Every projective line in an additional direction would meet the twelve symbols exactly once; hence every linear combination of the lifts has constant syndrome in any completion. For a single binary relation, test the affine constant and all seven sign functions, i.e. all 3^8 coefficient tuples. In both examples all nonzero words below weight 40 in these individual scans are sums of two parallel-direction projective line indicators, up to overall sign.
+
+For the simultaneous test use every ternary function of every six-bit label in each of the seven directions. This equals the span of all the characters together by Fourier inversion in characteristic three (64 is invertible). The block indicator for a label has its symbol multiplicity as the infinity coefficient. All the checks below use exactly these 157 coordinates.
+
+| Test | First assignment | Second assignment |
+|---|---:|---:|
+| Distinct labels in the seven directions | 6,10,9,9,12,11,6 | 7,11,9,10,12,10,12 |
+| Nonzero binary relations using six directions | 13 | 9 |
+| Nonzero binary relations using seven directions | 50 | 54 |
+| Dimension of the joint ternary span | 57 | 65 |
+| Short nonsparse word found in that span | (12,25), on four directions | Open |
+
+For an explicit word in the first assignment take S to be the 36 affine rows with coordinate 0 in {1,2,6,8,9,10}, coordinate 5 odd and coordinate 6 even, using zero-based numbering. Negate its indicator, then add the two projective lines at symbols 9 and 10 of direction 0. The resulting y has twelve positives and 25 negatives. Its positives consist of six points on each of those two parallel affine lines and cannot be collinear. Every sparse word of that composition would have all twelve minority points on a line. The verifier finds y in the joint span of directions 0,4,5,6 and outside the span of every three directions. It also checks none of the 705 original short words constructed from nontrivial full-symbol relations on three or four directions lies in the first joint span. In this example a joint ternary constraint discovers a short nonsparse word after every individual binary relation passed.
+
+In the second assignment *every* ternary sign combination from each of the 63 individual relations again passes. The joint ternary span contains no word of weight below 40 obtained from any of the 705 original words by adding at most three signed lines chosen among the 84 affine-class projective lines and the line at infinity. The check groups exact residues modulo the joint span and tests the remaining candidate weights directly. Opposite global signs have the same membership. This excludes a way of finding a short word; the minimum nonsparse weight of this rank-65 ternary span remains open. Both assignments use the same underlying seven-net, whose full, unmerged directions already contain short binary relations. Neither supplies a complete plane or a witness to H.
+
+    python3 NetOverlay.py
+
+The saved six-generator lists, projections, actual-coordinate membership checks and signed-line enumeration require only standard Python. [Exact labeled calculations](NetOverlay.py)

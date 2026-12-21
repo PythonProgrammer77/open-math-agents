@@ -133,10 +133,16 @@
       "fourDivisibleLift",
       "fourDivisibleSpectrum",
       "fourDivisibleSizes",
-      "maskFortyEightTwelve"
+      "maskFortyEightTwelve",
+      "triSecantAlternative",
+      "fiveHoleBudget (finite budgets only)"
     ],
     "critical_count_under_H": "314472 * 2^(157-rank_2(N)) on even input sets",
-    "status": "no conflicting universal count known"
+    "status": "no conflicting universal count known",
+    "nonstandard_implies_at_least_this_many_points_covered": 152,
+    "possible_holes_only_for": "88 lines and three degree-twelve points",
+    "uncovered_point_mask88_witness": "uncovered-point-mask88.json",
+    "rooted_sixteen_line_minimum": 43
   },
   "marked_uncovered_point": {
     "rational_solution": "uncovered-point-rational.json",
@@ -154,6 +160,21 @@
     "minimum_number_seven_directions": 6,
     "four_direction_implies_nonsparse_weight_at_most": 37,
     "balanced_five_direction_linear_lift_minimum": 54,
-    "seven_to_four_forcing": "open; abstract Vandermonde subspaces satisfy all dimension tests even with any six independent"
+    "seven_to_four_forcing": "open; abstract Vandermonde subspaces satisfy all dimension tests even with any six independent",
+    "simultaneous_seven_net": {
+      "data": "NetOverlay.py",
+      "boolean_closure_dimensions": [
+        6,
+        6
+      ],
+      "joint_ternary_dimensions": [
+        57,
+        65
+      ],
+      "first": "explicit weight 37 using four coarsened directions; no three suffice",
+      "second": "no nonzero-syndrome or kernel word of weight below 40 from the 705 short sources translated by at most three signed lines of the seven-net and its infinity line",
+      "second_full_short_classification": "open",
+      "full_unmerged_seven_net": "contains short relations; not an example of H"
+    }
   }
 }
