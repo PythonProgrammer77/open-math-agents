@@ -116,5 +116,44 @@
     "under_H_old_packing_pair_assignment": "excluded by five composition rows and by ternary Gram ranks 157,156,156",
     "under_H_packing_spectrum": "survives all four signed two-mark neighbor projections and actual-line Gram congruences modulo nine for a designated pair of intersecting lines; incidence-pair-mod9.json",
     "lean": "commonPointGrams follows from the order-12 axioms; independent kernel replay"
+  },
+  "four_divisible_sets": {
+    "unconditional_sizes": [
+      0,
+      40,
+      48,
+      56,
+      88,
+      96,
+      104,
+      144
+    ],
+    "under_H_exact_total": 314472,
+    "kernel_checked": [
+      "fourDivisibleLift",
+      "fourDivisibleSpectrum",
+      "fourDivisibleSizes",
+      "maskFortyEightTwelve"
+    ],
+    "critical_count_under_H": "314472 * 2^(157-rank_2(N)) on even input sets",
+    "status": "no conflicting universal count known"
+  },
+  "marked_uncovered_point": {
+    "rational_solution": "uncovered-point-rational.json",
+    "all_complete_Fourier": true,
+    "inequality_count": 2053,
+    "positive_word_classes": 15,
+    "positive_flag_orbits": 116,
+    "integral_or_labeled_realization": "open",
+    "combined_projective_coverage_lower_bound": 220
+  },
+  "binary_net_relations": {
+    "full_projective_binary_rank_upper": 78,
+    "binary_rank_lower_under_H": 54,
+    "four_net_rank_under_H": 45,
+    "minimum_number_seven_directions": 6,
+    "four_direction_implies_nonsparse_weight_at_most": 37,
+    "balanced_five_direction_linear_lift_minimum": 54,
+    "seven_to_four_forcing": "open; abstract Vandermonde subspaces satisfy all dimension tests even with any six independent"
   }
 }

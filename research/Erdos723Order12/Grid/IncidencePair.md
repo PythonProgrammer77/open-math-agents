@@ -51,3 +51,13 @@ Thus N K Nᵀ vanishes modulo nine for *every* hypothetical plane consistent wit
     python3 IncidencePairGram.py --build
 
 The Gram verifier uses python-flint. The weighted verifier uses the Python standard library. The plane existence question and the universal forcing argument for the 13-point configuration are open here.
+
+## Coverage at an arbitrary point
+
+The common value of the nonnegative point total after (2) has an unconditional lower bound. Let c_k be the positive coefficients of the global forcing identity sum_F c_k−2 sum_E c_k=1722147958960 from the earlier moment certificate. Since k≥8 for F, the minimum of (3k+1)k h(k)/c_k over k=8,...,13 is 15600/187. Averaging over all 157 points gives a lower bound of 15556171488000/17 for the point total. A single term contributes at most 4174925040 (the kernel range starts at k=6). Thus each point is on at least 220 distinct projective nonsparse words from F or E. A point O missed by F would make the entire signed vector sum_F k h(k) f zero, by putting v=O in (2). This also makes the scalar sum_F k h(k)(a−b) zero.
+
+A rational solution survives with O missed by all of F. It satisfies the full complete Fourier transform, the 2053 signed transfer and capacity inequalities, the global forcing and point equations and the scalar signed sum above. In each marked composition it satisfies both the ordinary and the pointed incidence moments. Flags (O on or off the line, i positives, j negatives) have common counts throughout the order-three translation and sign-reversal orbit. There are 15 positive marked-word populations and 116 positive flag orbits. The shared denominator is 3626959030140843382758544744. A floating-point run had reported infeasibility before an exact rational solver produced this witness. The populations are fractional and do not assign the remaining 156 point labels. The rational witness and the separate integer pair witness above solve different systems.
+
+    PYTHONPATH=/path/to/python-flint python3 UncoveredPoint.py
+
+The verifier reconstructs all flag orbits and equations directly from the saved counts. The independent pruning script tests exact pencil reachability and checks integer separating inequalities found numerically. [Rational witness](uncovered-point-rational.json) · [Exact verifier](UncoveredPoint.py) · [Pencil pruning](CenterFlagPruning.py)
