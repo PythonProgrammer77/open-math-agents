@@ -1,0 +1,17 @@
+Lean (version 4.33.1, x86_64-unknown-linux-gnu, commit 819816b2e0a3bf405af45ae5c7af2491d8f5bee6, Release)
+TraceLaw.gap.{u_1} {ι : Type u_1} [Fintype ι] (w t : ι → ℝ) (a : ℝ) (hw : ∀ (i : ι), 0 ≤ w i) (ht : ∀ (i : ι), 0 ≤ t i)
+  {x y : ℝ} (hx : 0 ≤ x) (hy : 0 ≤ y) : a * |x - y| ≤ |TraceLaw.law w t a x - TraceLaw.law w t a y|
+'TraceLaw.gap' depends on axioms: [propext, Classical.choice, Quot.sound]
+TraceLaw.root.{u_1} {ι : Type u_1} [Fintype ι] (w t : ι → ℝ) (a : ℝ) (hw : ∀ (i : ι), 0 ≤ w i) (ht : ∀ (i : ι), 0 ≤ t i)
+  (ha : 0 < a) {ρ : ℝ} (hr : 0 < ρ) : ∃! x, 0 ≤ x ∧ TraceLaw.law w t a x = ρ
+'TraceLaw.root' depends on axioms: [propext, Classical.choice, Quot.sound]
+TraceLaw.error_bound.{u_1} {ι : Type u_1} [Fintype ι] (w t : ι → ℝ) (a : ℝ) (hw : ∀ (i : ι), 0 ≤ w i)
+  (ht : ∀ (i : ι), 0 ≤ t i) {x s : ℝ} (hx : 0 ≤ x) (hs : 0 ≤ s) (Y : ι → ℝ) (hy : ∀ (i : ι), 0 ≤ Y i)
+  (eq : TraceLaw.law w t a s = a * x + ∑ i, w i * TraceLaw.r (t i) (Y i)) : a * |x - s| ≤ ∑ i, w i * |x - Y i|
+'TraceLaw.error_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+TraceLaw.convergence (a : ℝ) (ha : 0 < a) (s e : ℕ → ℝ) (q : ℝ) (bound : ∀ (n : ℕ), a * |s n - q| ≤ |e n|)
+  (he : Filter.Tendsto e Filter.atTop (nhds 0)) : Filter.Tendsto s Filter.atTop (nhds q)
+'TraceLaw.convergence' depends on axioms: [propext, Classical.choice, Quot.sound]
+TraceLaw.two_laws :
+  1 / 2 + TraceLaw.r 1 1 = 1 ∧ 1 / 2 + 1 / 4 * TraceLaw.r (1 / 2) 1 + 3 / 4 * TraceLaw.r (3 / 2) 1 = 29 / 30
+'TraceLaw.two_laws' depends on axioms: [propext, Classical.choice, Quot.sound]

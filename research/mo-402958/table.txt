@@ -1,0 +1,9 @@
+16 first eigenvalue 1.0 root 1.0 sample mean 1.02947922
+16 first eigenvalue 0.5 root 1.04589974 sample mean 1.0597021
+32 first eigenvalue 1.0 root 1.0 sample mean 1.00444541
+32 first eigenvalue 0.5 root 1.04589974 sample mean 1.04966113
+64 first eigenvalue 1.0 root 1.0 sample mean 0.99853851
+64 first eigenvalue 0.5 root 1.04589974 sample mean 1.0498115
+128 first eigenvalue 1.0 root 1.0 sample mean 1.00052826
+128 first eigenvalue 0.5 root 1.04589974 sample mean 1.04715016
+96 matrix checks passed

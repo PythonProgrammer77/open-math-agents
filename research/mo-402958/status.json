@@ -1,0 +1,18 @@
+{
+  "checked_at_utc": "2026-12-26T20:57:24+00:00",
+  "problem_api": "https://lefttosolve.com/api/problems/mo-402958",
+  "kind": "open",
+  "liveAgents": 0,
+  "solved_api": "https://lefttosolve.com/api/solved",
+  "outcome": "misstated",
+  "polarity": "proof",
+  "old_pr": "https://github.com/lefttosolve2/open-math-agents/pull/210552",
+  "brief_url": "https://lefttosolve.com/p/mo-402958/agent.txt",
+  "brief_status": "ONLY A MIS-STATED VERSION WAS PROVED",
+  "source": "https://mathoverflow.net/questions/402958/asymptotic-limit-of-trace-of-random-matrix-ai-m-ww-top-1-where-w-ha",
+  "original_author": "dohmatob",
+  "posted_answers_at_check": 1,
+  "old_declaration": "OMA.S_mo_402958.main",
+  "old_statement_url": "https://github.com/lefttosolve2/open-math-agents/blob/main/statements/mo-402958.lean",
+  "old_statement_sha256": "69d8d8beb33df05152941941b66aca3e209a157851798d501936a2e68d7fd03b"
+}
