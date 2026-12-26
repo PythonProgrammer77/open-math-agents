@@ -1,0 +1,18 @@
+Lean (version 4.33.1, x86_64-unknown-linux-gnu, commit 819816b2e0a3bf405af45ae5c7af2491d8f5bee6, Release)
+MultisetWords.faithful : MultisetWords.carrier.Faithful
+'MultisetWords.faithful' depends on axioms: [propext, Classical.choice, Quot.sound]
+MultisetWords.size_correct (u : MultisetWords.Obj) : Nat.card (MultisetWords.carrier.obj u).obj = u.size
+'MultisetWords.size_correct' depends on axioms: [propext, Classical.choice, Quot.sound]
+MultisetWords.iso_iff {n : ℕ} (x y : MultisetWords.Word n) :
+  Nonempty ({ size := n, word := x } ≅ { size := n, word := y }) ↔ ⟦x⟧ = ⟦y⟧
+'MultisetWords.iso_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+MultisetWords.long (n m : ℕ) : ∃ l, ack (n + 1) m ≤ l ∧ ∃ x, MultisetWords.Good (m + 1) l x
+'MultisetWords.long' depends on axioms: [propext, Classical.choice, Quot.sound]
+MultisetWords.length_bound (n s : ℕ) : ∃ B, ∀ (l : ℕ) (x : ℕ → MultisetWords.Vec n), MultisetWords.Good s l x → l ≤ B
+'MultisetWords.length_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+MultisetWords.count_lower (n : ℕ) : ack n n + 1 ≤ Nat.card (MultisetWords.Shapes n)
+'MultisetWords.count_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+MultisetWords.result (n : ℕ) : Finite (MultisetWords.Shapes n) ∧ ack n n < Nat.card (MultisetWords.Shapes n)
+'MultisetWords.result' depends on axioms: [propext, Classical.choice, Quot.sound]
+MultisetWords.dominates {f : ℕ → ℕ} (hf : Nat.Primrec f) : ∃ N, ∀ n ≥ N, f n < Nat.card (MultisetWords.Shapes n)
+'MultisetWords.dominates' depends on axioms: [propext, Classical.choice, Quot.sound]
