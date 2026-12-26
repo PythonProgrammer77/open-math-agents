@@ -1,0 +1,19 @@
+Lean (version 4.33.1, x86_64-unknown-linux-gnu, commit 819816b2e0a3bf405af45ae5c7af2491d8f5bee6, Release)
+def AnimalRows.Rule : ℕ → (ℕ → ℕ → ℕ) → Prop :=
+fun d L =>
+  (∀ (j : ℕ), L j j = 1) ∧ ∀ (n j : ℕ), L (n + j + 1) j = ∑ p ∈ Finset.range (n + 1), (j + p + d).choose (p + 1) * L n p
+@[reducible] def AnimalRows.HeapRecord : ℕ → Type :=
+fun N => (c : Composition N) × AnimalRows.Record c.blocks
+@[reducible] def AnimalRows.Shuffle : ℕ → ℕ → Type :=
+fun r s => { A // A.card = s }
+AnimalRows.entries {L : ℕ → ℕ → ℕ} {d : ℕ} (h : AnimalRows.Rule d L) (m j : ℕ) :
+  L (m + j) j = ∑ c, AnimalRows.chain d (j + 1) c.blocks
+AnimalRows.closed_sum {L : ℕ → ℕ → ℕ} {d : ℕ} (h : AnimalRows.Rule d L) (n : ℕ) :
+  ∑ j ∈ Finset.range (n + 1), L n j = ∑ c, AnimalRows.weight d c.blocks
+AnimalRows.heap_count (N : ℕ) : Nat.card (AnimalRows.HeapRecord N) = ∑ c, AnimalRows.weight 2 c.blocks
+AnimalRows.second_triangle {L : ℕ → ℕ → ℕ} (h : AnimalRows.Rule 2 L) (n : ℕ) :
+  ∑ j ∈ Finset.range (n + 1), L n j = Nat.card (AnimalRows.HeapRecord (n + 1))
+'AnimalRows.entries' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AnimalRows.closed_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AnimalRows.heap_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AnimalRows.second_triangle' depends on axioms: [propext, Classical.choice, Quot.sound]
