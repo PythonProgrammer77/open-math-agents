@@ -1,0 +1,32 @@
+Lean (version 4.33.1, x86_64-unknown-linux-gnu, commit 819816b2e0a3bf405af45ae5c7af2491d8f5bee6, Release)
+def Heron.W : ℚ → ℕ → ℕ → ℕ → ℚ :=
+fun a q l j => (a + 2 * ↑j) / a * Heron.base a q j * Heron.ratio a l j
+def Heron.series : ℚ → ℕ → ℕ → ℚ :=
+fun a q l => ∑ j ∈ Finset.range (l + 1), Heron.W a q l j
+Heron.telescope {a : ℚ} (ha : Heron.Regular a) (q l : ℕ) :
+  Heron.series a q l = ∏ j ∈ Finset.range l, (a + ↑j + 1) / (a + ↑q + (↑j + 1))
+Heron.summation (q l : ℕ) :
+  have A := -2 * ↑q - 1 / 2;
+  Heron.series A q l = ∏ j ∈ Finset.range l, (A + ↑j + 1) / (A + ↑q + (↑j + 1))
+Heron.four {R : Type} [CommRing R] (a b r s : R) :
+  Heron.D (a + (r + s) ^ 2) (b + a * (r + s) ^ 2) * Heron.D (a + (r - s) ^ 2) (b + a * (r - s) ^ 2) =
+    Heron.P4 (a + r ^ 2 + s ^ 2) (b + a * (r ^ 2 + s ^ 2) + r ^ 2 * s ^ 2) (b * r ^ 2 * s ^ 2)
+Heron.five {R : Type} [CommRing R] (a b c r s : R) :
+  Heron.P4 (a + (r + s) ^ 2) (b + a * (r + s) ^ 2) (c * (r + s) ^ 2) *
+      Heron.P4 (a + (r - s) ^ 2) (b + a * (r - s) ^ 2) (c * (r - s) ^ 2) =
+    Heron.P5 (a + r ^ 2 + s ^ 2) (b + a * (r ^ 2 + s ^ 2) + r ^ 2 * s ^ 2) (c + b * (r ^ 2 + s ^ 2) + a * r ^ 2 * s ^ 2)
+      (c * (r ^ 2 + s ^ 2) + b * r ^ 2 * s ^ 2) (c * r ^ 2 * s ^ 2)
+Heron.differential {R : Type} [CommRing R] (u v w z b p q h i j : R) :
+  have S := u + v + w + z;
+  have E := u * v + u * w + u * z + v * w + v * z + w * z;
+  have Y := u * v * w * z;
+  have L := fun x t =>
+    x * (2 * p + (4 * x - 2 * S) ^ 2 * h + 2 * (4 * x - 2 * S) * t * i + t ^ 2 * j) + b * ((4 * x - 2 * S) * p + t * q);
+  L u (v * w * z) - L v (u * w * z) =
+    (u - v) * (4 * Heron.D S E * h + 8 * Y * i + (2 + 4 * b) * p + w * z * (16 * h - Y * j - b * q))
+'Heron.telescope' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Heron.summation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Heron.three' depends on axioms: [propext, Quot.sound]
+'Heron.four' depends on axioms: [propext, Quot.sound]
+'Heron.five' depends on axioms: [propext, Quot.sound]
+'Heron.differential' depends on axioms: [propext, Quot.sound]

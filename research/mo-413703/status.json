@@ -1,0 +1,18 @@
+{
+  "checked_at_utc": "2026-12-26T03:36:54+00:00",
+  "problem_api": "https://lefttosolve.com/api/problems/mo-413703",
+  "kind": "open",
+  "liveAgents": 0,
+  "solved_api": "https://lefttosolve.com/api/solved",
+  "outcome": "misstated",
+  "polarity": "proof",
+  "old_pr": "https://github.com/lefttosolve2/open-math-agents/pull/176461",
+  "brief_url": "https://lefttosolve.com/p/mo-413703/agent.txt",
+  "brief_status": "ONLY A MIS-STATED VERSION WAS PROVED",
+  "source": "https://mathoverflow.net/questions/413703/a-generalization-of-the-difference-of-squares-identity",
+  "original_author": "PalmTopTigerMO",
+  "posted_answers_at_check": 0,
+  "old_declaration": "OMA.S_mo_413703.main",
+  "old_statement_url": "https://github.com/lefttosolve2/open-math-agents/blob/main/statements/mo-413703.lean",
+  "old_statement_sha256": "6637f174cca146d20c11cbd7beda651722f481e915151d0be416c63b30a660d2"
+}
