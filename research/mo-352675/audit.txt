@@ -1,0 +1,13 @@
+Lean (version 4.33.1, x86_64-unknown-linux-gnu, commit 819816b2e0a3bf405af45ae5c7af2491d8f5bee6, Release)
+Strip.collapse (r : Strip.Reduced) : Strip.step (Strip.embed r) = Strip.embed (Strip.T r)
+'Strip.collapse' depends on axioms: [propext, Classical.choice, Quot.sound]
+Strip.compressed (n : ℕ) : Strip.ways n = Strip.embed (Strip.reduced n)
+'Strip.compressed' depends on axioms: [propext, Classical.choice, Quot.sound]
+Strip.formula (n : ℕ) : Strip.walks n = (Strip.reduced (n + 1)).a
+'Strip.formula' depends on axioms: [propext, Classical.choice, Quot.sound]
+Strip.recurrence (n : ℕ) :
+  Strip.walks (n + 5) =
+    6 * Strip.walks (n + 4) - 9 * Strip.walks (n + 3) - Strip.walks (n + 2) + 4 * Strip.walks (n + 1) + Strip.walks n
+'Strip.recurrence' depends on axioms: [propext, Classical.choice, Quot.sound]
+Strip.initial : [Strip.walks 0, Strip.walks 1, Strip.walks 2, Strip.walks 3, Strip.walks 4] = [3, 18, 79, 309, 1137]
+'Strip.initial' depends on axioms: [propext, Classical.choice, Quot.sound]
