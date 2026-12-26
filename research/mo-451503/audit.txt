@@ -1,0 +1,9 @@
+Lean (version 4.33.1, x86_64-unknown-linux-gnu, commit 819816b2e0a3bf405af45ae5c7af2491d8f5bee6, Release)
+TailIntegral.majorant {b : ℝ} (hb : 0 < b) (h1 : b ≤ 1) (φ : ℝ → ℂ) (hφ : ∀ (t : ℝ), ‖φ t‖ ^ 2 * (1 + b * t ^ 2) ≤ 1)
+  (v : ℝ) {n : ℕ} (hn : 2 ≤ n) : ‖φ (v / √↑n) ^ n‖ ≤ 3 / b * (1 + v ^ 2)⁻¹
+'TailIntegral.majorant' depends on axioms: [propext, Classical.choice, Quot.sound]
+TailIntegral.limit {l b d : ℝ} (hl : 0 < l) (hb : 0 < b) (h1 : b ≤ 1) (φ : ℝ → ℂ) (hc : Continuous φ)
+  (hφ : ∀ (t : ℝ), ‖φ t‖ ^ 2 * (1 + b * t ^ 2) ≤ 1)
+  (hlocal : ∀ (v : ℝ), Filter.Tendsto (fun n => φ (v / √↑n) ^ n) Filter.atTop (nhds ↑(Real.exp (-d * v ^ 2)))) :
+  Filter.Tendsto (fun n => ∫ (v : ℝ), TailIntegral.kernel φ l n v) Filter.atTop (nhds (√(Real.pi / d) / l))
+'TailIntegral.limit' depends on axioms: [propext, Classical.choice, Quot.sound]
