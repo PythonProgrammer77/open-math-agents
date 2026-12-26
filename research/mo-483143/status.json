@@ -1,0 +1,18 @@
+{
+  "checked_at_utc": "2026-12-26T10:46:41+00:00",
+  "problem_api": "https://lefttosolve.com/api/problems/mo-483143",
+  "kind": "open",
+  "liveAgents": 0,
+  "solved_api": "https://lefttosolve.com/api/solved",
+  "outcome": "misstated",
+  "polarity": "proof",
+  "old_pr": "https://github.com/lefttosolve2/open-math-agents/pull/98222",
+  "brief_url": "https://lefttosolve.com/p/mo-483143/agent.txt",
+  "brief_status": "ONLY A MIS-STATED VERSION WAS PROVED",
+  "source": "https://mathoverflow.net/questions/483143/combinatorial-probabilistic-interpretation-of-a-quantity-of-union-closed-family",
+  "original_author": "Veronica Phan",
+  "posted_answers_at_check": 0,
+  "old_declaration": "OMA.S_mo_483143.main",
+  "old_statement_url": "https://github.com/lefttosolve2/open-math-agents/blob/main/statements/mo-483143.lean",
+  "old_statement_sha256": "93dc07f960aba27e637c81efdb90f35946460c64237b206f9a52a55320a6a714"
+}

@@ -1,0 +1,17 @@
+Lean (version 4.33.1, x86_64-unknown-linux-gnu, commit 819816b2e0a3bf405af45ae5c7af2491d8f5bee6, Release)
+def Cover.covers.{u_1} : {α : Type u_1} → [DecidableEq α] → Finset (Finset α) → Finset α → Finset (Finset (Finset α)) :=
+fun {α} [DecidableEq α] F A => {C ∈ F.powerset | C.biUnion id = A}
+def Cover.weight : (ℕ → ℝ) → ℕ → ℝ :=
+fun g k => ∑ j ∈ Finset.range (k + 1), ↑(k.choose j) * ((-1) ^ (k - j) * g j)
+Cover.exact_unions.{u_1} {α : Type u_1} [DecidableEq α] (g : ℕ → ℝ) (F : Finset (Finset α)) (A : Finset α) :
+  Cover.transform (fun S => g (Cover.below F S).card) A = ∑ C ∈ Cover.covers F A, Cover.weight g C.card
+Cover.q_cover.{u_1} {α : Type u_1} [DecidableEq α] (F : Finset (Finset α)) (A : Finset α) :
+  ∑ S ∈ A.powerset, (-1) ^ (A.card - S.card) * (↑(Cover.below F S).card * Real.logb 2 ↑(Cover.below F S).card) =
+    ∑ C ∈ Cover.covers F A, Cover.weight Cover.bits C.card
+Cover.small : Cover.weight Cover.bits 0 = 0 ∧ Cover.weight Cover.bits 1 = 0 ∧ Cover.weight Cover.bits 2 = 2
+'Cover.invert' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cover.restore' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cover.group' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cover.exact_unions' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cover.q_cover' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cover.small' depends on axioms: [propext, Classical.choice, Quot.sound]
