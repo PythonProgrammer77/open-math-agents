@@ -1,0 +1,18 @@
+{
+  "checked_at_utc": "2026-12-26T20:59:28+00:00",
+  "problem_api": "https://lefttosolve.com/api/problems/mo-186958",
+  "kind": "open",
+  "liveAgents": 0,
+  "solved_api": "https://lefttosolve.com/api/solved",
+  "outcome": "misstated",
+  "polarity": "proof",
+  "old_pr": "https://github.com/lefttosolve2/open-math-agents/pull/203188",
+  "brief_url": "https://lefttosolve.com/p/mo-186958/agent.txt",
+  "brief_status": "ONLY A MIS-STATED VERSION WAS PROVED",
+  "source": "https://mathoverflow.net/questions/186958/counting-a-modified-class-of-standard-young-tableau",
+  "original_author": "Alex R.",
+  "posted_answers_at_check": 1,
+  "old_declaration": "OMA.S_mo_186958.main",
+  "old_statement_url": "https://github.com/lefttosolve2/open-math-agents/blob/main/statements/mo-186958.lean",
+  "old_statement_sha256": "c43848a2d70f11daefb0433554e7b1116b69de81cc7d1d725226242a1ada1e60"
+}

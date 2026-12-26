@@ -1,0 +1,9 @@
+Lean (version 4.33.1, x86_64-unknown-linux-gnu, commit 819816b2e0a3bf405af45ae5c7af2491d8f5bee6, Release)
+CutTableau.expansion.{u_1, u_2, u_3} {I : Type u_1} {J : Type u_2} {R : Type u_3} [Fintype I] [DecidableEq I]
+  [Fintype J] [CommRing R] (A : I → J → R) (B : J → I → R) (P : I → J → Prop) [(i : I) → (j : J) → Decidable (P i j)] :
+  (CutTableau.cut A B P).det =
+    ∑ h, if Function.Injective h ∧ ∀ (i : I), P i (h i) then (∏ i, A i (h i)) * (CutTableau.minorRows B h).det else 0
+'CutTableau.expansion' depends on axioms: [propext, Classical.choice, Quot.sound]
+CutTableau.threshold {n : ℕ} (shape μ : Fin n → ℕ) (r : Fin n) (h : μ r ≤ shape r) :
+  shape r + (n - 1 - ↑r) ≤ μ r + (n - 1 - ↑r) ↔ μ r = shape r
+'CutTableau.threshold' depends on axioms: [propext, Classical.choice, Quot.sound]
