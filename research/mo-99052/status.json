@@ -1,0 +1,18 @@
+{
+  "checked_at_utc": "2026-12-26T10:33:56+00:00",
+  "problem_api": "https://lefttosolve.com/api/problems/mo-99052",
+  "kind": "open",
+  "liveAgents": 0,
+  "solved_api": "https://lefttosolve.com/api/solved",
+  "outcome": "misstated",
+  "polarity": "proof",
+  "old_pr": "https://github.com/lefttosolve2/open-math-agents/pull/209208",
+  "brief_url": "https://lefttosolve.com/p/mo-99052/agent.txt",
+  "brief_status": "ONLY A MIS-STATED VERSION WAS PROVED",
+  "source": "https://mathoverflow.net/questions/99052/image-under-square-morphism",
+  "original_author": "D&#246;ni",
+  "posted_answers_at_check": 0,
+  "old_declaration": "OMA.S_mo_99052.main",
+  "old_statement_url": "https://github.com/lefttosolve2/open-math-agents/blob/main/statements/mo-99052.lean",
+  "old_statement_sha256": "efadf97b7a56fbd32ca043def3ccb4a8698cb4a89833d9fe6f7745b31d99cd53"
+}

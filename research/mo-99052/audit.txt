@@ -1,0 +1,29 @@
+Lean (version 4.33.1, x86_64-unknown-linux-gnu, commit 819816b2e0a3bf405af45ae5c7af2491d8f5bee6, Release)
+def SquareImage.relations.{u_1, u_2, u_3} : {σ : Type u_1} →
+  {ι : Type u_2} →
+    {k : Type u_3} →
+      [Fintype σ] →
+        [Fintype ι] →
+          [inst : Field k] →
+            (ι → MvPolynomial σ k) →
+              Submodule (MvPolynomial σ k) (MvPolynomial σ k × (ι → Finset σ → MvPolynomial σ k)) :=
+fun {σ} {ι} {k} [Fintype σ] [Fintype ι] [Field k] f =>
+  {
+    carrier :=
+      {u | ∑ i, (∑ t, (MvPolynomial.expand 2) (u.2 i t) * SquareImage.part t) * f i = (MvPolynomial.expand 2) u.1},
+    add_mem' := ⋯, zero_mem' := ⋯, smul_mem' := ⋯ }
+SquareImage.contraction.{u_1, u_2, u_3} {σ : Type u_1} {ι : Type u_2} {k : Type u_3} [Fintype σ] [DecidableEq σ]
+  [Fintype ι] [Field k] (f : ι → MvPolynomial σ k) (g : MvPolynomial σ k) :
+  (MvPolynomial.expand 2) g ∈ Ideal.span (Set.range f) ↔ ∃ c, (g, c) ∈ SquareImage.relations f
+SquareImage.finite_relations.{u_1, u_2, u_3} {σ : Type u_1} {ι : Type u_2} {k : Type u_3} [Fintype σ] [Fintype ι]
+  [Field k] (f : ι → MvPolynomial σ k) : (SquareImage.relations f).FG
+SquareImage.image_generators.{u_1, u_2, u_3, u_4} {σ : Type u_1} {ι : Type u_2} {k : Type u_3} {K : Type u_4}
+  [Fintype σ] [DecidableEq σ] [Fintype ι] [Field k] [Field K] [Algebra k K] (f : ι → MvPolynomial σ k) (V : Set (σ → K))
+  (hV : MvPolynomial.vanishingIdeal k V = Ideal.span (Set.range f))
+  (G : Set (MvPolynomial σ k × (ι → Finset σ → MvPolynomial σ k)))
+  (hG : Submodule.span (MvPolynomial σ k) G = SquareImage.relations f) :
+  MvPolynomial.vanishingIdeal k ((fun x => x ^ 2) '' V) = Ideal.span (Prod.fst '' G)
+'SquareImage.splitPolynomial' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SquareImage.contraction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SquareImage.finite_relations' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SquareImage.image_generators' depends on axioms: [propext, Classical.choice, Quot.sound]
