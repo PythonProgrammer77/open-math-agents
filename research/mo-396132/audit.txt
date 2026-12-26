@@ -1,0 +1,17 @@
+Lean (version 4.33.1, x86_64-unknown-linux-gnu, commit 819816b2e0a3bf405af45ae5c7af2491d8f5bee6, Release)
+def Reciprocal.Solves : ℕ → (ℕ → ℤ) → (ℕ → ℤ) → Prop :=
+fun n a c => ∀ j ≤ n, ∑ i ∈ Finset.range (n + 1 - j), c i * c (i + j) = a j
+def Reciprocal.solutions : (n : ℕ) → (ℕ → ℤ) → Finset (Fin (n + 1) → ℤ) :=
+fun n a =>
+  {c ∈ Fintype.piFinset fun x => interval (radius a) |
+    ∀ (j : Fin (n + 1)), ∑ i ∈ Finset.range (n + 1 - ↑j), pad c i * pad c (i + ↑j) = a ↑j}
+Reciprocal.split.{u_1} {α : Type u_1} [LinearOrder α] (rev : α → α) (hr : Function.Involutive rev) (m : α → ℕ) :
+  (∃ e, ∀ (i : α), m i = e i + e (rev i)) ↔ (∀ (i : α), m (rev i) = m i) ∧ ∀ (i : α), rev i = i → Even (m i)
+Reciprocal.criterion (n : ℕ) (a : ℕ → ℤ) : (∃ c, Solves n a c) ↔ (solutions n a).Nonempty
+'Reciprocal.norm_identity' depends on axioms: [propext]
+'Reciprocal.split' depends on axioms: [propext, Quot.sound]
+'Reciprocal.bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Reciprocal.exact_list' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Reciprocal.criterion' depends on axioms: [propext, Classical.choice, Quot.sound]
+0
+4

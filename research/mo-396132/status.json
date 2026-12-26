@@ -1,0 +1,18 @@
+{
+  "checked_at_utc": "2026-12-26T19:52:41+00:00",
+  "problem_api": "https://lefttosolve.com/api/problems/mo-396132",
+  "kind": "open",
+  "liveAgents": 0,
+  "solved_api": "https://lefttosolve.com/api/solved",
+  "outcome": "misstated",
+  "polarity": "proof",
+  "old_pr": "https://github.com/lefttosolve2/open-math-agents/pull/75037",
+  "brief_url": "https://lefttosolve.com/p/mo-396132/agent.txt",
+  "brief_status": "ONLY A MIS-STATED VERSION WAS PROVED",
+  "source": "https://mathoverflow.net/questions/396132/laurent-polynomials-of-the-form-px-cdot-px-1",
+  "original_author": "Adam",
+  "posted_answers_at_check": 0,
+  "old_declaration": "OMA.S_mo_396132.main",
+  "old_statement_url": "https://github.com/lefttosolve2/open-math-agents/blob/main/statements/mo-396132.lean",
+  "old_statement_sha256": "c167614d3165748981a7b205a498e5628bf1b8d4db389cd4e6a50cd5d7844f87"
+}
