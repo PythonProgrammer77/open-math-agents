@@ -1,0 +1,9 @@
+n=2: 1 even dimensions passed
+n=3: 4 even dimensions passed
+n=4: 7 even dimensions passed
+n=5: 12 even dimensions passed
+n=6: 17 even dimensions passed
+n=7: 24 even dimensions passed
+n=8: 31 even dimensions passed
+n=9: 40 even dimensions passed
+All original determinants are nonzero and agree with the augmented ones.

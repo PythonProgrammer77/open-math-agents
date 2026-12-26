@@ -1,0 +1,13 @@
+MO128108.grassmannian {N : Type} [Fintype N] [DecidableEq N] [Nonempty N] {q : ℕ} (E : Submodule ℂ (MO128108.Mat N))
+  (hE : ∀ Y ∈ E, Matrix.trace Y = 0) (b : Module.Basis (Fin (2 * q)) ℂ ↥E) :
+  (MO128108.blocks (⇑E.subtype ∘ ⇑b)).det = 0 ↔ MO128108.pairedPlane E ⊓ (MO128108.flipLinear N).graph ≠ ⊥
+'MO128108.grassmannian' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MO128108.det_zero_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MO128108.kernelEquiv' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MO128108.corank' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MO128108.incidence_det' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MO128108.change_det' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MO128108.swapV_involutive' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MO128108.paired_dimension' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MO128108.graph_dimension' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MO128108.grassmannian_corank' depends on axioms: [propext, Classical.choice, Quot.sound]
