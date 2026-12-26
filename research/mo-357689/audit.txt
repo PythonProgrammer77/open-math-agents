@@ -1,0 +1,10 @@
+Lean (version 4.33.1, x86_64-unknown-linux-gnu, commit 819816b2e0a3bf405af45ae5c7af2491d8f5bee6, Release)
+JetPivots.exact_degree.{u_1, u_2} {K : Type u_1} {J : Type u_2} [Field K] {m : ℕ} (c : J → Fin m → K) (deg : J → ℕ)
+  (E : (Fin m → K) ≃ₗ[K] Fin m → K) (p : Fin m → J) (tri : ∀ (i j : Fin m), j < i → E (c (p j)) i = 0)
+  (nz : ∀ (i : Fin m), E (c (p i)) i ≠ 0) (low : ∀ (i : Fin m) (a : J), deg a < deg (p i) → E (c a) i = 0) (d : ℕ) :
+  JetPivots.Interpolates c deg d ↔ ∀ (i : Fin m), deg (p i) ≤ d
+'JetPivots.exact_degree' depends on axioms: [propext, Classical.choice, Quot.sound]
+JetPivots.midpoint (d : ℕ) : JetPivots.good 0 d ↔ 3 ≤ d
+'JetPivots.midpoint' depends on axioms: [propext, Classical.choice, Quot.sound]
+JetPivots.off_center (d : ℕ) : JetPivots.good 2 d ↔ 2 ≤ d
+'JetPivots.off_center' depends on axioms: [propext, Classical.choice, Quot.sound]
