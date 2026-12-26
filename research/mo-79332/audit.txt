@@ -1,0 +1,15 @@
+Lean (version 4.33.1, x86_64-unknown-linux-gnu, commit 819816b2e0a3bf405af45ae5c7af2491d8f5bee6, Release)
+def SincTest.row : (ℕ → ℂ) → ℕ → ℂ :=
+fun x m => ∑ n ∈ Finset.range (m ^ 2 + 1), ↑(Real.sinc (↑n * (↑m)⁻¹)) * x n
+def SincTest.value : (ℕ → ℂ) → ℝ → ℂ :=
+fun x h => ∑' (n : ℕ), ↑(Real.sinc (↑n * h)) * x n
+SincTest.envelope {h : ℝ} {m : ℕ} (hf : SincTest.Fits h m) (n : ℕ) : |SincTest.diff h m n| ≤ 4 * ↑m / (↑m ^ 2 + ↑n)
+SincTest.uniform {h : ℝ} {m : ℕ} (hf : SincTest.Fits h m) (l : ℕ) : ∑ n ∈ Finset.range l, SincTest.diff h m n ^ 2 ≤ 32
+SincTest.criterion {x : ℕ → ℂ} (hx : Summable fun n => ‖x n‖ ^ 2) (z : ℂ) :
+  Filter.Tendsto (SincTest.value x) (nhdsWithin 0 (Set.Ioi 0)) (nhds z) ↔
+    Filter.Tendsto (SincTest.row x) Filter.atTop (nhds z)
+'SincTest.envelope' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SincTest.uniform' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SincTest.estimate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SincTest.asymptotic' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SincTest.criterion' depends on axioms: [propext, Classical.choice, Quot.sound]
