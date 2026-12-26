@@ -1,0 +1,18 @@
+{
+  "checked_at_utc": "2026-12-26T10:40:22+00:00",
+  "problem_api": "https://lefttosolve.com/api/problems/mo-249566",
+  "kind": "open",
+  "liveAgents": 0,
+  "solved_api": "https://lefttosolve.com/api/solved",
+  "outcome": "misstated",
+  "polarity": "proof",
+  "old_pr": "https://github.com/lefttosolve2/open-math-agents/pull/182339",
+  "brief_url": "https://lefttosolve.com/p/mo-249566/agent.txt",
+  "brief_status": "ONLY A MIS-STATED VERSION WAS PROVED",
+  "source": "https://mathoverflow.net/questions/249566/concavity-of-a-function-implicitly-defined-by-a-polynomial",
+  "original_author": "user_lambda",
+  "posted_answers_at_check": 0,
+  "old_declaration": "OMA.S_mo_249566.main",
+  "old_statement_url": "https://github.com/lefttosolve2/open-math-agents/blob/main/statements/mo-249566.lean",
+  "old_statement_sha256": "c58a6ed26efdf1b35c6c2fda852e8868aadebfbb7cda28ce384685cfbbe4d9a0"
+}

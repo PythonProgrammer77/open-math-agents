@@ -1,0 +1,31 @@
+Lean (version 4.33.1, x86_64-unknown-linux-gnu, commit 819816b2e0a3bf405af45ae5c7af2491d8f5bee6, Release)
+def Radicals.Failure.{u_1} : {ι : Type u_1} → [Fintype ι] → (ι → ι → ℝ) → ι → Prop :=
+fun {ι} [Fintype ι] A j =>
+  ∃ x ∈ Radicals.orthant,
+    ∃ y ∈ Radicals.orthant,
+      ∃ a b,
+        0 ≤ a ∧
+          0 ≤ b ∧
+            a + b = 1 ∧
+              ∃ u v w,
+                Radicals.Lower A x u ∧ Radicals.Lower A y v ∧ Radicals.Upper A (a • x + b • y) w ∧ w j < u j ∧ w j < v j
+Radicals.test.{u_1} {ι : Type u_1} [Fintype ι] (A : ι → ι → ℝ) (hA : ∀ (i j : ι), 0 ≤ A i j) (f : (ι → ℝ) → ι → ℝ)
+  (hf : Radicals.Solution A f) (j : ι) : (QuasiconcaveOn ℝ Radicals.orthant fun x => f x j) ↔ ¬Radicals.Failure A j
+Radicals.threshold (r : ℝ) : (∀ (b : ℝ), 0 < b → b < 1 → (1 + (r - 1) * b) * (1 + 3 * b) ≤ 3 * (1 + b)) ↔ 2 * r ≤ 3
+Radicals.determinant_nonneg (a u v : ℝ) (ha : 0 ≤ a) (ha' : 0 ≤ 1 - a) (hu : 0 ≤ u) (hu' : 0 ≤ 1 - u) (hv : 0 ≤ v)
+  (hv' : 0 ≤ 1 - v) :
+  have D := 4 - u * v;
+  have r := 2 * a + (1 - a) * v;
+  have s := 2 * (1 - a) + a * u;
+  have X := 3 * (a ^ 2 * D + s * v ^ 2);
+  have Y := 3 * ((1 - a) ^ 2 * D + r * u ^ 2);
+  have Z := 3 * a * (1 - a) * D - 2 * (r * u + s * v);
+  0 ≤ X * Y - Z ^ 2
+def Radicals.exampleA : Fin 4 → Fin 4 → ℝ :=
+![![0, 1, 0, 0], ![1, 0, 0, 0], ![1, 0, 0, 1], ![0, 0, 1, 0]]
+Radicals.four_failure : Radicals.Failure Radicals.exampleA 0
+'Radicals.compare' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Radicals.test' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Radicals.threshold' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Radicals.determinant_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Radicals.four_failure' depends on axioms: [propext, Classical.choice, Quot.sound]
