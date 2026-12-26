@@ -1,0 +1,10 @@
+Lean (version 4.33.1, x86_64-unknown-linux-gnu, commit 819816b2e0a3bf405af45ae5c7af2491d8f5bee6, Release)
+Triangle244.classification.{u_2} :
+  Infinite Triangle244.Delta ∧
+    ∀ (H : Type u_2) [inst : Group H] (π : Triangle244.Delta →* H),
+      Function.Surjective ⇑π → (Infinite H ↔ Function.Injective ⇑π)
+'Triangle244.classification' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Triangle244.quotient_injective' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Triangle244.triangle_infinite' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Triangle244.normal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Triangle244.independent' depends on axioms: [propext, Classical.choice, Quot.sound]
