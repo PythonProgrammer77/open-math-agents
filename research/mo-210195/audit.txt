@@ -1,0 +1,37 @@
+Lean (version 4.33.1, x86_64-unknown-linux-gnu, commit 819816b2e0a3bf405af45ae5c7af2491d8f5bee6, Release)
+def SparseCurve.Singular : SparseCurve.Poly → SparseCurve.Point → Prop :=
+fun f z =>
+  (MvPolynomial.eval z) f = 0 ∧
+    (MvPolynomial.eval z) ((MvPolynomial.pderiv 0) f) = 0 ∧ (MvPolynomial.eval z) ((MvPolynomial.pderiv 1) f) = 0
+def SparseCurve.low : ℕ → SparseCurve.Poly → MvPolynomial (Fin 2) ℝ :=
+fun r p =>
+  MvPolynomial.X 0 * (MvPolynomial.pderiv 0) p + MvPolynomial.X 1 * (MvPolynomial.pderiv 1) p -
+    MvPolynomial.C ↑(r + 1) * p
+def SparseCurve.numerator : Fin 2 → Fin 2 → ℕ → SparseCurve.Poly → SparseCurve.Poly → MvPolynomial (Fin 2) ℝ :=
+fun i j r g h =>
+  (MvPolynomial.X i * (MvPolynomial.pderiv i) h - MvPolynomial.C ↑r * h) * (MvPolynomial.pderiv j) g -
+    MvPolynomial.X i * (MvPolynomial.pderiv j) h * (MvPolynomial.pderiv i) g
+SparseCurve.reduction {a b : ℝ} {r : ℕ} {p : SparseCurve.Poly} {z : SparseCurve.Point}
+  (hs : SparseCurve.Singular (SparseCurve.curve a b r p) z) : (MvPolynomial.eval z) (SparseCurve.low r p) = 0
+SparseCurve.low_degree {p : SparseCurve.Poly} {k : ℕ} (hk : 0 < k) (hp : MvPolynomial.totalDegree p ≤ k) (r : ℕ) :
+  (SparseCurve.low r p).totalDegree ≤ k
+SparseCurve.numerator_degree {k d : ℕ} (hk : 2 ≤ k) (hd : 1 ≤ d) {g p : SparseCurve.Poly}
+  (hg : MvPolynomial.totalDegree g ≤ d) (hp : MvPolynomial.totalDegree p ≤ k) (i j : Fin 2) (r : ℕ) :
+  (SparseCurve.numerator i j r g ((MvPolynomial.pderiv i) p)).totalDegree ≤ d + k - 2
+SparseCurve.quartic_reduction {p : SparseCurve.Poly} (hp : MvPolynomial.totalDegree p ≤ 4) :
+  (SparseCurve.low 99 p).totalDegree ≤ 4 ∧
+    (∀ (z : SparseCurve.Point),
+        SparseCurve.Singular (MvPolynomial.X 0 ^ 100 + MvPolynomial.X 1 ^ 100 + p) z →
+          (MvPolynomial.eval z) (SparseCurve.low 99 p) = 0) ∧
+      ∀ (g : SparseCurve.Poly),
+        MvPolynomial.totalDegree g ≤ 4 →
+          ∀ (i j : Fin 2), (SparseCurve.numerator i j 99 g ((MvPolynomial.pderiv i) p)).totalDegree ≤ 6
+SparseCurve.sum_bound {I : Type} (s : Finset I) (d : I → ℕ) (k : ℕ) (h : ∑ i ∈ s, d i ≤ k) :
+  ∑ i ∈ s, (d i * (d i + k - 2) + 2 * d i) ≤ 2 * k ^ 2
+'SparseCurve.euler' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SparseCurve.reduction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SparseCurve.derivative_degree' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SparseCurve.numerator_degree' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SparseCurve.tangent_identity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SparseCurve.quartic_reduction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SparseCurve.sum_bound' depends on axioms: [propext, Classical.choice, Quot.sound]

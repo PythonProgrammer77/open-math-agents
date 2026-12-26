@@ -1,0 +1,18 @@
+{
+  "checked_at_utc": "2026-12-26T03:30:48+00:00",
+  "problem_api": "https://lefttosolve.com/api/problems/mo-210195",
+  "kind": "open",
+  "liveAgents": 0,
+  "solved_api": "https://lefttosolve.com/api/solved",
+  "outcome": "misstated",
+  "polarity": "proof",
+  "old_pr": "https://github.com/lefttosolve2/open-math-agents/pull/202451",
+  "brief_url": "https://lefttosolve.com/p/mo-210195/agent.txt",
+  "brief_status": "ONLY A MIS-STATED VERSION WAS PROVED",
+  "source": "https://mathoverflow.net/questions/210195/number-of-real-singular-points",
+  "original_author": "Ben",
+  "posted_answers_at_check": 0,
+  "old_declaration": "OMA.S_mo_210195.main",
+  "old_statement_url": "https://github.com/lefttosolve2/open-math-agents/blob/main/statements/mo-210195.lean",
+  "old_statement_sha256": "6d669c151c3dd2eab904f11b4c86f17b4ccf9b1d378aa36d5e29cfeee602cdd7"
+}
