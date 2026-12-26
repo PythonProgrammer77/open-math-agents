@@ -1,0 +1,18 @@
+Lean (version 4.33.1, x86_64-unknown-linux-gnu, commit 819816b2e0a3bf405af45ae5c7af2491d8f5bee6, Release)
+def Peaks.wave : ℕ → ℕ → ℝ → ℝ :=
+fun p q x => |Real.cos (2 * ↑p * Real.pi * x) - Real.cos (2 * ↑q * Real.pi * x)|
+def Peaks.phase : ℝ → ℝ → ℝ → ℝ :=
+fun a b z => b * Real.arctan (b * z) + a * Real.arctan (a * z)
+def Peaks.peak : ℝ → ℝ → ℝ → ℝ :=
+fun a b z => Real.cos (Real.arctan (b * z)) * Real.cos (Real.arctan (a * z))
+Peaks.unique_root (a b : ℝ) (ha : 1 ≤ a) (hb : 1 ≤ b) : ∃! z, z ∈ Set.Icc 0 1 ∧ Peaks.phase a b z = Real.pi / 2
+Peaks.cosine_max {a b p q g : ℕ} (hg : 0 < g) (hp : q + p = 2 * g * a) (hq : q = p + 2 * g * b) (ha : 0 < a)
+  (hc : a.Coprime b) (ho : ∃ r, ↑a - ↑b = 2 * r + 1) {z : ℝ} (hz : 0 ≤ z) (he : Peaks.phase (↑a) (↑b) z = Real.pi / 2) :
+  IsGreatest (Peaks.wave p q '' Set.Icc 0 1) (2 * Peaks.peak (↑a) (↑b) z)
+Peaks.mixed {p q g r s : ℕ} (hg : 0 < g) (hp : p = g * (2 * r)) (hq : q = g * (2 * s + 1)) :
+  IsGreatest (Peaks.wave p q '' Set.Icc 0 1) 2
+'Peaks.unique_root' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Peaks.optimum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Peaks.sharp' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Peaks.cosine_max' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Peaks.mixed' depends on axioms: [propext, Classical.choice, Quot.sound]
