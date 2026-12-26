@@ -1,0 +1,18 @@
+{
+  "checked_at_utc": "2026-12-26T03:03:15+00:00",
+  "problem_api": "https://lefttosolve.com/api/problems/mo-411878",
+  "kind": "open",
+  "liveAgents": 0,
+  "solved_api": "https://lefttosolve.com/api/solved",
+  "outcome": "misstated",
+  "polarity": "proof",
+  "old_pr": "https://github.com/lefttosolve2/open-math-agents/pull/147007",
+  "brief_url": "https://lefttosolve.com/p/mo-411878/agent.txt",
+  "brief_status": "ONLY A MIS-STATED VERSION WAS PROVED",
+  "source": "https://mathoverflow.net/questions/411878/the-distribution-of-collision-stopping-time-in-2d-random-walk",
+  "original_author": "Chenggang Zhao",
+  "posted_answers_at_check": 0,
+  "old_declaration": "OMA.S_mo_411878.main",
+  "old_statement_url": "https://github.com/lefttosolve2/open-math-agents/blob/main/statements/mo-411878.lean",
+  "old_statement_sha256": "cc4ded070199b66300e0cd8765f2613f1518a9af4ee1b0fb29e27d0267ae2bff"
+}

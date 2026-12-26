@@ -1,0 +1,6 @@
+Lean (version 4.33.1, x86_64-unknown-linux-gnu, commit 819816b2e0a3bf405af45ae5c7af2491d8f5bee6, Release)
+Collision.collision_law (a b : ℤ) (n : ℕ) : Collision.probability n (a, b) = ↑(Collision.count (a, b) n) / 16 ^ n
+'Collision.collision_law' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Collision.no_collision' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Collision.renewal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Collision.kernel_step' depends on axioms: [propext, Classical.choice, Quot.sound]
