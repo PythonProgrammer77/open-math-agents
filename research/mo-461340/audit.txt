@@ -1,0 +1,16 @@
+Lean (version 4.33.1, x86_64-unknown-linux-gnu, commit 819816b2e0a3bf405af45ae5c7af2491d8f5bee6, Release)
+def Grid.reduced.{u_1} : {V : Type u_1} → (V → V → Prop) → (V → V → Prop) → (V → Prop) → V → V → Prop :=
+fun {V} E H S x y => S x ∧ S y ∧ Relation.ReflTransGen E x y ∨ H x y
+def Grid.accepted.{u_1} : {w : ℕ} →
+  {σ : Type u_1} → (σ → Grid.Row w → σ) → (σ → Bool) → {h : ℕ} → σ → (Fin h → Grid.Row w) → Bool :=
+fun {w} {σ} next accept {h} s b => accept (List.foldl next s (List.ofFn b))
+def Grid.transfer.{u_1} : {w : ℕ} → {σ : Type u_1} → (σ → Grid.Row w → σ) → (σ → Bool) → ℕ → σ → Polynomial ℕ :=
+fun {w} {σ} next accept x x_1 => Nat.brecOn (motive := fun x => σ → Polynomial ℕ) x (Grid.transfer._f next accept) x_1
+Grid.compress.{u_1} {V : Type u_1} (E H : V → V → Prop) (S : V → Prop) (hh : ∀ (u v : V), H u v → S u ∧ S v) {x y : V}
+  (hx : S x) (hy : S y) :
+  Relation.ReflTransGen (fun a b => E a b ∨ H a b) x y ↔ Relation.ReflTransGen (Grid.reduced E H S) x y
+Grid.exact_count.{u_1} {w : ℕ} {σ : Type u_1} (next : σ → Grid.Row w → σ) (accept : σ → Bool) (h k : ℕ) (s : σ) :
+  (Grid.transfer next accept h s).coeff k = {b | Grid.accepted next accept s b = true ∧ Grid.total b = k}.card
+'Grid.compress' does not depend on any axioms
+'Grid.expand' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Grid.exact_count' depends on axioms: [propext, Classical.choice, Quot.sound]
