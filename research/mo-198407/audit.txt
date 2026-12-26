@@ -1,0 +1,19 @@
+Lean (version 4.33.1, x86_64-unknown-linux-gnu, commit 819816b2e0a3bf405af45ae5c7af2491d8f5bee6, Release)
+def RankSplit.Fits : {n : ℕ} → RankSplit.Mat n → RankSplit.Mat n → Prop :=
+fun {n} A Q =>
+  RankSplit.Binary (Matrix.row Q) ∧ RankSplit.Binary (Matrix.row (A - Q)) ∧ Matrix.rank Q = Matrix.rank (A - Q)
+def RankSplit.Obstruction : {n : ℕ} → RankSplit.Mat n → Prop :=
+fun {n} A => Odd (Matrix.rank A) ∧ RankSplit.Sparse (Matrix.row A) ∧ RankSplit.Sparse (Matrix.transpose A).row
+def RankSplit.Sparse : {I J : Type} → RankSplit.Table I J → Prop :=
+fun {I J} M => ∀ (i : I) (j k : J), M i j ≠ 0 → M i k ≠ 0 → j = k
+RankSplit.solution {n : ℕ} (A : RankSplit.Mat n) (hb : RankSplit.Binary (Matrix.row A)) :
+  ((∃ Q, RankSplit.Fits A Q) ↔ ¬RankSplit.Obstruction A) ∧
+    ((∃ Q, RankSplit.Fits A Q) → ∃ Q, RankSplit.Fits A Q ∧ Matrix.rank Q ≤ Matrix.rank A ∧ 2 * Matrix.rank Q ≤ n + 1)
+RankSplit.lower {n : ℕ} (A Q : RankSplit.Mat n) (h : RankSplit.Fits A Q) : Matrix.rank A ≤ 2 * Matrix.rank Q
+RankSplit.scan {n : ℕ} (A Q : RankSplit.Mat n) (l : List (Fin n)) (hl : l.toFinset = Finset.univ) :
+  RankSplit.Fits A Q ↔
+    RankSplit.Binary (Matrix.row Q) ∧
+      RankSplit.Binary (Matrix.row (A - Q)) ∧ RankSplit.gains (Matrix.row Q) l = RankSplit.gains (Matrix.row (A - Q)) l
+'RankSplit.solution' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RankSplit.lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RankSplit.scan' depends on axioms: [propext, Classical.choice, Quot.sound]
