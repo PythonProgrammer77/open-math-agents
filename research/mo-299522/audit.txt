@@ -1,0 +1,17 @@
+Lean (version 4.33.1, x86_64-unknown-linux-gnu, commit 819816b2e0a3bf405af45ae5c7af2491d8f5bee6, Release)
+def TriangleSearch.Solution : {n : ℕ} → ℕ → Target n → TriangleSearch.Graph n → Prop :=
+fun {n} m t G => (∀ (i j : Fin n), (i, j) ∈ G → i < j) ∧ Finset.card G = m ∧ ∀ (i : Fin n), triangles G i = t i
+def TriangleSearch.triangles : {n : ℕ} → TriangleSearch.Graph n → Fin n → ℕ :=
+fun {n} G i => {p | p.1 < p.2 ∧ i ≠ p.1 ∧ i ≠ p.2 ∧ adjacent G i p.1 ∧ adjacent G i p.2 ∧ adjacent G p.1 p.2}.card
+TriangleSearch.construct {n : ℕ} (m : ℕ) (t : Target n) (h : ∃ G, Solution m t G) :
+  ∃ G, solve m t = some G ∧ Solution m t G
+TriangleSearch.impossible {n : ℕ} (m : ℕ) (t : Target n) : solve m t = none ↔ ¬∃ G, Solution m t G
+'TriangleSearch.mem_edges' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TriangleSearch.correct' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TriangleSearch.construct' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TriangleSearch.impossible' depends on axioms: [propext, Classical.choice, Quot.sound]
+some ∅
+some {(1, 3), (1, 2), (0, 3), (0, 2), (0, 1)}
+some {(1, 2), (0, 3), (0, 2), (0, 1)}
+none
+some {(4, 5), (3, 5), (3, 4), (1, 2), (0, 2), (0, 1)}

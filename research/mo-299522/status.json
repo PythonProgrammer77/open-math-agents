@@ -1,0 +1,18 @@
+{
+  "checked_at_utc": "2026-12-26T03:26:03+00:00",
+  "problem_api": "https://lefttosolve.com/api/problems/mo-299522",
+  "kind": "open",
+  "liveAgents": 0,
+  "solved_api": "https://lefttosolve.com/api/solved",
+  "outcome": "misstated",
+  "polarity": "proof",
+  "old_pr": "https://github.com/lefttosolve2/open-math-agents/pull/201732",
+  "brief_url": "https://lefttosolve.com/p/mo-299522/agent.txt",
+  "brief_status": "ONLY A MIS-STATED VERSION WAS PROVED",
+  "source": "https://mathoverflow.net/questions/299522/constructing-a-graph-with-a-given-number-of-edges-and-a-given-triangle-distribut",
+  "original_author": "Student88",
+  "posted_answers_at_check": 0,
+  "old_declaration": "OMA.S_mo_299522.main",
+  "old_statement_url": "https://github.com/lefttosolve2/open-math-agents/blob/main/statements/mo-299522.lean",
+  "old_statement_sha256": "50e55491d33236920ac07e94d2c82bf2ef4db685caa8f9cdbc1070941046cdf8"
+}
