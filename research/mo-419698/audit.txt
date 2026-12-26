@@ -1,0 +1,18 @@
+Lean (version 4.33.1, x86_64-unknown-linux-gnu, commit 819816b2e0a3bf405af45ae5c7af2491d8f5bee6, Release)
+TwoRanks.eliminate.{u_1, u_2} {X : Type u_1} {Y : Type u_2} [AddCommGroup X] [AddCommGroup Y] [Fintype X] [Fintype Y]
+  (a : X →+ TwoRanks.Bit) (B : Y →+ X →+ TwoRanks.Bit) (b : Y →+ TwoRanks.Bit) (c : TwoRanks.Bit) :
+  TwoRanks.bias a B b c = ↑(Fintype.card X) * ∑ y, if a + B y = 0 then TwoRanks.χ (c + b y) else 0
+'TwoRanks.eliminate' depends on axioms: [propext, Classical.choice, Quot.sound]
+TwoRanks.inconsistent.{u_1, u_2} {X : Type u_1} {Y : Type u_2} [AddCommGroup X] [AddCommGroup Y] [Fintype X] [Fintype Y]
+  (a : X →+ TwoRanks.Bit) (B : Y →+ X →+ TwoRanks.Bit) (b : Y →+ TwoRanks.Bit) (c : TwoRanks.Bit)
+  (bad : ∀ (y : Y), a + B y ≠ 0) : TwoRanks.bias a B b c = 0
+'TwoRanks.inconsistent' depends on axioms: [propext, Classical.choice, Quot.sound]
+TwoRanks.kernel_flip.{u_1, u_2} {X : Type u_1} {Y : Type u_2} [AddCommGroup X] [AddCommGroup Y] [Fintype X] [Fintype Y]
+  (a : X →+ TwoRanks.Bit) (B : Y →+ X →+ TwoRanks.Bit) (b : Y →+ TwoRanks.Bit) (c : TwoRanks.Bit) (k : Y) (hk : B k = 0)
+  (hb : b k = 1) : TwoRanks.bias a B b c = 0
+'TwoRanks.kernel_flip' depends on axioms: [propext, Classical.choice, Quot.sound]
+TwoRanks.constant_fiber.{u_1, u_2} {X : Type u_1} {Y : Type u_2} [AddCommGroup X] [AddCommGroup Y] [Fintype X]
+  [Fintype Y] (a : X →+ TwoRanks.Bit) (B : Y →+ X →+ TwoRanks.Bit) (b : Y →+ TwoRanks.Bit) (c : TwoRanks.Bit) (y₀ : Y)
+  (hy : a + B y₀ = 0) (hb : ∀ (k : Y), B k = 0 → b k = 0) :
+  TwoRanks.bias a B b c = ↑(Fintype.card X) * ↑(Nat.card ↥B.ker) * TwoRanks.χ (c + b y₀)
+'TwoRanks.constant_fiber' depends on axioms: [propext, Classical.choice, Quot.sound]
