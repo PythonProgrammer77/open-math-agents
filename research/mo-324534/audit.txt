@@ -1,0 +1,27 @@
+Lean (version 4.33.1, x86_64-unknown-linux-gnu, commit 819816b2e0a3bf405af45ae5c7af2491d8f5bee6, Release)
+def Winding.cartan : {n : ℕ} →
+  ℕ → (v : ZMod n → Bool) → Matrix (ZMod n ⊕ { i // v i = true }) (ZMod n ⊕ { i // v i = true }) ℤ :=
+fun {n} w v =>
+  Matrix.fromBlocks (Winding.band Winding.shift fun x => w) (Matrix.of fun i j => Winding.unit i ↑j)
+    (Matrix.of fun i j => Winding.unit (Winding.shift^[w - 1] ↑i) j) 1
+def Winding.steps : {n : ℕ} → ℕ → (ZMod n → Bool) → ZMod n → ℕ :=
+fun {n} w v i => if v i = true then w - 1 else w
+def Winding.Rooted : {I : Type} → (I → I) → I → Prop :=
+fun {I} f r => ∀ (i : I), Winding.Hits f r i
+def Winding.lengthSum : {n : ℕ} → ℕ → (ZMod n → Bool) → ZMod n → ℤ :=
+fun {n} w v r =>
+  ∑ k ∈ Finset.range (Function.minimalPeriod (Winding.nextOf w v) r), ↑(Winding.steps w v ((Winding.nextOf w v)^[k] r))
+Winding.ordinary_band {n : ℕ} (w : ℕ) (hw : w ≤ n) (i j : ZMod n) :
+  Winding.band Winding.shift (fun x => w) i j = if ∃ k < w, i + ↑k = j then 1 else 0
+Winding.formula {n : ℕ} [NeZero n] (w : ℕ) (hw : 1 ≤ w) (v : ZMod n → Bool) (r : ZMod n)
+  (hr : r ∈ Function.periodicPts (Winding.nextOf w v)) :
+  (Winding.cartan w v).det * ↑n = if Winding.Rooted (Winding.nextOf w v) r then Winding.lengthSum w v r else 0
+Winding.classification {n : ℕ} [NeZero n] (w : ℕ) (hw : 2 ≤ w) (v : ZMod n → Bool) :
+  (Winding.cartan w v).det = 1 ↔
+    ∃ r ∈ Function.periodicPts (Winding.nextOf w v),
+      Winding.Rooted (Winding.nextOf w v) r ∧ Winding.lengthSum w v r = ↑n
+'Winding.ordinary_band' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Winding.reduce' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Winding.telescope' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Winding.formula' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Winding.classification' depends on axioms: [propext, Classical.choice, Quot.sound]

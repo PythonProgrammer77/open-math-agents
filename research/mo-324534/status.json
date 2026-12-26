@@ -1,0 +1,18 @@
+{
+  "checked_at_utc": "2026-12-26T10:28:17+00:00",
+  "problem_api": "https://lefttosolve.com/api/problems/mo-324534",
+  "kind": "open",
+  "liveAgents": 0,
+  "solved_api": "https://lefttosolve.com/api/solved",
+  "outcome": "misstated",
+  "polarity": "proof",
+  "old_pr": "https://github.com/lefttosolve2/open-math-agents/pull/207538",
+  "brief_url": "https://lefttosolve.com/p/mo-324534/agent.txt",
+  "brief_status": "ONLY A MIS-STATED VERSION WAS PROVED",
+  "source": "https://mathoverflow.net/questions/324534/classification-of-algebras-of-finite-global-dimension-via-determinants-of-certai",
+  "original_author": "Mare",
+  "posted_answers_at_check": 2,
+  "old_declaration": "OMA.S_mo_324534.main",
+  "old_statement_url": "https://github.com/lefttosolve2/open-math-agents/blob/main/statements/mo-324534.lean",
+  "old_statement_sha256": "55d7d3995cd075db70e24e427d989afea51b0fa9329d69af71696f273dde77ba"
+}
