@@ -1,0 +1,26 @@
+Lean (version 4.33.1, x86_64-unknown-linux-gnu, commit 819816b2e0a3bf405af45ae5c7af2491d8f5bee6, Release)
+def Cube.sat : {n : ℕ} → (Fin n → Bool) → Option (Cube.Clause n) → Prop :=
+fun {n} x x_1 =>
+  match x_1 with
+  | none => True
+  | some d => x d.i = d.a ∨ x d.j = d.b ∨ x d.k = d.c
+def Cube.coef : {n : ℕ} → Fin n → Option (Cube.Clause n) → ℝ :=
+fun {n} t x =>
+  match x with
+  | none => 0
+  | some d =>
+    ((if t = d.i then -Cube.sign d.a else 0) + if t = d.j then -Cube.sign d.b else 0) +
+      if t = d.k then -Cube.sign d.c else 0
+def Cube.pencil : {n : ℕ} → Cube.Formula n → (Fin n → Bool) → Matrix (Fin (2 * n)) (Fin (2 * n)) ℝ :=
+fun {n} F x => Cube.A n + ∑ t, Cube.sign (x t) • Cube.M F t
+Cube.allowed {n : ℕ} (F : Cube.Formula n) (t : Fin n) :
+  (Cube.M F t).IsSymm ∧ ∀ (i j : Fin (2 * n)), Cube.M F t i j ∈ {-1, 0, 1}
+Cube.reduction {n : ℕ} (F : Cube.Formula n) (x : Fin n → Bool) :
+  (‖Cube.pencil F x‖ ≤ 2 ↔ ∀ (i : Fin (2 * n)), Cube.sat x (F i)) ∧
+    (‖Cube.pencil F x‖ < 3 ↔ ∀ (i : Fin (2 * n)), Cube.sat x (F i))
+Cube.violation {n : ℕ} (F : Cube.Formula n) (x : Fin n → Bool) (hv : ¬∀ (i : Fin (2 * n)), Cube.sat x (F i)) :
+  ‖Cube.pencil F x‖ = 4
+'Cube.allowed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cube.matrix_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cube.reduction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cube.violation' depends on axioms: [propext, Classical.choice, Quot.sound]
