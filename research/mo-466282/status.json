@@ -1,0 +1,18 @@
+{
+  "checked_at_utc": "2026-12-26T21:08:31+00:00",
+  "problem_api": "https://lefttosolve.com/api/problems/mo-466282",
+  "kind": "open",
+  "liveAgents": 0,
+  "solved_api": "https://lefttosolve.com/api/solved",
+  "outcome": "misstated",
+  "polarity": "proof",
+  "old_pr": "https://github.com/lefttosolve2/open-math-agents/pull/204359",
+  "brief_url": "https://lefttosolve.com/p/mo-466282/agent.txt",
+  "brief_status": "ONLY A MIS-STATED VERSION WAS PROVED",
+  "source": "https://mathoverflow.net/questions/466282/joint-rank-sequences",
+  "original_author": "Vladimir Dotsenko",
+  "posted_answers_at_check": 0,
+  "old_declaration": "OMA.S_mo_466282.main",
+  "old_statement_url": "https://github.com/lefttosolve2/open-math-agents/blob/main/statements/mo-466282.lean",
+  "old_statement_sha256": "7cd0b4d4f7bb801dac72b77bff52a5da65b92f179c1bf11e61a38d456577f07f"
+}

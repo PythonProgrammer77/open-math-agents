@@ -1,0 +1,15 @@
+Lean (version 4.33.1, x86_64-unknown-linux-gnu, commit 819816b2e0a3bf405af45ae5c7af2491d8f5bee6, Release)
+JointRanks.formula (j : ℕ) : JointRanks.rank j = j + j * (j + 1) / 6
+'JointRanks.formula' depends on axioms: [propext, Classical.choice, Quot.sound]
+JointRanks.periodic (j : ℕ) : JointRanks.rank (j + 3) = JointRanks.rank j + j + 5
+'JointRanks.periodic' depends on axioms: [propext, Classical.choice, Quot.sound]
+JointRanks.rotation (a b c : ℕ) :
+  ¬(a = b ∧ b = c) ↔
+    JointRanks.chosen a b c ∧ ¬JointRanks.chosen b c a ∧ ¬JointRanks.chosen c a b ∨
+      JointRanks.chosen b c a ∧ ¬JointRanks.chosen c a b ∧ ¬JointRanks.chosen a b c ∨
+        JointRanks.chosen c a b ∧ ¬JointRanks.chosen a b c ∧ ¬JointRanks.chosen b c a
+'JointRanks.rotation' depends on axioms: [propext, Classical.choice, Quot.sound]
+JointRanks.tripleEquiv (r : ℕ) : (i : Fin r) × Fin (r - 3 * (↑i + 1)) ≃ JointRanks.Triples r
+'JointRanks.tripleEquiv' depends on axioms: [propext, Classical.choice, Quot.sound]
+JointRanks.identity (r : ℕ) (hr : 0 < r) : Fintype.card (JointRanks.Forms r) = JointRanks.rank (r + 1)
+'JointRanks.identity' depends on axioms: [propext, Classical.choice, Quot.sound]
