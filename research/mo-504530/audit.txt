@@ -1,0 +1,22 @@
+Lean (version 4.33.1, x86_64-unknown-linux-gnu, commit 819816b2e0a3bf405af45ae5c7af2491d8f5bee6, Release)
+def CardTrick.score : Finset ℕ → ℕ → ℤ :=
+fun s k => 2 * ↑{x ∈ s | x < k}.card - ↑k
+def CardTrick.first : (ℕ → ℤ) → ℕ → ℕ :=
+fun f x => Nat.brecOn x (first._f f)
+def CardTrick.last : (ℕ → ℤ) → ℕ → ℕ :=
+fun f x => Nat.brecOn x (last._f f)
+def CardTrick.assistant : ℕ → List ℕ → ℕ :=
+fun n row => List.idxOf (hide n row.toFinset) row
+def CardTrick.magician : ℕ → List ℕ → ℕ :=
+fun n visible => reveal n visible.toFinset
+CardTrick.roundtrip (n : ℕ) (s : Finset ℕ) (hs : ∀ i ∈ s, i < n) (hm : n < 2 * s.card) :
+  hide n s ∈ s ∧ reveal n (s.erase (hide n s)) = hide n s
+CardTrick.trick52 (s : Finset ℕ) (hs : ∀ i ∈ s, i < 52) (h : s.card = 27) :
+  hide 52 s ∈ s ∧ reveal 52 (s.erase (hide 52 s)) = hide 52 s
+CardTrick.ordered (n : ℕ) (row : List ℕ) (hd : row.Nodup) (hs : ∀ i ∈ row, i < n) (hm : n < 2 * row.length) :
+  ∃ (h : assistant n row < row.length), magician n (row.erase row[assistant n row]) = row[assistant n row]
+'CardTrick.roundtrip' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CardTrick.trick52' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CardTrick.ordered' depends on axioms: [propext, Classical.choice, Quot.sound]
+1
+2
