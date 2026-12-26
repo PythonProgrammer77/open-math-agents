@@ -1,0 +1,21 @@
+Lean (version 4.33.1, x86_64-unknown-linux-gnu, commit 819816b2e0a3bf405af45ae5c7af2491d8f5bee6, Release)
+def BalancedChains.size : ℕ → ℕ :=
+fun n => (Finset.range (n + 1)).lcm n.choose
+def BalancedChains.desc : {n : ℕ} → Equiv.Perm (Fin n) → Finset (Fin n) :=
+fun {n} p => {i | ∃ j, ↑j = ↑i + 1 ∧ p j < p i}
+def BalancedChains.objects : {n k : ℕ} → k ≤ n → Finset ((_ : Equiv.Perm (Fin n)) × Fin (BalancedChains.size n)) :=
+fun {n k} h =>
+  (BalancedChains.permutations n k).sigma fun p => {i | BalancedChains.initialSet h i = BalancedChains.desc p}
+BalancedChains.rank {n k : ℕ} (h : k ≤ n) (i : Fin (BalancedChains.size n)) : (BalancedChains.initialSet h i).card = k
+BalancedChains.nested {n k : ℕ} (h : k + 1 ≤ n) (i : Fin (BalancedChains.size n)) :
+  BalancedChains.initialSet ⋯ i ⊆ BalancedChains.initialSet h i
+BalancedChains.balanced {n k : ℕ} (h : k ≤ n) (s : Finset (Fin n)) (hs : s.card = k) :
+  {i | BalancedChains.initialSet h i = s}.card = BalancedChains.mult n k
+BalancedChains.count {n k : ℕ} (h : k ≤ n) :
+  (BalancedChains.objects h).card = BalancedChains.size n / n.choose k * (BalancedChains.permutations n k).card
+'BalancedChains.positive' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BalancedChains.adjacent' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BalancedChains.rank' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BalancedChains.nested' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BalancedChains.balanced' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BalancedChains.count' depends on axioms: [propext, Classical.choice, Quot.sound]
