@@ -1,0 +1,37 @@
+Lean (version 4.33.1, x86_64-unknown-linux-gnu, commit 819816b2e0a3bf405af45ae5c7af2491d8f5bee6, Release)
+def TwoMaj.Valid : {C : Type} → {n : ℕ} → TwoMaj.Shape C → C ≃ Fin n → Prop :=
+fun {C} {n} D T => ∀ (x y : C), TwoMaj.Edge D x y → T x < T y
+def TwoMaj.Edge : {C : Type} → TwoMaj.Shape C → C → C → Prop :=
+fun {C} D x y => D.row x = D.row y ∧ D.col x < D.col y ∨ D.row x + 1 = D.row y ∧ D.col x = D.col y
+def TwoMaj.Next : {C : Type} → {n : ℕ} → C ≃ Fin n → C → C → Prop :=
+fun {C} {n} T x y => ↑(T x) + 1 = ↑(T y)
+def TwoMaj.weight : {C : Type} → {n : ℕ} → C ≃ Fin n → C → ℤ :=
+fun {C} {n} T x => ↑n - 1 - ↑↑(T x)
+def TwoMaj.score : {C : Type} → {n : ℕ} → {D : TwoMaj.Shape C} → [Fintype C] → (C → C → Prop) → TwoMaj.SYT D n → ℤ :=
+fun {C} {n} {D} [Fintype C] R T => ∑ x, ∑ y, if TwoMaj.Next (↑T) x y ∧ R y x then TwoMaj.weight (↑T) x else 0
+def TwoMaj.natural : {C : Type} → {n : ℕ} → {D : TwoMaj.Shape C} → [Fintype C] → TwoMaj.SYT D n → ℤ :=
+fun {C} {n} {D} [Fintype C] T => TwoMaj.score (fun y x => D.row y < D.row x) T
+def TwoMaj.schur : {C : Type} → {n : ℕ} → {D : TwoMaj.Shape C} → [Fintype C] → TwoMaj.SYT D n → ℤ :=
+fun {C} {n} {D} [Fintype C] T => TwoMaj.score (fun y x => D.row x < D.row y) T
+def TwoMaj.bStat : {C : Type} → [Fintype C] → TwoMaj.Shape C → ℤ :=
+fun {C} [Fintype C] D => ∑ x, ↑(D.row x)
+TwoMaj.relabel {C : Type} {D : TwoMaj.Shape C} [Fintype C] {f g : C → ℕ} (hf : Function.Injective f)
+  (hg : Function.Injective g) (h : TwoMaj.Agrees D f g) (n : ℕ) :
+  ∃ e, ∀ (T : TwoMaj.SYT D n), TwoMaj.cost g (e T) = TwoMaj.cost f T
+TwoMaj.stages {C : Type} [Fintype C] (D : TwoMaj.Shape C) (n k : ℕ) :
+  ∃ e,
+    ∀ (T : TwoMaj.SYT D n),
+      TwoMaj.cost (TwoMaj.orderKey D (TwoMaj.start D.height k)) (e T) + TwoMaj.shift D k =
+        TwoMaj.cost (TwoMaj.orderKey D (TwoMaj.start D.height 0)) T
+TwoMaj.bijection {C : Type} [Fintype C] (D : TwoMaj.Shape C) (n : ℕ) :
+  ∃ e, ∀ (T : TwoMaj.SYT D n), TwoMaj.natural (e T) = TwoMaj.schur T - TwoMaj.bStat D
+TwoMaj.young {h : ℕ} (lam : Fin h → ℕ) (hl : Antitone lam) (w : ℕ) :
+  have shape := TwoMaj.diagram lam hl w;
+  have size := Fintype.card (TwoMaj.Cells lam w);
+  ∃ e, ∀ (T : TwoMaj.SYT shape size), TwoMaj.natural (e T) = TwoMaj.schur T - TwoMaj.bStat shape
+'TwoMaj.move' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TwoMaj.cost_move' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TwoMaj.relabel' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TwoMaj.rotate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TwoMaj.bijection' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TwoMaj.young' depends on axioms: [propext, Classical.choice, Quot.sound]

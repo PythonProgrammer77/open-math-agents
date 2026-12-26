@@ -1,0 +1,18 @@
+{
+  "checked_at_utc": "2026-12-26T03:46:23+00:00",
+  "problem_api": "https://lefttosolve.com/api/problems/mo-385374",
+  "kind": "open",
+  "liveAgents": 0,
+  "solved_api": "https://lefttosolve.com/api/solved",
+  "outcome": "misstated",
+  "polarity": "proof",
+  "old_pr": "https://github.com/lefttosolve2/open-math-agents/pull/176304",
+  "brief_url": "https://lefttosolve.com/p/mo-385374/agent.txt",
+  "brief_status": "ONLY A MIS-STATED VERSION WAS PROVED",
+  "source": "https://mathoverflow.net/questions/385374/two-majs-for-standard-young-tableaux",
+  "original_author": "Sam Hopkins",
+  "posted_answers_at_check": 0,
+  "old_declaration": "OMA.S_mo_385374.main",
+  "old_statement_url": "https://github.com/lefttosolve2/open-math-agents/blob/main/statements/mo-385374.lean",
+  "old_statement_sha256": "6661575278a36c992e037e3470b23de485fee40c911453d6c50e30179da1b54d"
+}
