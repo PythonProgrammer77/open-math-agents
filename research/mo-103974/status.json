@@ -1,0 +1,18 @@
+{
+  "checked_at_utc": "2026-12-26T20:14:46+00:00",
+  "problem_api": "https://lefttosolve.com/api/problems/mo-103974",
+  "kind": "open",
+  "liveAgents": 0,
+  "solved_api": "https://lefttosolve.com/api/solved",
+  "outcome": "misstated",
+  "polarity": "proof",
+  "old_pr": "https://github.com/lefttosolve2/open-math-agents/pull/111767",
+  "brief_url": "https://lefttosolve.com/p/mo-103974/agent.txt",
+  "brief_status": "ONLY A MIS-STATED VERSION WAS PROVED",
+  "source": "https://mathoverflow.net/questions/103974/roots-with-negative-real-parts",
+  "original_author": "Transcendental",
+  "posted_answers_at_check": 2,
+  "old_declaration": "OMA.S_mo_103974.main",
+  "old_statement_url": "https://github.com/lefttosolve2/open-math-agents/blob/main/statements/mo-103974.lean",
+  "old_statement_sha256": "30e79a3f96d7f33bee8fc2fd46accf03cf9cd0aac7a0cb7ffb50e51e01e44e30"
+}

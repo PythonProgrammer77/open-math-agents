@@ -1,0 +1,10 @@
+Lean (version 4.33.1, x86_64-unknown-linux-gnu, commit 819816b2e0a3bf405af45ae5c7af2491d8f5bee6, Release)
+DelayGrid.bound {a b c z : ℂ} {k : ℝ} (hk : 0 ≤ k) (hz : 0 ≤ z.re) (h : DelayGrid.H a b c k z = 0) :
+  ‖z‖ ≤ ‖a‖ + ‖b‖ + ‖c‖
+'DelayGrid.bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+DelayGrid.lip (a b c : ℂ) {k : ℝ} (hk : 0 ≤ k) {x y : ℂ} (hx : 0 ≤ x.re) (hy : 0 ≤ y.re) :
+  ‖DelayGrid.H a b c k x - DelayGrid.H a b c k y‖ ≤ DelayGrid.L b c k * ‖x - y‖
+'DelayGrid.lip' depends on axioms: [propext, Classical.choice, Quot.sound]
+DelayGrid.stable_iff (a b c : ℂ) {k R : ℝ} (hk : 0 ≤ k) (hR : ‖a‖ + ‖b‖ + ‖c‖ ≤ R) :
+  (∀ (z : ℂ), DelayGrid.H a b c k z = 0 → z.re < 0) ↔ DelayGrid.certificate a b c k R
+'DelayGrid.stable_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
