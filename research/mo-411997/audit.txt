@@ -1,0 +1,20 @@
+Lean (version 4.33.1, x86_64-unknown-linux-gnu, commit 819816b2e0a3bf405af45ae5c7af2491d8f5bee6, Release)
+BoxSlices.stars (p : ℕ) (q : ℤ) :
+  ∏ j ∈ Finset.range (p + 1), max 0 (↑q + 1 + ↑j) =
+    if 0 ≤ q then ↑(p + 1).factorial * ↑((q.toNat + p + 1).choose (p + 1)) else 0
+'BoxSlices.stars' depends on axioms: [propext, Classical.choice, Quot.sound]
+BoxSlices.product_error (f : ℕ → ℝ) (u B R : ℝ) (hB : 0 ≤ B) (hR : 0 ≤ R) (hu : |u| ≤ R) (hf : ∀ (j : ℕ), |f j| ≤ R)
+  (hd : ∀ (j : ℕ), |f j - u| ≤ B) (p : ℕ) : |∏ j ∈ Finset.range (p + 1), f j - u ^ (p + 1)| ≤ (↑p + 1) * B * R ^ p
+'BoxSlices.product_error' depends on axioms: [propext, Classical.choice, Quot.sound]
+BoxSlices.slice_bound {W B m θ : ℝ} (hm : 1 ≤ m) (hW : 0 ≤ W) (hB : 0 ≤ B) (hθ : |θ| ≤ W) (e : ℕ → ℝ)
+  (he : ∀ (j : ℕ), |e j| ≤ B) (p : ℕ) :
+  |∏ j ∈ Finset.range (p + 1), max 0 (m * θ + e j) - m ^ (p + 1) * max 0 θ ^ (p + 1)| ≤
+    (↑p + 1) * B * (W + B) ^ p * m ^ p
+'BoxSlices.slice_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+BoxSlices.total.{u_1} {ι : Type u_1} (s : Finset ι) (sign θ : ι → ℝ) (e : ι → ℕ → ℝ) (p : ℕ) {W B m : ℝ} (hm : 1 ≤ m)
+  (hW : 0 ≤ W) (hB : 0 ≤ B) (hs : ∀ i ∈ s, |sign i| ≤ 1) (hθ : ∀ i ∈ s, |θ i| ≤ W)
+  (he : ∀ i ∈ s, ∀ (j : ℕ), |e i j| ≤ B) :
+  |∑ i ∈ s, sign i * ∏ j ∈ Finset.range (p + 1), max 0 (m * θ i + e i j) -
+        m ^ (p + 1) * ∑ i ∈ s, sign i * max 0 (θ i) ^ (p + 1)| ≤
+    ↑s.card * ((↑p + 1) * B * (W + B) ^ p) * m ^ p
+'BoxSlices.total' depends on axioms: [propext, Classical.choice, Quot.sound]
