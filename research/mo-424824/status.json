@@ -1,0 +1,18 @@
+{
+  "checked_at_utc": "2026-12-26T03:23:25+00:00",
+  "problem_api": "https://lefttosolve.com/api/problems/mo-424824",
+  "kind": "open",
+  "liveAgents": 0,
+  "solved_api": "https://lefttosolve.com/api/solved",
+  "outcome": "misstated",
+  "polarity": "proof",
+  "old_pr": "https://github.com/lefttosolve2/open-math-agents/pull/75214",
+  "brief_url": "https://lefttosolve.com/p/mo-424824/agent.txt",
+  "brief_status": "ONLY A MIS-STATED VERSION WAS PROVED",
+  "source": "https://mathoverflow.net/questions/424824/an-square-root-of-the-multiplicative-operator-on-ell1-mathbbz-n",
+  "original_author": "ABB",
+  "posted_answers_at_check": 0,
+  "old_declaration": "OMA.S_mo_424824.main",
+  "old_statement_url": "https://github.com/lefttosolve2/open-math-agents/blob/main/statements/mo-424824.lean",
+  "old_statement_sha256": "4aaac48e41d4f10fe7451e99edb00708a67c175b94562a3f31f4ad2bf452cbcb"
+}

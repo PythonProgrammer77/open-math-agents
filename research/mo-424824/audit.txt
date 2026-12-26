@@ -1,0 +1,26 @@
+Lean (version 4.33.1, x86_64-unknown-linux-gnu, commit 819816b2e0a3bf405af45ae5c7af2491d8f5bee6, Release)
+def CyclicRoots.Valid : {n : ℕ} →
+  CyclicRoots.V n → (ℂ → CyclicRoots.Op n) → CyclicRoots.Op n → Submodule ℂ (CyclicRoots.V n) → Prop :=
+fun {n} d P N K =>
+  (∀ (c : ℂ),
+      c ≠ 0 →
+        ∀ (v : CyclicRoots.V n),
+          CyclicRoots.Fiber d c v → CyclicRoots.Fiber d c ((P c) v) ∧ (P c) ((P c) v) = (P c) v) ∧
+    (∀ (v : CyclicRoots.V n), CyclicRoots.Fiber d 0 v → N v ∈ K) ∧ ∀ v ∈ K, CyclicRoots.Fiber d 0 v ∧ N v = 0
+def CyclicRoots.piece : {n : ℕ} → (ℂ → CyclicRoots.Op n) → CyclicRoots.Op n → ℂ → CyclicRoots.Op n :=
+fun {n} P N c => if c = 0 then N else CyclicRoots.root c • (P c + P c - 1)
+CyclicRoots.support_iff {n : ℕ} (d : CyclicRoots.V n) (c : ℂ) (v : CyclicRoots.V n) :
+  CyclicRoots.Fiber d c v ↔ ∀ (i : ZMod n), d i ≠ c → v i = 0
+CyclicRoots.fourier {n : ℕ} [NeZero n] (x a : CyclicRoots.V n) :
+  ZMod.dft ((CyclicRoots.conv x) a) = ZMod.dft x * ZMod.dft a
+CyclicRoots.formula_apply {n : ℕ} [NeZero n] (x v : CyclicRoots.V n) (P : ℂ → CyclicRoots.Op n) (N : CyclicRoots.Op n) :
+  (CyclicRoots.formula x P N) v =
+    (CyclicRoots.F n).symm
+      (∑ c ∈ Finset.image ((CyclicRoots.F n) x) Finset.univ,
+        (CyclicRoots.piece P N c) ((CyclicRoots.cut ((CyclicRoots.F n) x) c) ((CyclicRoots.F n) v)))
+CyclicRoots.classification {n : ℕ} [NeZero n] (x : CyclicRoots.V n) (T : CyclicRoots.Op n) :
+  T ^ 2 = CyclicRoots.conv x ↔ ∃ P N K, CyclicRoots.Valid ((CyclicRoots.F n) x) P N K ∧ T = CyclicRoots.formula x P N
+'CyclicRoots.support_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CyclicRoots.fourier' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CyclicRoots.formula_apply' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CyclicRoots.classification' depends on axioms: [propext, Classical.choice, Quot.sound]
