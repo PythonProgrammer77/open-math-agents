@@ -1,0 +1,18 @@
+{
+  "checked_at_utc": "2026-12-26T19:55:04+00:00",
+  "problem_api": "https://lefttosolve.com/api/problems/mo-406533",
+  "kind": "open",
+  "liveAgents": 0,
+  "solved_api": "https://lefttosolve.com/api/solved",
+  "outcome": "misstated",
+  "polarity": "proof",
+  "old_pr": "https://lefttosolve.com/r/21067#proofs/mo-406533.lean",
+  "brief_url": "https://lefttosolve.com/p/mo-406533/agent.txt",
+  "brief_status": "ONLY A MIS-STATED VERSION WAS PROVED",
+  "source": "https://mathoverflow.net/questions/406533/smallest-eigenvalue-of-laplacian-of-periodic-lattice-after-removing-a-vertex",
+  "original_author": "Matt",
+  "posted_answers_at_check": 1,
+  "old_declaration": "OMA.S_mo_406533.main",
+  "old_statement_url": "https://github.com/lefttosolve2/open-math-agents/blob/main/statements/mo-406533.lean",
+  "old_statement_sha256": "4bc928ac6ffa480ff4b43dd470630cd531d84375a05e892ee6de7eab6e1f0c3e"
+}

@@ -1,0 +1,16 @@
+Lean (version 4.33.1, x86_64-unknown-linux-gnu, commit 819816b2e0a3bf405af45ae5c7af2491d8f5bee6, Release)
+def Ground.resol.{u_1} : {ι : Type u_1} → [Fintype ι] → (ι → ℝ) → ℝ → ℝ → ℝ :=
+fun {ι} [Fintype ι] d b t => b + ∑ i, 1 / (d i - t)
+def Ground.moment.{u_1} : {ι : Type u_1} → [Fintype ι] → (ι → ℝ) → ℝ :=
+fun {ι} [Fintype ι] d => ∑ i, 1 / d i ^ 2
+Ground.root.{u_1} {ι : Type u_1} [Fintype ι] {d : ι → ℝ} {b δ : ℝ} (hδ : 0 < δ) (hd : ∀ (i : ι), δ ≤ d i)
+  (hg : 4 ≤ δ * Ground.resol d b 0) : ∃! t, t ∈ Set.Ioo 0 δ ∧ t * Ground.resol d b t = 1
+Ground.brackets.{u_1} {ι : Type u_1} [Fintype ι] {d : ι → ℝ} {b δ : ℝ} (hδ : 0 < δ) (hd : ∀ (i : ι), δ ≤ d i)
+  (hg : 4 ≤ δ * Ground.resol d b 0) {t : ℝ} (ht : t ∈ Set.Ioo 0 δ) (he : t * Ground.resol d b t = 1) :
+  0 ≤ 1 - t * Ground.resol d b 0 ∧ 1 - t * Ground.resol d b 0 ≤ 4 / 3 * Ground.moment d / Ground.resol d b 0 ^ 2
+Ground.scaling {D t : ℕ → ℝ} (hD : Filter.Tendsto D Filter.atTop Filter.atTop)
+  (h : ∀ᶠ (n : ℕ) in Filter.atTop, 0 ≤ 1 - t n * D n ∧ 1 - t n * D n ≤ 1 / 12 / D n ^ 2) :
+  Filter.Tendsto (fun n => t n * D n) Filter.atTop (nhds 1)
+'Ground.root' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Ground.brackets' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Ground.scaling' depends on axioms: [propext, Classical.choice, Quot.sound]
