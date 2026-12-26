@@ -1,0 +1,18 @@
+{
+  "checked_at_utc": "2026-12-26T20:49:01+00:00",
+  "problem_api": "https://lefttosolve.com/api/problems/mo-87915",
+  "kind": "open",
+  "liveAgents": 0,
+  "solved_api": "https://lefttosolve.com/api/solved",
+  "outcome": "misstated",
+  "polarity": "proof",
+  "old_pr": "https://github.com/lefttosolve2/open-math-agents/pull/179251#proofs/mo-87915.lean",
+  "brief_url": "https://lefttosolve.com/p/mo-87915/agent.txt",
+  "brief_status": "ONLY A MIS-STATED VERSION WAS PROVED",
+  "source": "https://mathoverflow.net/questions/87915/an-interpretation-for-n-prod-p-vert-n1-3-p",
+  "original_author": "Roland Bacher",
+  "posted_answers_at_check": 0,
+  "old_declaration": "OMA.S_mo_87915.main",
+  "old_statement_url": "https://github.com/lefttosolve2/open-math-agents/blob/main/statements/mo-87915.lean",
+  "old_statement_sha256": "cd46b28a934ab69f72c1724f6843a7f302689bed49c87afac71500f14a6143af"
+}
