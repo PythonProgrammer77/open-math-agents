@@ -1,0 +1,18 @@
+Lean (version 4.33.1, x86_64-unknown-linux-gnu, commit 819816b2e0a3bf405af45ae5c7af2491d8f5bee6, Release)
+Axes.reflection.{u_1} {ι : Type u_1} [DecidableEq ι] (i j : ι) (s : ℝ) :
+  Axes.mirror i (Axes.ray j s) = Axes.ray j (if i = j then s else -s)
+'Axes.reflection' depends on axioms: [propext, Classical.choice, Quot.sound]
+Axes.rule.{u_1} {E : Type u_1} [DecidableEq E] (b : E → E) (hb : Function.Involutive b) (x y : E) :
+  Axes.swap b x y = if x = y ∨ y = b x then (y, x) else (b y, b x)
+'Axes.rule' depends on axioms: [propext]
+Axes.length.{u_1} {E : Type u_1} [DecidableEq E] (b : E → E) (w : List E) : (Axes.U b w).length = w.length
+'Axes.length' depends on axioms: [propext]
+Axes.inverse.{u_1} {E : Type u_1} [DecidableEq E] (b : E → E) (hb : Function.Involutive b) :
+  Function.Involutive (Axes.U b)
+'Axes.inverse' depends on axioms: [propext, Quot.sound]
+Axes.conjugates.{u_1} {E : Type u_1} [DecidableEq E] (b : E → E) (hb : Function.Involutive b) (pre : List E) (x y : E)
+  (post : List E) :
+  ∃ a c tail,
+    Axes.U b (pre ++ x :: y :: post) = Axes.U b pre ++ a :: c :: tail ∧
+      Axes.U b (pre ++ (Axes.swap b x y).1 :: (Axes.swap b x y).2 :: post) = Axes.U b pre ++ c :: a :: tail
+'Axes.conjugates' depends on axioms: [propext, Quot.sound]
