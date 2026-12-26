@@ -1,0 +1,8 @@
+Lean (version 4.33.1, x86_64-unknown-linux-gnu, commit 819816b2e0a3bf405af45ae5c7af2491d8f5bee6, Release)
+MixedJets.onto.{u_1} {K : Type u_1} [Field K] (N : ℕ) (B : Finset K) (w : K → K) (h : 2 * B.card ≤ N) :
+  (MixedJets.jets N B w).range = ⊤
+'MixedJets.onto' depends on axioms: [propext, Classical.choice, Quot.sound]
+MixedJets.bounds.{u_1} {K : Type u_1} [Field K] (N : ℕ) (B : Finset K) (w : K → K) :
+  N - B.card ≤ Module.finrank K ↥(MixedJets.jets N B w).ker ∧
+    Module.finrank K ↥(MixedJets.jets N B w).ker ≤ N - min B.card (N / 2)
+'MixedJets.bounds' depends on axioms: [propext, Classical.choice, Quot.sound]

@@ -1,0 +1,18 @@
+{
+  "checked_at_utc": "2026-12-26T20:02:26+00:00",
+  "problem_api": "https://lefttosolve.com/api/problems/mo-206340",
+  "kind": "open",
+  "liveAgents": 0,
+  "solved_api": "https://lefttosolve.com/api/solved",
+  "outcome": "misstated",
+  "polarity": "proof",
+  "old_pr": "https://github.com/lefttosolve2/open-math-agents/pull/68876",
+  "brief_url": "https://lefttosolve.com/p/mo-206340/agent.txt",
+  "brief_status": "ONLY A MIS-STATED VERSION WAS PROVED",
+  "source": "https://mathoverflow.net/questions/206340/dimension-of-a-certain-subspace-of-univariate-polynomials",
+  "original_author": "Gorav Jindal",
+  "posted_answers_at_check": 1,
+  "old_declaration": "OMA.S_mo_206340.main",
+  "old_statement_url": "https://github.com/lefttosolve2/open-math-agents/blob/main/statements/mo-206340.lean",
+  "old_statement_sha256": "c4cfd9e46be407eb26980a640fd1f5c4519120ca896fee4e7ffc33a11f75fe08"
+}
