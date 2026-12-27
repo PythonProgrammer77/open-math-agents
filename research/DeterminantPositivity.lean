@@ -1,0 +1,2194 @@
+import OMAStatements.S_mo_245543
+
+/-!
+Real smoothness of functions holomorphic on a neighborhood in several complex variables.
+Average over the complex lines through the evaluation point, then switch the order of
+integration to reproduce the function by a smooth compactly supported convolution.
+No global regularity outside the neighborhood is required.
+-/
+open Metric Set Filter Topology MeasureTheory Real
+open scoped ContDiff Convolution
+noncomputable section
+namespace HolomorphicSmooth
+variable {H : Type} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [FiniteDimensional ℂ H]
+  [MeasurableSpace H] [BorelSpace H]
+variable [InnerProductSpace ℝ H] [IsScalarTower ℝ ℂ H] [FiniteDimensional ℝ H]
+
+omit [FiniteDimensional ℂ H] in
+lemma rotate (a : ℂ) (ha : ‖a‖ = 1) (g : H → ℂ) :
+    (∫ z : H, g (a • z)) = ∫ z : H, g z := by
+  have hn : a ≠ 0 := norm_ne_zero_iff.mp (ha.symm ▸ one_ne_zero)
+  let e : H ≃ₗᵢ[ℝ] H := {
+    (LinearEquiv.smulOfNeZero ℂ H a hn).restrictScalars ℝ with
+    norm_map' := fun z => by change ‖a • z‖ = ‖z‖; rw [norm_smul,ha,one_mul] }
+  exact e.measurePreserving.integral_comp e.toHomeomorph.measurableEmbedding g
+
+lemma radial (H : Type) [NormedAddCommGroup H] [InnerProductSpace ℝ H]
+    [FiniteDimensional ℝ H] [MeasurableSpace H] [BorelSpace H] {r : ℝ} (hr : 0 < r) :
+    ∃ b : H → ℝ, ContDiff ℝ ∞ b ∧ HasCompactSupport b ∧ (0 < ∫ z, b z) ∧
+      (∀ x y : H, ‖x‖ = ‖y‖ → b x = b y) ∧ (∀ x, r ≤ ‖x‖ → b x = 0) := by
+  let f : ContDiffBump (0 : ℝ) := ⟨r^2/2,r^2,by positivity,by nlinarith⟩
+  let b := fun x : H => f (‖x‖ ^ 2)
+  have hb : ContDiff ℝ ∞ b := f.contDiff.comp (contDiff_norm_sq ℝ)
+  have he (x : H) (hx : r ≤ ‖x‖) : b x = 0 := by
+    apply f.zero_of_le_dist
+    rw [Real.dist_eq,sub_zero,abs_of_nonneg (sq_nonneg _)]
+    exact pow_le_pow_left₀ hr.le hx _
+  have hc : HasCompactSupport b := HasCompactSupport.intro (isCompact_closedBall (0:H) r)
+    (fun z hz => he z (by rw [mem_closedBall,dist_zero_right,not_le] at hz;exact hz.le))
+  refine ⟨b,hb,hc,?_,fun x y h => by simp only [b,h],he⟩
+  apply integral_pos_of_integrable_nonneg_nonzero (x := (0:H)) hb.continuous
+    (hb.continuous.integrable_of_hasCompactSupport hc) (fun x => f.nonneg)
+  simpa only [b,norm_zero,ne_eq,zero_pow (by decide : 2 ≠ 0)] using
+    (show f 0 ≠ 0 from (show f 0 = 1 from f.eventuallyEq_one.eq_of_nhds).symm ▸ one_ne_zero)
+
+omit [FiniteDimensional ℂ H] [InnerProductSpace ℂ H] [IsScalarTower ℝ ℂ H] in
+lemma swap (b : H → ℝ) (hc : HasCompactSupport b) (G : ℝ → H → ℂ)
+    (hg : Continuous (Function.uncurry G)) (hgb : ∀ θ z, b z = 0 → G θ z = 0) :
+    (∫ θ in (0:ℝ)..2*π, ∫ z, G θ z) = ∫ z, ∫ θ in (0:ℝ)..2*π, G θ z := by
+  have he (g : ℝ → ℂ) : (∫ θ in (0:ℝ)..2*π, g θ) = ∫ θ : Icc (0:ℝ) (2*π), g θ ∂(Measure.comap Subtype.val volume) := by
+    rw [intervalIntegral.integral_of_le (by positivity), integral_subtype_comap measurableSet_Icc,
+        integral_Icc_eq_integral_Ioc]
+  simp_rw [he]
+  have : IsFiniteMeasureOnCompacts (Measure.comap (Subtype.val : Icc (0:ℝ) (2*π) → ℝ) volume) :=
+    IsFiniteMeasureOnCompacts.comap' volume continuous_subtype_val
+      (MeasurableEmbedding.subtype_coe measurableSet_Icc)
+  apply integral_integral_swap_of_hasCompactSupport
+  · exact hg.comp (continuous_subtype_val.prodMap continuous_id)
+  · apply HasCompactSupport.intro (isCompact_univ.prod (show IsCompact (tsupport b) from hc))
+    intro p hp
+    apply hgb
+    by_contra hn
+    exact hp ⟨mem_univ _,subset_tsupport b hn⟩
+
+omit [InnerProductSpace ℝ H] [IsScalarTower ℝ ℂ H] [FiniteDimensional ℝ H]
+  [MeasurableSpace H] [BorelSpace H] [FiniteDimensional ℂ H] in
+lemma line {g : H → ℂ} (x z : H) {r : ℝ}
+    (hd : ∀ w ∈ ball x r, DifferentiableAt ℂ g w) (hz : ‖z‖ < r) :
+    (∫ θ in (0:ℝ)..2*π, g (x - circleMap 0 1 θ • z)) = (2 * π) • g x := by
+  have hd' : DiffContOnCl ℂ (fun t : ℂ => g (x - t • z)) (ball 0 |(1:ℝ)|) := by
+    apply DifferentiableOn.diffContOnCl
+    rw [abs_one,closure_ball _ (by norm_num : (1:ℝ) ≠ 0)]
+    intro t ht
+    rw [mem_closedBall,dist_zero_right] at ht
+    apply DifferentiableAt.differentiableWithinAt
+    apply DifferentiableAt.comp t (hd (x - t • z) ?_) (by fun_prop : DifferentiableAt ℂ (fun a : ℂ => x - a • z) t)
+    rw [mem_ball,dist_eq_norm,sub_right_comm,sub_self,zero_sub,norm_neg,norm_smul]
+    exact (mul_le_of_le_one_left (norm_nonneg _) ht).trans_lt hz
+  have h := hd'.circleAverage
+  rw [circleAverage, zero_smul,sub_zero, inv_smul_eq_iff₀ (by positivity)] at h
+  exact h
+
+omit [FiniteDimensional ℂ H] in
+lemma average (b : H → ℝ) (hc : HasCompactSupport b) (hb : Continuous b)
+    (hrad : ∀ x y : H, ‖x‖ = ‖y‖ → b x = b y) {r : ℝ}
+    (hs : ∀ x, r ≤ ‖x‖ → b x = 0) {g : H → ℂ} (hg : Continuous g) (x : H)
+    (hd : ∀ w ∈ ball x r, DifferentiableAt ℂ g w) :
+    (∫ z, b z • g (x - z)) = (∫ z, b z) • g x := by
+  let G := fun (θ : ℝ) (z : H) => b z • g (x - circleMap 0 1 θ • z)
+  have hcirc := continuous_circleMap (0:ℂ) 1
+  have he := swap b hc G (by unfold Function.uncurry G; fun_prop)
+    (fun θ z hz => by simp only [G,hz,zero_smul])
+  have ht (θ : ℝ) : (∫ z, G θ z) = ∫ z, b z • g (x - z) := by
+    have hn : ‖circleMap 0 1 θ‖ = 1 := by simp [norm_circleMap_zero]
+    rw [← rotate _ hn (fun z => b z • g (x - z))]
+    apply integral_congr_ae
+    filter_upwards with z
+    exact congrArg (· • g (x - circleMap 0 1 θ • z))
+      (hrad z _ (by rw [norm_smul, hn, one_mul]))
+  have hz (z : H) : (∫ θ in (0:ℝ)..2*π, G θ z) = b z • ((2*π) • g x) := by
+    unfold G
+    rw [intervalIntegral.integral_smul]
+    by_cases h : b z = 0
+    · rw [h,zero_smul,zero_smul]
+    rw [line x z hd (lt_of_not_ge (fun h' => h (hs z h')))]
+  simp_rw [ht,hz] at he
+  rw [intervalIntegral.integral_const,sub_zero,integral_smul_const,smul_comm (∫ z,b z)] at he
+  exact (smul_right_injective ℂ (by positivity : (2:ℝ)*π ≠ 0)) he
+
+omit [FiniteDimensional ℂ H] in
+theorem smooth {x : H} {f : H → ℂ} (hf : ∀ᶠ z in 𝓝 x, DifferentiableAt ℂ f z) :
+    ContDiffAt ℝ ∞ f x := by
+  obtain ⟨R,hR,hsub⟩ := Metric.nhds_basis_closedBall.mem_iff.mp hf
+  let r := R / 4
+  have hr : 0 < r := by unfold r; positivity
+  have hR' : R = 4*r := by unfold r; ring
+  let u : ContDiffBump x := ⟨2*r,3*r,by positivity,by linarith⟩
+  let g := fun z => u z • f z
+  have hg : Continuous g := by
+    rw [continuous_iff_continuousAt]
+    intro z
+    by_cases hz : z ∈ closedBall x R
+    · have hd : DifferentiableAt ℂ f z := hsub hz
+      exact u.continuous.continuousAt.smul hd.continuousAt
+    · apply (continuousAt_const (y := (0:ℂ))).congr
+      filter_upwards [isClosed_closedBall.isOpen_compl.mem_nhds hz] with w hw
+      have hw' : R < dist w x := lt_of_not_ge hw
+      change (0:ℂ) = u w • f w
+      rw [u.zero_of_le_dist (show 3*r ≤ dist w x by linarith), zero_smul]
+  have he (z : H) (hz : z ∈ ball x (2*r)) : g z = f z := by
+    rw [show g z = u z • f z from rfl, u.one_of_mem_closedBall (ball_subset_closedBall hz),one_smul]
+  obtain ⟨b,hb,hc,hm,hrad,hs⟩ := radial H hr
+  have hconv := hc.contDiff_convolution_left (ContinuousLinearMap.lsmul ℝ (E:=ℂ) ℝ)
+    hb (hg.locallyIntegrable (μ := volume))
+  apply (hconv.const_smul (∫ z,b z)⁻¹).contDiffAt.congr_of_eventuallyEq
+  filter_upwards [ball_mem_nhds x hr] with y hy
+  have hd : ∀ w ∈ ball y r, DifferentiableAt ℂ g w := by
+    intro w hw
+    have hw' : w ∈ ball x (2*r) := ball_subset_ball' (by
+      rw [mem_ball] at hy;linarith : r + dist y x ≤ 2*r) hw
+    have hd' : DifferentiableAt ℂ f w :=
+      hsub (ball_subset_closedBall (ball_subset_ball (by linarith : 2*r ≤ R) hw'))
+    exact hd'.congr_of_eventuallyEq (eventuallyEq_of_mem (isOpen_ball.mem_nhds hw') he)
+  change f y = (∫ z,b z)⁻¹ • ∫ z, b z • g (y - z)
+  rw [average b hc hb.continuous hrad hs hg y hd,inv_smul_smul₀ hm.ne',
+    he y (ball_subset_ball (by linarith : r ≤ 2*r) hy)]
+
+theorem scalar {n : ℕ} {x : Fin n → ℂ} {f : (Fin n → ℂ) → ℂ}
+    (hf : ∀ᶠ z in 𝓝 x, DifferentiableAt ℂ f z) : ContDiffAt ℝ ∞ f x := by
+  let e : EuclideanSpace ℂ (Fin n) ≃L[ℂ] (Fin n → ℂ) :=
+    PiLp.continuousLinearEquiv 2 ℂ (fun _ => ℂ)
+  let := InnerProductSpace.complexToReal (G := EuclideanSpace ℂ (Fin n))
+  have hd : ∀ᶠ z in 𝓝 (e.symm x), DifferentiableAt ℂ (f ∘ e) z := by
+    have h : Tendsto e (𝓝 (e.symm x)) (𝓝 x) := by
+      simpa only [e.apply_symm_apply] using e.continuous.tendsto (e.symm x)
+    filter_upwards [h.eventually hf] with z hz
+    exact hz.comp z e.differentiableAt
+  have he := (smooth hd).comp x (e.symm.contDiff.restrict_scalars ℝ).contDiffAt
+  simpa only [Function.comp_assoc,
+    ContinuousLinearEquiv.self_comp_symm, Function.comp_id] using he
+
+theorem vector {n m : ℕ} {x : Fin n → ℂ} {f : (Fin n → ℂ) → Fin m → ℂ}
+    (hf : ∀ᶠ z in 𝓝 x, DifferentiableAt ℂ f z) : ContDiffAt ℝ ∞ f x := by
+  rw [contDiffAt_pi]
+  intro i
+  apply scalar
+  filter_upwards [hf] with z hz
+  exact (differentiableAt_pi.mp hz) i
+
+end HolomorphicSmooth
+end
+
+
+/-!
+Real alternating forms on paired complex frames. Change of complex frame multiplies
+the real evaluation by a squared modulus. Reduce to a compact set by taking a
+unitary frame of the image. Summing finitely many pulled back volume forms then
+produces a form strictly positive on every complex plane of the given dimension.
+-/
+open OMA.S_mo_245543
+open Set Filter Topology Module
+open scoped ContDiff Matrix
+noncomputable section
+namespace FrameOrder
+variable {n m p : ℕ} {X : Type} [TopologicalSpace X]
+
+lemma paired (p : ℕ) : ∃ b : Basis (Fin (2 * p)) ℝ (E p),
+    (∀ i, b (evenSlot i) = Pi.basisFun ℂ (Fin p) i) ∧
+    (∀ i, b (oddSlot i) = Complex.I • Pi.basisFun ℂ (Fin p) i) := by
+  let e := Pi.basisFun ℂ (Fin p)
+  let index : Fin (2*p) → Fin p := fun i => ⟨i.val / 2,by omega⟩
+  let v := fun i : Fin (2*p) =>
+    if i.val % 2 = 0 then e (index i) else Complex.I • e (index i)
+  have he (i : Fin p) : v (evenSlot i) = e i := by
+    have hi : index (evenSlot i) = i := Fin.ext (by simp [index,evenSlot])
+    unfold v
+    rw [hi,if_pos (by simp [evenSlot])]
+  have ho (i : Fin p) : v (oddSlot i) = Complex.I • e i := by
+    have hi : index (oddSlot i) = i := Fin.ext (by simp only [index,oddSlot];omega)
+    unfold v
+    rw [hi,if_neg (by simp only [oddSlot];omega)]
+  let S := Submodule.span ℝ (range v)
+  have hspan : ⊤ ≤ S := by
+    intro x _
+    rw [← e.sum_repr x]
+    apply S.sum_mem
+    intro i _
+    have he' : e i ∈ S := Submodule.subset_span ⟨_,he i⟩
+    have ho' : Complex.I • e i ∈ S := Submodule.subset_span ⟨_,ho i⟩
+    generalize (e.repr x) i = a
+    rw [← Complex.re_add_im a,add_smul,mul_smul,Complex.coe_smul,Complex.coe_smul]
+    exact S.add_mem (S.smul_mem _ he') (S.smul_mem _ ho')
+  have hdim : Fintype.card (Fin (2*p)) = finrank ℝ (E p) := by
+    rw [← Module.finrank_mul_finrank ℝ ℂ (E p),Complex.finrank_real_complex,
+      finrank_pi,Fintype.card_fin,Fintype.card_fin]
+  refine ⟨basisOfTopLeSpanOfCardEqFinrank v hspan hdim,?_,?_⟩
+  · rw [coe_basisOfTopLeSpanOfCardEqFinrank];exact he
+  rw [coe_basisOfTopLeSpanOfCardEqFinrank];exact ho
+
+lemma isFrame {b : Basis (Fin (2*p)) ℝ (E p)}
+    (he : ∀ i, b (evenSlot i) = Pi.basisFun ℂ (Fin p) i)
+    (ho : ∀ i, b (oddSlot i) = Complex.I • Pi.basisFun ℂ (Fin p) i)
+    (v : Fin (2*p) → E n) :
+    (LinearIndependent ℂ (fun i : Fin p => v (evenSlot i)) ∧
+      (∀ i : Fin p, v (oddSlot i) = Complex.I • v (evenSlot i))) ↔
+    ∃ L : E p →ₗ[ℂ] E n, Function.Injective L ∧ v = L ∘ b := by
+  constructor
+  · rintro ⟨hl,hv⟩
+    let L := (Pi.basisFun ℂ (Fin p)).constr ℂ (fun i => v (evenSlot i))
+    refine ⟨L,?_,?_⟩
+    · exact (Pi.basisFun ℂ (Fin p)).injective_constr_of_linearIndependent hl
+    funext i
+    have h : ∃ j : Fin p, i = evenSlot j ∨ i = oddSlot j := by
+      refine ⟨⟨i.val/2,by omega⟩,?_⟩
+      simp only [Fin.ext_iff,evenSlot,oddSlot]
+      omega
+    obtain ⟨j,rfl|rfl⟩ := h
+    · rw [Function.comp_apply,he]
+      simp only [L,Basis.constr_basis]
+    rw [Function.comp_apply,ho,map_smul,hv]
+    simp only [L,Basis.constr_basis]
+  · rintro ⟨L,hl,rfl⟩
+    simp only [Function.comp_apply,he,ho,map_smul]
+    exact ⟨(Pi.basisFun ℂ (Fin p)).linearIndependent.map' L (LinearMap.ker_eq_bot.mpr hl),
+      fun _ => trivial⟩
+
+lemma detValue (b : Basis (Fin (2*p)) ℝ (E p)) (U : E p →ₗ[ℂ] E p) :
+    b.det (U ∘ b) = Complex.normSq (LinearMap.det U) := by
+  change b.det ((U.restrictScalars ℝ) ∘ b) = _
+  rw [b.det_comp, b.det_self, mul_one, LinearMap.det_restrictScalars,Algebra.norm_complex_eq]
+  rfl
+
+lemma scale (b : Basis (Fin (2*p)) ℝ (E p))
+    (L : E p →ₗ[ℂ] E n) (U : E p →ₗ[ℂ] E p)
+    (g : E n [⋀^Fin (2*p)]→L[ℝ] ℂ) :
+    (g (L ∘ U ∘ b)).re = (g (L ∘ b)).re * Complex.normSq (LinearMap.det U) := by
+  let f := Complex.reCLM.toLinearMap.compAlternatingMap
+    (g.toAlternatingMap.compLinearMap (L.restrictScalars ℝ))
+  change f (U ∘ b) = f b * _
+  conv_lhs => rw [AlternatingMap.eq_smul_basis_det b f]
+  rw [AlternatingMap.smul_apply,smul_eq_mul,detValue]
+
+lemma scale_pos (U : E p →ₗ[ℂ] E p) (hU : Function.Injective U) :
+    0 < Complex.normSq (LinearMap.det U) :=
+  Complex.normSq_pos.mpr ((U.isUnit_iff_isUnit_det).mp
+    ((LinearMap.isUnit_iff_ker_eq_bot U).mpr (LinearMap.ker_eq_bot.mpr hU))).ne_zero
+
+lemma volume (b : Basis (Fin (2*p)) ℝ (E p)) (B : E n →ₗ[ℂ] E p) :
+    ∃ g : E n [⋀^Fin (2*p)]→L[ℝ] ℂ, ∀ L : E p →ₗ[ℂ] E n,
+      (g (L ∘ b)).re = Complex.normSq (LinearMap.det (B.comp L)) := by
+  let f := Complex.ofRealCLM.toLinearMap.compAlternatingMap
+    (b.det.compLinearMap (B.restrictScalars ℝ))
+  have hf : Continuous f := by
+    change Continuous (fun v : Fin (2*p) → E n => (b.det (B ∘ v) : ℂ))
+    simp only [Basis.det_apply]
+    apply Complex.continuous_ofReal.comp
+    apply Continuous.matrix_det
+    apply continuous_matrix
+    intro i j
+    exact (b.coord i).continuous_of_finiteDimensional.comp
+      (B.continuous_of_finiteDimensional.comp (continuous_apply j))
+  let g : E n [⋀^Fin (2*p)]→L[ℝ] ℂ :=
+    { f.toMultilinearMap with
+      cont := hf
+      map_eq_zero_of_eq' := fun v i j => f.map_eq_zero_of_eq v }
+  refine ⟨g,fun L => ?_⟩
+  change ((b.det ((B.comp L) ∘ b) : ℂ)).re = _
+  rw [Complex.ofReal_re,detValue]
+
+lemma normalized (n p : ℕ) :
+    ∃ K : Set (E p →L[ℂ] E n), IsCompact K ∧ (∀ L ∈ K, Function.Injective L) ∧
+      ∀ M : E p →ₗ[ℂ] E n, Function.Injective M →
+        ∃ L ∈ K, ∃ U : E p →ₗ[ℂ] E p, Function.Injective U ∧ M = L.toLinearMap.comp U := by
+  let e := EuclideanSpace.equiv (Fin n) ℂ
+  let a := EuclideanSpace.equiv (Fin p) ℂ
+  let K : Set (E p →L[ℂ] E n) := {L | ∀ x, ‖e.symm (L x)‖ = ‖a.symm x‖}
+  refine ⟨K,?_,?_,?_⟩
+  · have hc : IsClosed K := by
+      unfold K
+      simp only [Set.ofPred_forall]
+      exact isClosed_iInter fun x => isClosed_eq (by fun_prop) continuous_const
+    apply IsCompact.of_isClosed_subset (isCompact_closedBall (0 : E p →L[ℂ] E n)
+      (‖e.toContinuousLinearMap‖ * ‖a.symm.toContinuousLinearMap‖)) hc
+    intro L hL
+    rw [Metric.mem_closedBall,dist_zero_right]
+    apply ContinuousLinearMap.opNorm_le_bound _ (by positivity)
+    intro x
+    have he : ‖e (e.symm (L x))‖ ≤ ‖e.toContinuousLinearMap‖ * ‖e.symm (L x)‖ :=
+      e.toContinuousLinearMap.le_opNorm _
+    rw [e.apply_symm_apply,hL x] at he
+    rw [mul_assoc]
+    exact he.trans (mul_le_mul_of_nonneg_left (a.symm.toContinuousLinearMap.le_opNorm x)
+      (norm_nonneg _))
+  · intro L hL x y he
+    have h : ‖a.symm (x-y)‖ = 0 := by
+      rw [← hL _,map_sub,he,sub_self,map_zero,norm_zero]
+    exact sub_eq_zero.mp (a.symm.injective ((norm_eq_zero.mp h).trans (map_zero _).symm))
+  intro M hm
+  let F := e.symm.toLinearEquiv.toLinearMap.comp M
+  have hF : Function.Injective F := e.symm.injective.comp hm
+  have hd : finrank ℂ (LinearMap.range F) = p := by
+    rw [LinearMap.finrank_range_of_inj hF,finrank_pi,Fintype.card_fin]
+  let o := ((stdOrthonormalBasis ℂ (LinearMap.range F)).reindex (finCongr hd)).repr
+  let U := a.toLinearEquiv.toLinearMap.comp (o.toLinearEquiv.toLinearMap.comp F.rangeRestrict)
+  let J := e.toLinearEquiv.toLinearMap.comp ((LinearMap.range F).subtype.comp
+    (o.symm.toLinearEquiv.toLinearMap.comp a.symm.toLinearEquiv.toLinearMap))
+  refine ⟨J.toContinuousLinearMap,?_,U,?_,?_⟩
+  · intro x
+    change ‖e.symm (e (o.symm (a.symm x) : EuclideanSpace ℂ (Fin n)))‖ = _
+    rw [e.symm_apply_apply]
+    exact o.symm.norm_map _
+  · intro x y h
+    exact hF (congrArg Subtype.val (o.injective (a.injective h)))
+  · apply LinearMap.ext
+    intro x
+    change M x = e (o.symm (a.symm (a (o (F.rangeRestrict x)))) : EuclideanSpace ℂ (Fin n))
+    rw [a.symm_apply_apply,o.symm_apply_apply]
+    exact (e.apply_symm_apply _).symm
+
+theorem positive_volume (n : ℕ) (b : Basis (Fin (2*p)) ℝ (E p)) :
+    ∃ g : E n [⋀^Fin (2*p)]→L[ℝ] ℂ, ∀ M : E p →ₗ[ℂ] E n,
+      Function.Injective M → 0 < (g (M ∘ b)).re := by
+  classical
+  obtain ⟨K,hK,hi,hN⟩ := normalized n p
+  choose g hg using volume (n := n) b
+  let V := fun (B : E n →ₗ[ℂ] E p) => {L : E p →L[ℂ] E n | 0 < (g B (L ∘ b)).re}
+  have ho (B : E n →ₗ[ℂ] E p) : IsOpen (V B) := by
+    apply isOpen_lt continuous_const
+    exact Complex.continuous_re.comp ((g B).cont.comp
+      (continuous_pi fun j => continuous_id.clm_apply continuous_const))
+  have hc : K ⊆ ⋃ B, V B := by
+    intro L hL
+    obtain ⟨B,hB⟩ := L.toLinearMap.exists_leftInverse_of_injective
+      (LinearMap.ker_eq_bot.mpr (hi L hL))
+    apply mem_iUnion.mpr
+    refine ⟨B,?_⟩
+    change 0 < (g B (L.toLinearMap ∘ b)).re
+    rw [hg,hB]
+    exact scale_pos _ Function.injective_id
+  obtain ⟨t,ht⟩ := hK.elim_finite_subcover V ho hc
+  refine ⟨∑ B ∈ t,g B,fun M hM => ?_⟩
+  obtain ⟨L,hL,U,hU,rfl⟩ := hN M hM
+  change 0 < ((∑ B ∈ t,g B) (L.toLinearMap ∘ U ∘ b)).re
+  rw [scale,ContinuousAlternatingMap.sum_apply,Complex.re_sum]
+  refine mul_pos (Finset.sum_pos' ?_ ?_) (scale_pos U hU)
+  · intro B _
+    rw [hg]
+    exact Complex.normSq_nonneg _
+  obtain ⟨B,hB,h⟩ := mem_iUnion₂.mp (ht hL)
+  exact ⟨B,hB,h⟩
+
+end FrameOrder
+end
+
+/-!
+Smooth positive reference forms and uniform bounds over a compact complex atlas.
+The form here is an order unit for evaluations on complex frames. No requirement
+of closedness is made on the reference form, or on the form that it bounds.
+-/
+open OMA.S_mo_245543
+open Set Filter Topology Module
+open scoped ContDiff Matrix
+noncomputable section
+namespace FrameOrder
+variable {n m p : ℕ} {X : Type} [TopologicalSpace X]
+
+lemma eval_smooth {k : ℕ} {f : E n → E m [⋀^Fin k]→L[ℝ] ℂ} {z : E n}
+    (hf : ∀ v, ContDiffAt ℝ ∞ (fun x => f x v) z) : ContDiffAt ℝ ∞ f z := by
+  obtain ⟨b,_,_⟩ := paired m
+  let T : (E m [⋀^Fin k]→L[ℝ] ℂ) →ₗ[ℝ] ((Fin k → Fin (2*m)) → ℂ) :=
+    { toFun := fun g v => g (b ∘ v)
+      map_add' := fun _ _ => rfl
+      map_smul' := fun _ _ => rfl }
+  have hi : Function.Injective T := by
+    intro g h he
+    apply ContinuousAlternatingMap.toAlternatingMap_injective
+    exact b.ext_alternating (fun v _ => congrFun he v)
+  obtain ⟨S,hS⟩ := T.exists_leftInverse_of_injective (LinearMap.ker_eq_bot.mpr hi)
+  have ht : ContDiffAt ℝ ∞ (fun x => T (f x)) z :=
+    contDiffAt_pi.mpr (fun v => hf (b ∘ v))
+  apply (S.toContinuousLinearMap.contDiff.contDiffAt.comp z ht).congr_of_eventuallyEq
+  exact Eventually.of_forall fun x => (LinearMap.congr_fun hS (f x)).symm
+
+lemma pull_smooth {k : ℕ} (g : E n [⋀^Fin k]→L[ℝ] ℂ)
+    {T : E n → E n →L[ℝ] E n} {z : E n} (ht : ContDiffAt ℝ ∞ T z) :
+    ContDiffAt ℝ ∞ (fun x => g.compContinuousLinearMap (T x)) z := by
+  apply eval_smooth
+  intro v
+  have h : ContDiffAt ℝ ∞ (fun x i => T x (v i)) z :=
+    contDiffAt_pi.mpr (fun _ => ht.clm_apply contDiffAt_const)
+  exact g.toContinuousMultilinearMap.contDiff.contDiffAt.comp z h
+
+variable {A : Atlas n X}
+
+lemma transition (ha : ComplexAtlas A) (i j k x : X) (hi : x ∈ (A i).source)
+    (hj : x ∈ (A j).source) (hk : x ∈ (A k).source) :
+    fderiv ℝ (fun z => A k ((A i).symm z)) (A i x) =
+      (fderiv ℝ (fun z => A k ((A j).symm z)) (A j x)).comp
+        (fderiv ℝ (fun z => A j ((A i).symm z)) (A i x)) := by
+  let T := fun i j z => A j ((A i).symm z)
+  have he : T i j (A i x) = A j x := by simp only [T,(A i).left_inv hi]
+  have hc : T i k =ᶠ[𝓝 (A i x)] T j k ∘ T i j := by
+    have h : ∀ᶠ z in 𝓝 (A i x), (A i).symm z ∈ (A j).source := by
+      apply ((A i).continuousAt_symm ((A i).map_source hi)).eventually
+      rw [(A i).left_inv hi]
+      exact (A j).open_source.eventually_mem hj
+    filter_upwards [h] with z hz
+    simp only [T,Function.comp_apply,(A j).left_inv hz]
+  have hd : DifferentiableAt ℝ (T j k) (T i j (A i x)) := by
+    rw [he]
+    exact (ha.2 j k x hj hk).restrictScalars ℝ
+  change fderiv ℝ (T i k) (A i x) = (fderiv ℝ (T j k) (A j x)).comp _
+  rw [hc.fderiv_eq,fderiv_comp (A i x) hd ((ha.2 i j x hi hj).restrictScalars ℝ),he]
+
+lemma tangent (ha : ComplexAtlas A) (i j x : X) (hi : x ∈ (A i).source)
+    (hj : x ∈ (A j).source) :
+    ∃ D : E n →ₗ[ℂ] E n, Function.Injective D ∧
+      ∀ v, fderiv ℝ (fun z => A j ((A i).symm z)) (A i x) v = D v := by
+  let T := fun i j z => A j ((A i).symm z)
+  have ht := transition ha i j i x hi hj hi
+  have he : T i i =ᶠ[𝓝 (A i x)] id :=
+    eventuallyEq_of_mem ((A i).open_target.mem_nhds ((A i).map_source hi))
+      (fun _ h => (A i).right_inv h)
+  have hid : fderiv ℝ (T i i) (A i x) = ContinuousLinearMap.id ℝ (E n) := by
+    rw [he.fderiv_eq,fderiv_id]
+  rw [show fderiv ℝ (fun z => A i ((A i).symm z)) (A i x) = _ from hid,
+    (ha.2 i j x hi hj).fderiv_restrictScalars ℝ] at ht
+  refine ⟨(fderiv ℂ (T i j) (A i x)).toLinearMap,?_,fun v => ?_⟩
+  · exact Function.LeftInverse.injective (f := ⇑(fderiv ℂ (T i j) (A i x)))
+      (g := ⇑(fderiv ℝ (T j i) (A j x))) (fun v => DFunLike.congr_fun ht.symm v)
+  rw [(ha.2 i j x hi hj).fderiv_restrictScalars ℝ]
+  rfl
+
+variable {A : Atlas n X}
+
+lemma localForm [T2Space X] (ha : ComplexAtlas A) (i : X)
+    (g : E n [⋀^Fin (2*p)]→L[ℝ] ℂ) :
+    ∃ (b : X → ℝ) (F : Form n (2*p) X), Continuous b ∧ b i = 1 ∧
+      (∀ x, 0 ≤ b x) ∧ (∀ x, b x ≠ 0 → x ∈ (A i).source) ∧ SmoothForm A F ∧
+      ∀ j x, x ∈ (A j).source → F j (A j x) =
+        b x • g.compContinuousLinearMap (fderiv ℝ (fun z => A i ((A j).symm z)) (A j x)) := by
+  classical
+  obtain ⟨f,hf,hc,hd,hr,h1⟩ := exists_contDiff_tsupport_subset (n := ⊤)
+    ((A i).open_target.mem_nhds ((A i).map_source (ha.1 i)))
+  let K := (A i).symm '' tsupport f
+  have hK : IsClosed K := (IsCompact.image_of_continuousOn hc
+    ((A i).continuousOn_symm.mono hf)).isClosed
+  have hk : K ⊆ (A i).source := by
+    rintro _ ⟨z,hz,rfl⟩
+    exact (A i).map_target (hf hz)
+  let b := fun x => if x ∈ (A i).source then f (A i x) else 0
+  have hb (x : X) (hx : b x ≠ 0) : x ∈ K := by
+    by_cases h : x ∈ (A i).source
+    · refine ⟨A i x,subset_tsupport f ?_,(A i).left_inv h⟩
+      show f (A i x) ≠ 0
+      intro he
+      exact hx (by simp [b,h,he])
+    exact False.elim (hx (if_neg h))
+  let T := fun j z => A i ((A j).symm z)
+  let F : Form n (2*p) X := fun j z => b ((A j).symm z) •
+    g.compContinuousLinearMap (fderiv ℝ (T j) z)
+  have ht (j x : X) (hj : x ∈ (A j).source) : F j (A j x) =
+      b x • g.compContinuousLinearMap (fderiv ℝ (T j) (A j x)) := by
+    simp only [F,(A j).left_inv hj]
+  refine ⟨b,F,?_,by simp [b,ha.1 i,h1],?_,fun x hx => hk (hb x hx),⟨?_,?_⟩,ht⟩
+  · rw [continuous_iff_continuousAt]
+    intro x
+    by_cases hx : x ∈ K
+    · have h := hd.continuous
+      apply (h.continuousAt.comp ((A i).continuousAt (hk hx))).congr
+      filter_upwards [(A i).open_source.mem_nhds (hk hx)] with y hy
+      exact (if_pos hy).symm
+    apply (continuousAt_const (y := (0:ℝ))).congr
+    filter_upwards [hK.isOpen_compl.mem_nhds hx] with y hy
+    exact (not_ne_iff.mp (mt (hb y) hy)).symm
+  · intro x
+    unfold b
+    split
+    · exact (hr (mem_range_self _)).1
+    exact le_rfl
+  · intro j z hz
+    apply ContDiffAt.contDiffWithinAt
+    have hcont := (A j).continuousAt_symm hz
+    by_cases hx : (A j).symm z ∈ K
+    · have h₁ := hcont.eventually ((A i).open_source.eventually_mem (hk hx))
+      have h₂ := (A j).open_target.eventually_mem hz
+      have he : ContDiffAt ℝ ∞ (T j) z := by
+        apply HolomorphicSmooth.vector
+        filter_upwards [h₁,h₂] with w hw hw'
+        simpa only [(A j).right_inv hw'] using ha.2 j i _ ((A j).map_target hw') hw
+      have hD : ContDiffAt ℝ ∞ (fderiv ℝ (T j)) z := he.fderiv_right (by simp)
+      apply ((hd.contDiffAt.comp z he).smul (pull_smooth g hD)).congr_of_eventuallyEq
+      filter_upwards [h₁] with w hw
+      simp only [F,b,if_pos hw,T]
+      rfl
+    apply (contDiffAt_const (c := (0:E n [⋀^Fin (2*p)]→L[ℝ] ℂ))).congr_of_eventuallyEq
+    filter_upwards [hcont.eventually (hK.isOpen_compl.eventually_mem hx)] with w hw
+    apply ContinuousAlternatingMap.ext
+    intro v
+    simp only [F,not_ne_iff.mp (mt (hb _) hw),ContinuousAlternatingMap.smul_apply,
+      zero_smul]
+    rfl
+  intro j k x hj hk'
+  dsimp only
+  rw [ht j x hj,ht k x hk']
+  by_cases h : b x = 0
+  · apply ContinuousAlternatingMap.ext
+    intro v
+    simp [h]
+  have he : fderiv ℝ (T j) (A j x) =
+      (fderiv ℝ (T k) (A k x)).comp (fderiv ℝ (fun z => A k ((A j).symm z)) (A j x)) :=
+    transition ha _ _ _ _ hj hk' (hk (hb x h))
+  rw [he]
+  rfl
+
+variable {A : Atlas n X} {k : ℕ}
+
+lemma smooth_zero (A : Atlas n X) (k : ℕ) : SmoothForm A (0 : Form n k X) :=
+  ⟨fun _ => contDiffOn_const,fun _ _ _ _ _ => rfl⟩
+
+lemma smooth_add {f g : Form n k X} (hf : SmoothForm A f) (hg : SmoothForm A g) :
+    SmoothForm A (f+g) := by
+  refine ⟨fun i => (hf.1 i).add (hg.1 i),?_⟩
+  intro i j x hi hj
+  simp only [Pi.add_apply,hf.2 i j x hi hj,hg.2 i j x hi hj]
+  rfl
+
+lemma smooth_smul {f : Form n k X} (c : ℝ) (hf : SmoothForm A f) :
+    SmoothForm A (c • f) := by
+  refine ⟨fun i => (hf.1 i).const_smul c,?_⟩
+  intro i j x hi hj
+  simp only [Pi.smul_apply,hf.2 i j x hi hj]
+  rfl
+
+lemma smooth_sum {ι : Type} {F : ι → Form n k X}
+    (hf : ∀ i, SmoothForm A (F i)) (t : Finset ι) : SmoothForm A (∑ i ∈ t, F i) := by
+  classical
+  induction t using Finset.induction_on with
+  | empty => rw [Finset.sum_empty];exact smooth_zero A k
+  | @insert i t hi ih =>
+    rw [Finset.sum_insert hi]
+    exact smooth_add (hf i) ih
+
+variable {A : Atlas n X}
+
+theorem global_positive [T2Space X] [CompactSpace X] (ha : ComplexAtlas A)
+    (b : Basis (Fin (2*p)) ℝ (E p)) :
+    ∃ F : Form n (2*p) X, SmoothForm A F ∧
+      ∀ i x, x ∈ (A i).source → ∀ L : E p →ₗ[ℂ] E n, Function.Injective L →
+        0 < (F i (A i x) (L ∘ b)).re := by
+  classical
+  obtain ⟨g,hg⟩ := positive_volume n b
+  choose u f hc h1 hn hs hf he using fun j => localForm ha j g
+  let V := fun j => {x | 0 < u j x}
+  have ho : ∀ i, IsOpen (V i) := fun i => isOpen_lt continuous_const (hc i)
+  obtain ⟨t,ht⟩ := isCompact_univ.elim_finite_subcover V ho (fun x _ =>
+    mem_iUnion.mpr ⟨x,show 0 < u x x by rw [h1];exact zero_lt_one⟩)
+  refine ⟨∑ j ∈ t, f j,smooth_sum hf t,?_⟩
+  intro i x hx L hL
+  have hp (j : X) (h : 0 < u j x) : 0 < (f j i (A i x) (L ∘ b)).re := by
+    obtain ⟨D,hD,hE⟩ := tangent ha i j x hx (hs j x h.ne')
+    rw [he _ _ _ hx,ContinuousAlternatingMap.smul_apply,Complex.smul_re,smul_eq_mul]
+    apply mul_pos h
+    rw [ContinuousAlternatingMap.compContinuousLinearMap_apply]
+    simpa only [Function.comp_def,LinearMap.comp_apply,hE] using
+      hg (D.comp L) (hD.comp hL)
+  rw [Finset.sum_apply,Finset.sum_apply,ContinuousAlternatingMap.sum_apply,Complex.re_sum]
+  apply Finset.sum_pos'
+  · intro j _
+    rcases (hn j x).eq_or_lt with h|h
+    · rw [he _ _ _ hx,ContinuousAlternatingMap.smul_apply,← h,zero_smul,Complex.zero_re]
+    exact (hp j h).le
+  obtain ⟨j,hj,h⟩ := mem_iUnion₂.mp (ht (mem_univ x))
+  exact ⟨j,hj,hp j h⟩
+
+variable {A : Atlas n X}
+
+lemma chart_bound (b : Basis (Fin (2*p)) ℝ (E p))
+    {u f : Form n (2*p) X} (hu : SmoothForm A u) (hf : SmoothForm A f)
+    (hp : ∀ i x, x ∈ (A i).source → ∀ M : E p →ₗ[ℂ] E n, Function.Injective M →
+      0 < (u i (A i x) (M ∘ b)).re)
+    (i : X) {K : Set (E n)} (hc : IsCompact K) (ht : K ⊆ (A i).target) :
+    ∃ c : ℝ, ∀ z ∈ K, ∀ M : E p →ₗ[ℂ] E n, Function.Injective M →
+      (f i z (M ∘ b)).re ≤ c * (u i z (M ∘ b)).re := by
+  obtain ⟨S,hS,hi,hN⟩ := normalized n p
+  let W := K ×ˢ S
+  let V := fun (g : Form n (2*p) X) (q : E n × (E p →L[ℂ] E n)) =>
+    (g i q.1 (q.2 ∘ b)).re
+  have hV (g : Form n (2*p) X) (hg : SmoothForm A g) : ContinuousOn (V g) W := by
+    have h₁ : ContinuousOn (fun q : E n × (E p →L[ℂ] E n) => g i q.1) W :=
+      (hg.1 i).continuousOn.comp continuous_fst.continuousOn (fun q hq => ht hq.1)
+    have h₂ : Continuous (fun q : E n × (E p →L[ℂ] E n) => q.2 ∘ b) :=
+      continuous_pi fun _ => continuous_snd.clm_apply continuous_const
+    exact Complex.continuous_re.comp_continuousOn (h₁.eval h₂.continuousOn)
+  have hv (q : E n × (E p →L[ℂ] E n)) (hq : q ∈ W) : 0 < V u q := by
+    have h := ht hq.1
+    have h' := hp i _ ((A i).map_target h) q.2.toLinearMap (hi q.2 hq.2)
+    rw [(A i).right_inv h] at h'
+    exact h'
+  obtain ⟨c,hl⟩ := (hc.prod hS).bddAbove_image
+    ((hV f hf).div (hV u hu) (fun q hq => (hv q hq).ne'))
+  refine ⟨c,fun z hz M hM => ?_⟩
+  obtain ⟨L,hL,U,hU,rfl⟩ := hN M hM
+  have hq : (z,L) ∈ W := ⟨hz,hL⟩
+  have he : V f (z,L) / V u (z,L) ≤ c := hl (mem_image_of_mem _ hq)
+  change (f i z (L.toLinearMap ∘ U ∘ b)).re ≤ c * (u i z (L.toLinearMap ∘ U ∘ b)).re
+  rw [scale,scale,← mul_assoc]
+  exact mul_le_mul_of_nonneg_right ((div_le_iff₀ (hv _ hq)).mp he) (scale_pos U hU).le
+
+theorem dominates [CompactSpace X] (ha : ComplexAtlas A) (b : Basis (Fin (2*p)) ℝ (E p))
+    {u f : Form n (2*p) X} (hu : SmoothForm A u) (hf : SmoothForm A f)
+    (hp : ∀ i x, x ∈ (A i).source → ∀ M : E p →ₗ[ℂ] E n, Function.Injective M →
+      0 < (u i (A i x) (M ∘ b)).re) :
+    ∃ c : ℝ, 0 < c ∧ ∀ x, ∀ M : E p →ₗ[ℂ] E n, Function.Injective M →
+      (f x (A x x) (M ∘ b)).re ≤ c * (u x (A x x) (M ∘ b)).re := by
+  classical
+  have hloc (i : X) : ∃ (V : Set X) (c : ℝ), IsOpen V ∧ i ∈ V ∧
+      ∀ x ∈ V, ∀ M : E p →ₗ[ℂ] E n, Function.Injective M →
+        (f x (A x x) (M ∘ b)).re ≤ c * (u x (A x x) (M ∘ b)).re := by
+    obtain ⟨r,hr,ht⟩ := Metric.nhds_basis_closedBall.mem_iff.mp
+      ((A i).open_target.mem_nhds ((A i).map_source (ha.1 i)))
+    obtain ⟨c,hc⟩ := chart_bound b hu hf hp i (isCompact_closedBall _ _) ht
+    refine ⟨(A i).source ∩ (A i) ⁻¹' Metric.ball (A i i) r,c,
+      (A i).continuousOn.isOpen_inter_preimage (A i).open_source Metric.isOpen_ball,
+      ⟨ha.1 i,Metric.mem_ball_self hr⟩,?_⟩
+    intro x hx M hM
+    obtain ⟨D,hD,hE⟩ := tangent ha x i x (ha.1 x) hx.1
+    rw [hf.2 x i x (ha.1 x) hx.1,hu.2 x i x (ha.1 x) hx.1]
+    simpa only [ContinuousAlternatingMap.compContinuousLinearMap_apply,Function.comp_def,
+      LinearMap.comp_apply,hE] using
+        hc _ (Metric.ball_subset_closedBall hx.2) (D.comp M) (hD.comp hM)
+  choose V c ho hi hl using hloc
+  obtain ⟨t,ht⟩ := isCompact_univ.elim_finite_subcover V ho (fun x _ =>
+    mem_iUnion.mpr ⟨x,hi x⟩)
+  obtain ⟨C,hC⟩ := (t.finite_toSet.image c).bddAbove
+  refine ⟨max C 1,lt_of_lt_of_le zero_lt_one (le_max_right _ _),fun x M hM => ?_⟩
+  obtain ⟨i,hix,hx⟩ := mem_iUnion₂.mp (ht (mem_univ x))
+  exact (hl i x hx M hM).trans (mul_le_mul_of_nonneg_right
+    ((hC (mem_image_of_mem c hix)).trans (le_max_left _ _)) (hp x x (ha.1 x) M hM).le)
+
+end FrameOrder
+end
+
+/-!
+Construct a global orthogonal projection from arbitrary holomorphic transition matrices
+over a compact Hausdorff base. The rows of the embedding matrix are the local frames
+multiplied by smooth cutoffs supported in their charts.
+-/
+open OMA.S_mo_245543
+open Set Filter Topology
+open scoped ContDiff Matrix
+noncomputable section
+namespace BundleProjection
+variable {n r d : ℕ} {X : Type} [TopologicalSpace X]
+
+open scoped ComplexOrder
+lemma gram (L : Matrix (Fin d) (Fin r) ℂ) (h : Function.Injective L.mulVec) :
+    IsUnit (Lᴴ * L).det :=
+  (Matrix.isUnit_iff_isUnit_det _).mp (Matrix.PosDef.conjTranspose_mul_self L h).isUnit
+
+lemma hermitian (L : Matrix (Fin d) (Fin r) ℂ) :
+    (L * (Lᴴ * L)⁻¹ * Lᴴ).IsHermitian := by
+  unfold Matrix.IsHermitian
+  rw [Matrix.conjTranspose_mul,Matrix.conjTranspose_mul,Matrix.conjTranspose_nonsing_inv,
+    Matrix.conjTranspose_mul,Matrix.conjTranspose_conjTranspose, Matrix.mul_assoc]
+
+lemma retract (L : Matrix (Fin d) (Fin r) ℂ) (h : Function.Injective L.mulVec) :
+    L * (Lᴴ * L)⁻¹ * Lᴴ * L = L := by
+  rw [Matrix.mul_assoc,Matrix.mul_assoc,Matrix.nonsing_inv_mul _ (gram L h),Matrix.mul_one]
+
+lemma idem (L : Matrix (Fin d) (Fin r) ℂ) (h : Function.Injective L.mulVec) :
+    (L * (Lᴴ * L)⁻¹ * Lᴴ) * (L * (Lᴴ * L)⁻¹ * Lᴴ) = (L * (Lᴴ * L)⁻¹ * Lᴴ) := by
+  rw [← Matrix.mul_assoc,← Matrix.mul_assoc,retract L h]
+
+lemma sameRange (L : Matrix (Fin d) (Fin r) ℂ) (h : Function.Injective L.mulVec) :
+    range L.mulVec = range (L * (Lᴴ * L)⁻¹ * Lᴴ).mulVec := by
+  apply Set.Subset.antisymm
+  · rintro _ ⟨x,rfl⟩
+    exact ⟨_,(Matrix.mulVec_mulVec x _ L).trans (by rw [retract L h])⟩
+  · rintro _ ⟨x,rfl⟩
+    rw [Matrix.mul_assoc,← Matrix.mulVec_mulVec]
+    exact Set.mem_range_self _
+
+lemma invariant (L M : Matrix (Fin d) (Fin r) ℂ)
+    (h : Function.Injective L.mulVec) (k : Function.Injective M.mulVec)
+    {U V : Mat r} (hu : L * U = M) (hv : M * V = L) :
+    L * (Lᴴ * L)⁻¹ * Lᴴ = M * (Mᴴ * M)⁻¹ * Mᴴ := by
+  let P := L * (Lᴴ * L)⁻¹ * Lᴴ
+  let Q := M * (Mᴴ * M)⁻¹ * Mᴴ
+  have h₁ : P * M = M := by rw [← hu,← Matrix.mul_assoc,show P * L = L from retract L h]
+  have h₂ : Q * L = L := by rw [← hv,← Matrix.mul_assoc,show Q * M = M from retract M k]
+  have h₃ : P * Q = Q := by
+    change P * (M * _ * Mᴴ) = _
+    rw [← Matrix.mul_assoc,← Matrix.mul_assoc,h₁]
+  have h₄ : Q * P = P := by
+    change Q * (L * _ * Lᴴ) = _
+    rw [← Matrix.mul_assoc,← Matrix.mul_assoc,h₂]
+  have he := congrArg Matrix.conjTranspose h₄
+  rw [Matrix.conjTranspose_mul,show Pᴴ = P from hermitian L,show Qᴴ = Q from hermitian M,h₃] at he
+  exact he.symm
+
+variable {s : Set (E n)} {k : ℕ}
+
+lemma mulSmooth {L : E n → Matrix (Fin d) (Fin r) ℂ}
+    {B : E n → Matrix (Fin r) (Fin k) ℂ}
+    (hL : ∀ i j, ContDiffOn ℝ ∞ (fun z => L z i j) s)
+    (hB : ∀ i j, ContDiffOn ℝ ∞ (fun z => B z i j) s)
+    (i : Fin d) (j : Fin k) : ContDiffOn ℝ ∞ (fun z => (L z * B z) i j) s := by
+  simp only [Matrix.mul_apply]
+  exact ContDiffOn.sum fun a _ => (hL i a).mul (hB a j)
+
+lemma detSmooth {B : E n → Mat r}
+    (hB : ∀ i j, ContDiffOn ℝ ∞ (fun z => B z i j) s) :
+    ContDiffOn ℝ ∞ (fun z => (B z).det) s := by
+  simp only [Matrix.det_apply]
+  apply ContDiffOn.sum
+  intro σ _
+  apply ContDiffOn.const_smul
+  exact contDiffOn_prod (fun i _ => hB (σ i) i)
+
+lemma invSmooth {B : E n → Mat r}
+    (hB : ∀ i j, ContDiffOn ℝ ∞ (fun z => B z i j) s)
+    (hn : ∀ z ∈ s, IsUnit (B z).det) (i j : Fin r) :
+    ContDiffOn ℝ ∞ (fun z => (B z)⁻¹ i j) s := by
+  simp only [Matrix.inv_def,Ring.inverse_eq_inv,Matrix.smul_apply,smul_eq_mul,
+    Matrix.adjugate_apply]
+  apply ((detSmooth hB).inv (fun z hz => (hn z hz).ne_zero)).mul
+  apply detSmooth (B := fun z => (B z).updateRow j (Pi.single i 1))
+  intro a b
+  by_cases h : a = j
+  · subst a
+    simp only [Matrix.updateRow_self]
+    exact contDiffOn_const
+  simp only [Matrix.updateRow_ne h]
+  exact hB a b
+
+lemma smooth {L : E n → Matrix (Fin d) (Fin r) ℂ}
+    (hL : ∀ i j, ContDiffOn ℝ ∞ (fun z => L z i j) s)
+    (hn : ∀ z ∈ s, Function.Injective (L z).mulVec) (i j : Fin d) :
+    ContDiffOn ℝ ∞ (fun z => (L z * ((L z)ᴴ * L z)⁻¹ * (L z)ᴴ) i j) s := by
+  have hT : ∀ i j, ContDiffOn ℝ ∞ (fun z => (L z)ᴴ i j) s := by
+    intro a b
+    exact (starL' ℝ : ℂ ≃L[ℝ] ℂ).contDiff.comp_contDiffOn (hL b a)
+  have hinv := invSmooth (B := fun z => (L z)ᴴ * L z)
+    (mulSmooth hT hL) (fun z hz => gram _ (hn z hz))
+  exact mulSmooth (L := fun z => L z * ((L z)ᴴ * L z)⁻¹)
+    (B := fun z => (L z)ᴴ) (mulSmooth hL hinv) hT i j
+
+variable {A : Atlas n X} {G : Frames r X}
+
+lemma cutoff [T2Space X] (ha : ComplexAtlas A) (hg : BundleData A G) (i : X) :
+    ∃ b : X → ℂ, Continuous b ∧ b i = 1 ∧ (∀ x, b x ≠ 0 → x ∈ (A i).source) ∧
+      ∀ (j : X) (a c : Fin r), ContDiffOn ℝ ∞
+        (fun z => b ((A j).symm z) * G j i ((A j).symm z) a c) (A j).target := by
+  classical
+  obtain ⟨f,hf,hc,hd,_,h1⟩ := exists_contDiff_tsupport_subset (n := ⊤)
+    ((A i).open_target.mem_nhds ((A i).map_source (ha.1 i)))
+  let K := (A i).symm '' tsupport f
+  have hK : IsClosed K := (IsCompact.image_of_continuousOn hc
+    ((A i).continuousOn_symm.mono hf)).isClosed
+  have hk : K ⊆ (A i).source := by
+    rintro _ ⟨z,hz,rfl⟩
+    exact (A i).map_target (hf hz)
+  let b := fun x => if x ∈ (A i).source then (f (A i x) : ℂ) else 0
+  have hb (x : X) (hx : b x ≠ 0) : x ∈ K := by
+    by_cases h : x ∈ (A i).source
+    · refine ⟨A i x,subset_tsupport f ?_,(A i).left_inv h⟩
+      show f (A i x) ≠ 0
+      intro he
+      exact hx (by simp [b,h,he])
+    exact False.elim (hx (if_neg h))
+  refine ⟨b,?_,by simp [b,ha.1 i,h1],fun x hx => hk (hb x hx),?_⟩
+  · rw [continuous_iff_continuousAt]
+    intro x
+    by_cases hx : x ∈ K
+    · have h := Complex.continuous_ofReal.comp (hd.continuous)
+      apply (h.continuousAt.comp ((A i).continuousAt (hk hx))).congr
+      filter_upwards [(A i).open_source.mem_nhds (hk hx)] with y hy
+      exact (if_pos hy).symm
+    apply (continuousAt_const (y := (0:ℂ))).congr
+    filter_upwards [hK.isOpen_compl.mem_nhds hx] with y hy
+    exact (not_ne_iff.mp (mt (hb y) hy)).symm
+  intro j a c z hz
+  apply ContDiffAt.contDiffWithinAt
+  have ht := (A j).continuousAt_symm hz
+  by_cases hx : (A j).symm z ∈ K
+  · have h₁ := ht.eventually ((A i).open_source.eventually_mem (hk hx))
+    have h₂ := (A j).open_target.eventually_mem hz
+    have he : ContDiffAt ℝ ∞ (fun w => A i ((A j).symm w)) z := by
+      apply HolomorphicSmooth.vector
+      filter_upwards [h₁,h₂] with w hw hw'
+      simpa only [(A j).right_inv hw'] using ha.2 j i _ ((A j).map_target hw') hw
+    have hm : ContDiffAt ℝ ∞ (fun w => G j i ((A j).symm w) a c) z := by
+      apply HolomorphicSmooth.scalar
+      filter_upwards [h₁,h₂] with w hw hw'
+      simpa only [(A j).right_inv hw'] using hg.2.2 j i _ ((A j).map_target hw') hw a c
+    apply (((Complex.ofRealCLM.contDiff.comp hd).contDiffAt.comp z he).mul hm).congr_of_eventuallyEq
+    filter_upwards [h₁] with w hw
+    simp only [b,if_pos hw,Function.comp_apply,Complex.ofRealCLM_apply]
+  apply (contDiffAt_const (c := (0:ℂ))).congr_of_eventuallyEq
+  filter_upwards [ht.eventually (hK.isOpen_compl.eventually_mem hx)] with w hw
+  rw [not_ne_iff.mp (mt (hb _) hw),zero_mul]
+
+variable {A : Atlas n X} {G : Frames r X}
+
+theorem exists_projection [T2Space X] [CompactSpace X]
+    (ha : ComplexAtlas A) (hg : BundleData A G) : ∃ d, ∃ P : X → Mat d, Projection A G P := by
+  classical
+  choose b hc h1 hb hs using cutoff ha hg
+  let U := fun i => {x | b i x ≠ 0}
+  have ho (i : X) : IsOpen (U i) := isOpen_ne_fun (hc i) continuous_const
+  have hcov : (univ : Set X) ⊆ ⋃ i, U i := fun x _ =>
+    mem_iUnion.mpr ⟨x,show b x x ≠ 0 by rw [h1];exact one_ne_zero⟩
+  obtain ⟨t,ht⟩ := isCompact_univ.elim_finite_subcover U ho hcov
+  let D := Fintype.card (t × Fin r)
+  let e : Fin D ≃ (t × Fin r) := (Fintype.equivFin _).symm
+  let L := fun (j : X) (z : E n) => Matrix.of fun (a : Fin D) (c : Fin r) =>
+    b (e a).1 ((A j).symm z) * G j (e a).1 ((A j).symm z) (e a).2 c
+  have hL (j : X) (a : Fin D) (c : Fin r) :
+      ContDiffOn ℝ ∞ (fun z => L j z a c) (A j).target := hs _ j _ c
+  have htr (i j x : X) (hi : x ∈ (A i).source) (hj : x ∈ (A j).source) :
+      L j (A j x) * G i j x = L i (A i x) := by
+    ext a c
+    simp only [Matrix.mul_apply,L,Matrix.of_apply,(A i).left_inv hi,(A j).left_inv hj,
+      mul_assoc,← Finset.mul_sum]
+    by_cases hn : b (e a).1 x = 0
+    · rw [hn,zero_mul,zero_mul]
+    rw [← Matrix.mul_apply, hg.2.1 i j _ x hi hj (hb _ x hn)]
+  have hinj (i x : X) (hi : x ∈ (A i).source) :
+      Function.Injective (L i (A i x)).mulVec := by
+    obtain ⟨j,hj,hx⟩ := mem_iUnion₂.mp (ht (mem_univ x))
+    have hn : b j x ≠ 0 := hx
+    have hj' := hb j x hn
+    have ha' : Function.Injective (L j (A j x)).mulVec := by
+      intro u v h
+      funext a
+      have he := congrFun h (e.symm (⟨j,hj⟩,a))
+      simp only [Matrix.mulVec,dotProduct,L,Matrix.of_apply,e.apply_symm_apply,
+        (A j).left_inv hj',mul_assoc,← Finset.mul_sum] at he
+      have he' : (G j j x).mulVec u a = (G j j x).mulVec v a := mul_left_cancel₀ hn he
+      rwa [hg.1 j x hj',Matrix.one_mulVec, Matrix.one_mulVec] at he'
+    intro u v h
+    have he : (G i j x).mulVec u = (G i j x).mulVec v := by
+      apply ha'
+      rw [Matrix.mulVec_mulVec, Matrix.mulVec_mulVec,htr i j x hi hj',h]
+    have he' := congrArg (G j i x).mulVec he
+    rwa [Matrix.mulVec_mulVec, Matrix.mulVec_mulVec,hg.2.1 i j i x hi hj' hi,
+      hg.1 i x hi,Matrix.one_mulVec,Matrix.one_mulVec] at he'
+  let Q := fun i z => L i z * ((L i z)ᴴ * L i z)⁻¹ * (L i z)ᴴ
+  let P := fun x => Q x (A x x)
+  refine ⟨D,P,L,hL,?_,htr,fun x =>
+    ⟨hermitian _,idem _ (hinj x x (ha.1 x)),hinj x x (ha.1 x),sameRange _ (hinj x x (ha.1 x))⟩⟩
+  intro i a c
+  have hn (z : E n) (hz : z ∈ (A i).target) : Function.Injective (L i z).mulVec := by
+    simpa only [(A i).right_inv hz] using hinj i _ ((A i).map_target hz)
+  apply (smooth (L := L i) (hL i) hn a c).congr
+  intro z hz
+  let x := (A i).symm z
+  have hi : x ∈ (A i).source := (A i).map_target hz
+  have he : Q x (A x x) = Q i (A i x) := invariant _ _ (hinj x x (ha.1 x)) (hinj i x hi)
+    (htr i x x hi (ha.1 x)) (htr x i x (ha.1 x) hi)
+  rw [show A i x = z from (A i).right_inv hz] at he
+  exact congrArg (fun B => B a c) he
+
+end BundleProjection
+end
+
+/-!
+The local identity for a line with frame V and dual W is tr(P dP ∧ dP P) = d(W dV).
+For holomorphic projective coordinates the derivative normal to the line gives the
+positive Fubini-Study form, including the scaling for the mth tensor power.
+-/
+open OMA.S_mo_245543
+open Set Filter Topology Module
+open scoped ContDiff Matrix ComplexConjugate
+noncomputable section
+namespace LinePositive
+variable {n d m : ℕ} {X : Type} [TopologicalSpace X]
+
+lemma dDot {V W : E n → E d} {z : E n}
+    (hv : DifferentiableAt ℝ V z) (hw : DifferentiableAt ℝ W z) (u : E n) :
+    fderiv ℝ (fun w => V w ⬝ᵥ W w) z u =
+      V z ⬝ᵥ fderiv ℝ W z u + fderiv ℝ V z u ⬝ᵥ W z := by
+  have hv' := differentiableAt_pi.mp hv
+  have hw' := differentiableAt_pi.mp hw
+  unfold dotProduct
+  rw [fderiv_fun_sum (A := fun i w => V w i * W w i) (fun i _ => (hv' i).mul (hw' i)), sum_apply,
+    ← Finset.sum_add_distrib]
+  apply Finset.sum_congr rfl
+  intro i _
+  rw [fderiv_fun_mul (hv' i) (hw' i),fderiv_apply hv,fderiv_apply hw,
+    add_apply, smul_apply,
+    smul_apply,smul_eq_mul,smul_eq_mul, mul_comm (W z i)]
+  rfl
+
+lemma dEval {f : E n → E d} {z : E n} (hf : ContDiffAt ℝ ∞ f z) (u v : E n) :
+    fderiv ℝ (fun w => fderiv ℝ f w v) z u = fderiv ℝ (fderiv ℝ f) z u v := by
+  have h : ContDiffAt ℝ ∞ (fderiv ℝ f) z := hf.fderiv_right (by simp)
+  rw [fderiv_clm_apply (h.differentiableAt (by simp)) (differentiableAt_const v)]
+  simp
+
+lemma connection (V W : E n → E d) :
+    ∃ α : E n → E n [⋀^Fin 1]→L[ℝ] ℂ, ∀ z v,
+      α z v = W z ⬝ᵥ fderiv ℝ V z (v 0) := by
+  let L := fun z => ∑ i : Fin d,
+    W z i • (ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin d => ℂ) i).comp (fderiv ℝ V z)
+  refine ⟨fun z => ContinuousAlternatingMap.ofSubsingleton ℝ _ _ (0 : Fin 1) (L z),?_⟩
+  intro z v
+  change L z (v 0) = _
+  simp [L,dotProduct]
+
+lemma conn_smooth {V W : E n → E d} {α : E n → E n [⋀^Fin 1]→L[ℝ] ℂ}
+    (ha : ∀ z v, α z v = W z ⬝ᵥ fderiv ℝ V z (v 0))
+    {z : E n} (hv : ContDiffAt ℝ ∞ V z) (hw : ContDiffAt ℝ ∞ W z) :
+    ContDiffAt ℝ ∞ α z := by
+  apply FrameOrder.eval_smooth
+  intro v
+  simp only [ha,dotProduct]
+  have h : ContDiffAt ℝ ∞ (fderiv ℝ V) z := hv.fderiv_right (by simp)
+  apply ContDiffAt.sum
+  intro i _
+  exact (contDiffAt_pi.mp hw i).mul
+    (contDiffAt_pi.mp (h.clm_apply (contDiffAt_const (c := v 0))) i)
+
+lemma dConn {V W : E n → E d} {α : E n → E n [⋀^Fin 1]→L[ℝ] ℂ}
+    (ha : ∀ z v, α z v = W z ⬝ᵥ fderiv ℝ V z (v 0))
+    {z : E n} (hv : ContDiffAt ℝ ∞ V z) (hw : ContDiffAt ℝ ∞ W z)
+    (v : Fin 2 → E n) :
+    extDeriv α z v = fderiv ℝ W z (v 0) ⬝ᵥ fderiv ℝ V z (v 1) -
+      fderiv ℝ W z (v 1) ⬝ᵥ fderiv ℝ V z (v 0) := by
+  have h : ContDiffAt ℝ ∞ (fderiv ℝ V) z := hv.fderiv_right (by simp)
+  have hd (u : E n) : DifferentiableAt ℝ (fun w => fderiv ℝ V w u) z :=
+    (h.clm_apply contDiffAt_const).differentiableAt (by simp)
+  rw [extDeriv_apply ((conn_smooth ha hv hw).differentiableAt (by simp)),Fin.sum_univ_two]
+  simp only [ha,show (0 : Fin 2).removeNth v 0 = v 1 from rfl,
+    show (1 : Fin 2).removeNth v 0 = v 0 from rfl, Fin.val_zero,Fin.val_one,
+    pow_zero,pow_one,one_smul,neg_smul,dDot (hw.differentiableAt (by simp)) (hd _),dEval hv]
+  rw [(hv.isSymmSndFDerivAt (by simp;exact WithTop.coe_le_coe.mpr (le_top : (2:ℕ∞) ≤ ⊤))).eq (v 0) (v 1)]
+  abel
+
+lemma two_le : minSmoothness ℝ 2 ≤ ∞ := by
+  simp
+  exact WithTop.coe_le_coe.mpr (le_top : (2:ℕ∞) ≤ ⊤)
+
+lemma eval_diff {k : ℕ} {α : E n → E n [⋀^Fin k]→L[ℝ] ℂ}
+    {z : E n} (ha : ContDiffAt ℝ ∞ α z) (v : Fin k → E n) :
+    ContDiffAt ℝ ∞ (fun w => α w v) z :=
+  (ContinuousAlternatingMap.apply ℝ (E n) ℂ v).contDiff.contDiffAt.comp z ha
+
+lemma d_smooth {k : ℕ} {α : E n → E n [⋀^Fin k]→L[ℝ] ℂ}
+    {z : E n} (ha : ContDiffAt ℝ ∞ α z) :
+    ContDiffAt ℝ ∞ (extDeriv α) z := by
+  apply FrameOrder.eval_smooth
+  intro v
+  simp only [extDeriv,ContinuousAlternatingMap.alternatizeUncurryFin_apply]
+  have hd : ContDiffAt ℝ ∞ (fderiv ℝ α) z := ha.fderiv_right (by simp)
+  apply ContDiffAt.sum
+  intro i _
+  apply ContDiffAt.const_smul
+  exact eval_diff (hd.clm_apply contDiffAt_const) _
+
+lemma d_scale {k : ℕ} {α : E n → E n [⋀^Fin k]→L[ℝ] ℂ}
+    {z : E n} (ha : ContDiffAt ℝ ∞ α z) (c : ℂ) :
+    extDeriv (c • α) z = c • extDeriv α z := by
+  have h : ContDiffAt ℝ ∞ (c • α) z := ha.const_smul c
+  apply ContinuousAlternatingMap.ext
+  intro v
+  rw [extDeriv_apply (h.differentiableAt (by simp)),ContinuousAlternatingMap.smul_apply,
+    extDeriv_apply (ha.differentiableAt (by simp)),Finset.smul_sum]
+  apply Finset.sum_congr rfl
+  intro i _
+  simp only [Pi.smul_apply,ContinuousAlternatingMap.smul_apply]
+  rw [fderiv_fun_const_smul ((eval_diff ha (i.removeNth v)).differentiableAt (by simp)) c,smul_apply,
+    smul_comm c]
+
+open Matrix in
+lemma trace_pair (V W U T R S : E d) (h : W ⬝ᵥ V = 1)
+    (hu : W ⬝ᵥ U + R ⬝ᵥ V = 0) (ht : W ⬝ᵥ T + S ⬝ᵥ V = 0) :
+    let P := vecMulVec V W
+    let A := vecMulVec U W + vecMulVec V R
+    let B := vecMulVec T W + vecMulVec V S
+    (P * (A * B - B * A) * P).trace = R ⬝ᵥ T - S ⬝ᵥ U := by
+  have hr : R ⬝ᵥ V = -(W ⬝ᵥ U) := eq_neg_of_add_eq_zero_right hu
+  have hs : S ⬝ᵥ V = -(W ⬝ᵥ T) := eq_neg_of_add_eq_zero_right ht
+  dsimp only
+  simp only [mul_sub,sub_mul,trace_sub,mul_add,add_mul,trace_add,vecMulVec_mul_vecMulVec,
+    smul_dotProduct,trace_vecMulVec,dotProduct_smul,smul_eq_mul,h,hr,hs,dotProduct_comm V W]
+  ring
+
+open Matrix in
+lemma dProj {V W : E n → E d} {P : E n → Mat d} {z : E n}
+    (hv : DifferentiableAt ℝ V z) (hw : DifferentiableAt ℝ W z)
+    (hp : ∀ᶠ w in 𝓝 z, P w = vecMulVec (V w) (W w)) (u : E n) :
+    (Matrix.of fun i j => fderiv ℝ (fun w => P w i j) z u) =
+      vecMulVec (fderiv ℝ V z u) (W z) + vecMulVec (V z) (fderiv ℝ W z u) := by
+  ext i j
+  have he : (fun w => P w i j) =ᶠ[𝓝 z] fun w => V w i * W w j := by
+    filter_upwards [hp] with w h
+    rw [h,vecMulVec_apply]
+  rw [Matrix.of_apply,he.fderiv_eq,
+    fderiv_fun_mul (differentiableAt_pi.mp hv i) (differentiableAt_pi.mp hw j),
+    fderiv_apply hv,fderiv_apply hw]
+  simp only [_root_.add_apply,_root_.smul_apply,smul_eq_mul,Matrix.add_apply,vecMulVec_apply,
+    ContinuousLinearMap.comp_apply,ContinuousLinearMap.proj_apply]
+  ring
+
+open Matrix in
+lemma trace_dConn {V W : E n → E d} {P : E n → Mat d} {z : E n}
+    {α : E n → E n [⋀^Fin 1]→L[ℝ] ℂ} (ha : ∀ z v, α z v = W z ⬝ᵥ fderiv ℝ V z (v 0))
+    (hv : ContDiffAt ℝ ∞ V z) (hw : ContDiffAt ℝ ∞ W z)
+    (hp : ∀ᶠ w in 𝓝 z, P w = vecMulVec (V w) (W w))
+    (h : ∀ᶠ w in 𝓝 z, W w ⬝ᵥ V w = 1) (v : Fin 2 → E n) :
+    let D := fun u : E n => Matrix.of fun i j => fderiv ℝ (fun w => P w i j) z u
+    (P z * (D (v 0) * D (v 1) - D (v 1) * D (v 0)) * P z).trace = extDeriv α z v := by
+  have hv' := hv.differentiableAt (by simp)
+  have hw' := hw.differentiableAt (by simp)
+  have h0 (u : E n) : W z ⬝ᵥ fderiv ℝ V z u + fderiv ℝ W z u ⬝ᵥ V z = 0 := by
+    have he : (fun w => W w ⬝ᵥ V w) =ᶠ[𝓝 z] fun _ => 1 := h
+    rw [← dDot hw' hv',he.fderiv_eq,fderiv_fun_const]
+    rfl
+  dsimp only
+  rw [hp.self_of_nhds,dProj hv' hw' hp,dProj hv' hw' hp,dConn ha hv hw]
+  exact trace_pair _ _ _ _ _ _ h.self_of_nhds (h0 _) (h0 _)
+
+/- The degree-one coefficient and permutation calculations below are adapted from
+@cenyejinxi in #354009, with arbitrary base dimension. -/
+lemma chernPolynomial_one {N : ℕ} (B : Mat N) : chernPolynomial 1 B = Matrix.trace B := by
+  have hK : (1 + Matrix.of (fun i j => PowerSeries.C (B i j) * PowerSeries.X) :
+      Matrix (Fin N) (Fin N) (PowerSeries ℂ)) =
+      (Polynomial.coeToPowerSeries.ringHom (R := ℂ)).mapMatrix
+        (1 + (Polynomial.X : Polynomial ℂ) • B.map Polynomial.C) := by
+    refine Matrix.ext fun i j => ?_
+    simp only [Matrix.add_apply, Matrix.of_apply, RingHom.mapMatrix_apply, Matrix.map_apply,
+      Matrix.smul_apply, smul_eq_mul, Polynomial.coeToPowerSeries.ringHom_apply,
+      Polynomial.coe_add, Polynomial.coe_mul, Polynomial.coe_X, Polynomial.coe_C, Matrix.one_apply]
+    split_ifs
+    · rw [Polynomial.coe_one, mul_comm]
+    · rw [Polynomial.coe_zero, mul_comm]
+  show PowerSeries.coeff 1
+    (1 + Matrix.of (fun i j => PowerSeries.C (B i j) * PowerSeries.X) :
+      Matrix (Fin N) (Fin N) (PowerSeries ℂ)).det = _
+  rw [hK, ← RingHom.map_det, Polynomial.coeToPowerSeries.ringHom_apply, Polynomial.coeff_coe,
+    Matrix.coeff_det_one_add_X_smul_one]
+
+lemma perm_fin_two : (Finset.univ : Finset (Equiv.Perm (Fin 2))) = {1, Equiv.swap 0 1} := by
+  decide
+
+lemma finset_fin_one : (Finset.univ : Finset (Finset (Fin 1))) = {∅, {0}} := by
+  decide
+
+lemma evenSlot_zero : (evenSlot (0 : Fin 1) : Fin 2) = 0 := rfl
+
+lemma oddSlot_zero : (oddSlot (0 : Fin 1) : Fin 2) = 1 := rfl
+
+/-- the Chern form of degree one is the antisymmetrized trace of the curvature -/
+lemma chernForm_one {X : Type} [TopologicalSpace X] {N : ℕ} (A : Atlas n X) (P : X → Mat N)
+    (x : X) (v : Fin 2 → E n) :
+    chernForm A P 1 x v = (Matrix.trace (curvature A P x (v 0) (v 1)) -
+      Matrix.trace (curvature A P x (v 1) (v 0))) / 2 := by
+  show (∑ σ : Equiv.Perm (Fin 2), ((Equiv.Perm.sign σ).val : ℂ) *
+    ∑ S : Finset (Fin 1), (-1 : ℂ) ^ (1 - S.card) *
+      chernPolynomial 1 (∑ i ∈ S, curvature A P x (v (σ (evenSlot i))) (v (σ (oddSlot i))))) /
+    (2 ^ 1 * (Nat.factorial 1 : ℂ)) = _
+  rw [perm_fin_two, Finset.sum_pair (by decide), finset_fin_one]
+  rw [Finset.sum_pair (by decide), Finset.sum_pair (by decide)]
+  simp only [Finset.sum_empty, Finset.sum_singleton, chernPolynomial_one, evenSlot_zero,
+    oddSlot_zero, Matrix.trace_zero]
+  simp
+  ring
+
+lemma localChern {A : Atlas n X} {P : X → Mat d} (x : X)
+    {V W : E n → E d}
+    {α : E n → E n [⋀^Fin 1]→L[ℝ] ℂ} (ha : ∀ z v, α z v = W z ⬝ᵥ fderiv ℝ V z (v 0))
+    (hv : ContDiffAt ℝ ∞ V (A x x)) (hw : ContDiffAt ℝ ∞ W (A x x))
+    (hx : x ∈ (A x).source)
+    (hp : ∀ᶠ w in 𝓝 (A x x), P ((A x).symm w) = Matrix.vecMulVec (V w) (W w))
+    (h : ∀ᶠ w in 𝓝 (A x x), W w ⬝ᵥ V w = 1) (v : Fin 2 → E n) :
+    chernForm A P 1 x v = Complex.I / (2 * Real.pi : ℂ) * extDeriv α (A x x) v := by
+  have he : curvature A P x (v 1) (v 0) = -curvature A P x (v 0) (v 1) := by
+    unfold curvature
+    dsimp only
+    rw [← smul_neg,← Matrix.neg_mul,← Matrix.mul_neg,neg_sub]
+  rw [chernForm_one,he,Matrix.trace_neg,sub_neg_eq_add,← two_mul,mul_div_cancel_left₀ _
+    (by norm_num : (2:ℂ) ≠ 0)]
+  have ht := trace_dConn (P := fun w => P ((A x).symm w)) ha hv hw hp h v
+  simp only [(A x).left_inv hx] at ht
+  unfold curvature
+  dsimp only
+  rw [Matrix.trace_smul,smul_eq_mul,ht]
+
+open scoped ComplexOrder in
+lemma norm_ne {V : E d} (h : V ≠ 0) : star V ⬝ᵥ V ≠ 0 :=
+  mt dotProduct_star_self_eq_zero.mp h
+
+lemma norm_pos {V : E d} (h : V ≠ 0) : ∃ r : ℝ, 0 < r ∧ star V ⬝ᵥ V = (r : ℂ) := by
+  refine ⟨∑ i, Complex.normSq (V i),?_,?_⟩
+  · obtain ⟨i,hi⟩ := Function.ne_iff.mp h
+    exact Finset.sum_pos' (fun j _ => Complex.normSq_nonneg (V j))
+      ⟨i,Finset.mem_univ _,Complex.normSq_pos.mpr hi⟩
+  simp only [dotProduct,Pi.star_apply,Complex.ofReal_sum]
+  apply Finset.sum_congr rfl
+  intro i _
+  rw [Complex.star_def,mul_comm,Complex.mul_conj]
+
+lemma dual_one {V : E d} (h : V ≠ 0) : ((star V ⬝ᵥ V)⁻¹ • star V) ⬝ᵥ V = 1 := by
+  rw [smul_dotProduct,smul_eq_mul,inv_mul_cancel₀ (norm_ne h)]
+
+lemma dual_transform (V : E d) {c : ℂ} (hc : c ≠ 0) :
+    (star (c • V) ⬝ᵥ (c • V))⁻¹ • star (c • V) =
+      c⁻¹ • ((star V ⬝ᵥ V)⁻¹ • star V) := by
+  rw [star_smul,smul_dotProduct,dotProduct_smul,smul_eq_mul,smul_eq_mul,
+    smul_smul,smul_smul,mul_inv_rev,mul_inv_rev,mul_assoc, inv_mul_cancel₀
+      (star_ne_zero.mpr hc),mul_one,mul_comm (star V ⬝ᵥ V)⁻¹]
+
+lemma smooth_norm {V : E n → E d} {z : E n} (hv : ContDiffAt ℝ ∞ V z) :
+    ContDiffAt ℝ ∞ (fun w => star (V w) ⬝ᵥ V w) z := by
+  simp only [dotProduct,Pi.star_apply]
+  exact ContDiffAt.sum fun i _ => ((starL' ℝ : ℂ ≃L[ℝ] ℂ).contDiff.contDiffAt.comp z (contDiffAt_pi.mp hv i)).mul (contDiffAt_pi.mp hv i)
+
+lemma smooth_dual {V W : E n → E d} {z : E n} (hv : ContDiffAt ℝ ∞ V z) (hn : V z ≠ 0)
+    (hw : ∀ w, W w = (star (V w) ⬝ᵥ V w)⁻¹ • star (V w)) : ContDiffAt ℝ ∞ W z := by
+  rw [funext hw]
+  exact ((smooth_norm hv).inv (norm_ne hn)).smul ((starL' ℝ : E d ≃L[ℝ] E d).contDiff.contDiffAt.comp z hv)
+
+lemma horizontal (V W U R T : E d) (c e : ℂ)
+    (hw : W = c • star V) (h : W ⬝ᵥ V = 1)
+    (hr : R = c • star U + e • star V) (hd : W ⬝ᵥ U + R ⬝ᵥ V = 0) :
+    R ⬝ᵥ T =
+      c * (star (U - (W ⬝ᵥ U) • V) ⬝ᵥ (T - (W ⬝ᵥ T) • V)) - (W ⬝ᵥ T) * (W ⬝ᵥ U) := by
+  have hc : c ≠ 0 := by
+    intro hz
+    rw [hw,hz,zero_smul,zero_dotProduct] at h
+    exact zero_ne_one h
+  have hperp : star V ⬝ᵥ (T - (W ⬝ᵥ T) • V) = 0 := by
+    apply mul_left_cancel₀ hc
+    rw [mul_zero,← smul_eq_mul,← smul_dotProduct,← hw,dotProduct_sub,dotProduct_smul,h,
+      smul_eq_mul,mul_one,sub_self]
+  have he : R ⬝ᵥ (T - (W ⬝ᵥ T) • V) =
+      c * (star (U - (W ⬝ᵥ U) • V) ⬝ᵥ (T - (W ⬝ᵥ T) • V)) := by
+    rw [hr,add_dotProduct,smul_dotProduct,smul_dotProduct,star_sub,star_smul,
+      sub_dotProduct,smul_dotProduct,hperp,smul_zero,smul_zero,sub_zero,add_zero,smul_eq_mul]
+  rw [← he,dotProduct_sub,dotProduct_smul,smul_eq_mul,eq_neg_of_add_eq_zero_right hd]
+  ring
+
+lemma dHorizontal {V W : E n → E d} {z : E n}
+    (hv : ContDiffAt ℝ ∞ V z) (hn : V z ≠ 0)
+    (hw : ∀ w, W w = (star (V w) ⬝ᵥ V w)⁻¹ • star (V w)) (u v : E n) :
+    let D := fderiv ℝ V z
+    let H := fun t => D t - (W z ⬝ᵥ D t) • V z
+    fderiv ℝ W z u ⬝ᵥ D v = (star (V z) ⬝ᵥ V z)⁻¹ * (star (H u) ⬝ᵥ H v) -
+      (W z ⬝ᵥ D v) * (W z ⬝ᵥ D u) := by
+  let c := fun w => (star (V w) ⬝ᵥ V w)⁻¹
+  have hd := hv.differentiableAt (by simp)
+  have he : DifferentiableAt ℝ c z :=
+    ((smooth_norm hv).inv (norm_ne hn)).differentiableAt (by simp)
+  have hs : DifferentiableAt ℝ (fun w => star (V w)) z :=
+    (starL' ℝ : E d ≃L[ℝ] E d).differentiableAt.comp z hd
+  dsimp only
+  apply horizontal _ _ _ _ _ _ (fderiv ℝ c z u) (hw z) (by rw [hw z];exact dual_one hn)
+  · conv_lhs => rw [show W = fun w => c w • star (V w) from funext hw]
+    rw [fderiv_fun_smul he hs,fderiv_star]
+    rfl
+  have h : (fun w => W w ⬝ᵥ V w) =ᶠ[𝓝 z] fun _ => 1 := by
+    filter_upwards [hv.continuousAt.eventually_ne hn] with w h
+    rw [hw,dual_one h]
+  rw [← dDot ((smooth_dual hv hn hw).differentiableAt (by simp)) hd,h.fderiv_eq,
+    fderiv_fun_const]
+  rfl
+
+lemma horizontal_form {V W : E n → E d} {z : E n}
+    {α : E n → E n [⋀^Fin 1]→L[ℝ] ℂ} (ha : ∀ z v, α z v = W z ⬝ᵥ fderiv ℝ V z (v 0))
+    (hv : ContDiffAt ℝ ∞ V z) (hn : V z ≠ 0)
+    (hw : ∀ w, W w = (star (V w) ⬝ᵥ V w)⁻¹ • star (V w))
+    (hc : DifferentiableAt ℂ V z)
+    (hi : ∀ u (a : ℂ), fderiv ℂ V z u = a • V z → u = 0) (hm : 0 < m) :
+    ∃ (H : E n →ₗ[ℂ] E d) (r : ℝ), Function.Injective H ∧ 0 < r ∧
+      ∀ v : Fin 2 → E n, (-(Complex.I / (2 * Real.pi : ℂ)) / (m : ℂ)) * extDeriv α z v =
+        -Complex.I * (r : ℂ) * (star (H (v 0)) ⬝ᵥ H (v 1) - star (H (v 1)) ⬝ᵥ H (v 0)) := by
+  let D := fderiv ℂ V z
+  let H : E n →ₗ[ℂ] E d := {
+    toFun := fun u => D u - (W z ⬝ᵥ D u) • V z
+    map_add' := by
+      intro x y
+      rw [map_add,dotProduct_add,add_smul]
+      abel
+    map_smul' := by
+      intro a u
+      simp only [RingHom.id_apply,map_smul,dotProduct_smul,smul_assoc,smul_sub] }
+  obtain ⟨s,hs,he⟩ := norm_pos hn
+  refine ⟨H,(2 * Real.pi * m * s)⁻¹,?_,by positivity,fun v => ?_⟩
+  · apply LinearMap.ker_eq_bot.mp
+    rw [eq_bot_iff]
+    intro x hx
+    exact hi x _ (sub_eq_zero.mp (show D x - (W z ⬝ᵥ D x) • V z = 0 from hx))
+  rw [dConn ha hv (smooth_dual hv hn hw),dHorizontal hv hn hw,dHorizontal hv hn hw,
+    he,hc.fderiv_restrictScalars ℝ]
+  change _ * ((s:ℂ)⁻¹ * (star (H (v 0)) ⬝ᵥ H (v 1)) - (W z ⬝ᵥ D (v 1)) * (W z ⬝ᵥ D (v 0))
+      - ((s:ℂ)⁻¹ * (star (H (v 1)) ⬝ᵥ H (v 0)) - (W z ⬝ᵥ D (v 0)) * (W z ⬝ᵥ D (v 1)))) = _
+  push_cast
+  simp only [div_eq_mul_inv,mul_inv_rev]
+  ring
+
+lemma positive_test {g : E n [⋀^Fin 2]→L[ℝ] ℂ}
+    {H : E n →ₗ[ℂ] E d} {r : ℝ} (hi : Function.Injective H) (hr : 0 < r)
+    (hg : ∀ v : Fin 2 → E n, g v =
+      -Complex.I * (r : ℂ) * (star (H (v 0)) ⬝ᵥ H (v 1) - star (H (v 1)) ⬝ᵥ H (v 0))) :
+    ∀ v : Fin 2 → E n, (g v).im = 0 ∧
+      (∑ i, g (Function.update v i (Complex.I • v i))) = 0 ∧
+      (LinearIndependent ℂ (fun i : Fin 1 => v (evenSlot i)) →
+        (∀ i : Fin 1, v (oddSlot i) = Complex.I • v (evenSlot i)) →
+        0 < (g v).re) := by
+  intro v
+  refine ⟨?_,?_,?_⟩
+  · rw [hg,Matrix.star_dotProduct (H (v 1)) (H (v 0)),Complex.star_def]
+    simp
+  · rw [Fin.sum_univ_two,hg,hg]
+    simp only [Function.update_self,Function.update_of_ne (by decide : (1:Fin 2) ≠ 0),
+      Function.update_of_ne (by decide : (0:Fin 2) ≠ 1),map_smul,star_smul,smul_dotProduct,
+      dotProduct_smul,smul_eq_mul,Complex.star_def,Complex.conj_I]
+    ring
+  intro hl hv
+  have hn : v 0 ≠ 0 := hl.ne_zero 0
+  have h0 : H (v 0) ≠ 0 := fun h => hn (hi (h.trans (map_zero H).symm))
+  obtain ⟨s,hs,he⟩ := norm_pos h0
+  rw [hg,show v 1 = Complex.I • v 0 from hv 0,map_smul,star_smul,smul_dotProduct,
+    dotProduct_smul,he,smul_eq_mul,smul_eq_mul,Complex.star_def,Complex.conj_I]
+  simp
+  positivity
+
+end LinePositive
+end
+
+open OMA.S_mo_245543
+open Set Filter Topology Module
+open scoped ContDiff Matrix ComplexConjugate
+noncomputable section
+namespace LinePositive
+variable {n d m : ℕ} {X : Type} [TopologicalSpace X]
+
+lemma logDerivative (g : E n → ℂ) :
+    ∃ β : E n → E n [⋀^Fin 1]→L[ℝ] ℂ, (∀ z v, β z v = (g z)⁻¹ * fderiv ℝ g z (v 0)) ∧
+      ∀ z, ContDiffAt ℝ ∞ g z → g z ≠ 0 → ContDiffAt ℝ ∞ β z ∧ extDeriv β z = 0 := by
+  let V : E n → E 1 := fun z _ => g z
+  let W : E n → E 1 := fun z _ => (g z)⁻¹
+  let β := fun z => ContinuousAlternatingMap.ofSubsingleton ℝ (E n) ℂ (0 : Fin 1)
+    ((g z)⁻¹ • fderiv ℝ g z)
+  refine ⟨β,fun z v => rfl,fun z hg hn => ?_⟩
+  have hv : ContDiffAt ℝ ∞ V z := contDiffAt_pi.mpr (fun _ => hg)
+  have hw : ContDiffAt ℝ ∞ W z := contDiffAt_pi.mpr (fun _ => hg.inv hn)
+  have hc : ContDiffAt ℝ ∞ β z := by
+    apply FrameOrder.eval_smooth
+    intro v
+    have hd : ContDiffAt ℝ ∞ (fderiv ℝ g) z := hg.fderiv_right (by simp)
+    exact (hg.inv hn).mul (hd.clm_apply (contDiffAt_const (c := v 0)))
+  refine ⟨hc,?_⟩
+  obtain ⟨α,ha⟩ := connection V W
+  have he' : β =ᶠ[𝓝 z] α := by
+    have hh : ∀ᶠ w in 𝓝 z, DifferentiableAt ℝ g w :=
+      ((hg.of_le (show (1:ℕ∞ω) ≤ ∞ by simp)).eventually (by simp)).mono
+        (fun _ h => h.differentiableAt one_ne_zero)
+    filter_upwards [hh] with w hd
+    apply ContinuousAlternatingMap.ext
+    intro v
+    rw [ha,dotProduct,Fin.sum_univ_one]
+    have hV : fderiv ℝ g w = _ := fderiv_apply
+      (show DifferentiableAt ℝ V w from differentiableAt_pi.mpr fun _ => hd) (0:Fin 1)
+    change (g w)⁻¹ * fderiv ℝ g w (v 0) = _
+    rw [hV]
+    rfl
+  have he'' : extDeriv β z = extDeriv α z := by
+    unfold extDeriv
+    rw [he'.fderiv_eq]
+  rw [he'']
+  apply ContinuousAlternatingMap.ext
+  intro v
+  have hp : ∀ᶠ w in 𝓝 z, (1:Mat 1) = Matrix.vecMulVec (V w) (W w) := by
+    filter_upwards [hg.continuousAt.eventually_ne hn] with w h
+    ext a b
+    rw [Matrix.one_apply,if_pos (Subsingleton.elim a b),Matrix.vecMulVec_apply]
+    exact (mul_inv_cancel₀ h).symm
+  have hq : ∀ᶠ w in 𝓝 z, W w ⬝ᵥ V w = 1 := by
+    filter_upwards [hg.continuousAt.eventually_ne hn] with w h
+    rw [dotProduct,Fin.sum_univ_one]
+    exact inv_mul_cancel₀ h
+  rw [← trace_dConn (P := fun _ => (1 : Mat 1)) ha hv hw hp hq]
+  simp
+
+lemma gauge {V B : E n → E d} {c : E n → ℂ} {z : E n}
+    (hv : DifferentiableAt ℝ V z) (hn : V z ≠ 0)
+    (hc : DifferentiableAt ℝ c z) (hne : c z ≠ 0)
+    (hb : ∀ᶠ w in 𝓝 z, B w = c w • V w) (u : E n) :
+    ((star (B z) ⬝ᵥ B z)⁻¹ • star (B z)) ⬝ᵥ fderiv ℝ B z u =
+      ((star (V z) ⬝ᵥ V z)⁻¹ • star (V z)) ⬝ᵥ fderiv ℝ V z u +
+      (c z)⁻¹ * fderiv ℝ c z u := by
+  have he : B =ᶠ[𝓝 z] (fun w => c w • V w) := hb
+  rw [hb.self_of_nhds,dual_transform _ hne,he.fderiv_eq,fderiv_fun_smul hc hv,
+    add_apply,smul_apply,ContinuousLinearMap.smulRight_apply,smul_dotProduct,
+    dotProduct_add,dotProduct_smul,dotProduct_smul,dual_one hn,smul_eq_mul,smul_eq_mul,
+    smul_eq_mul,mul_add,inv_mul_cancel_left₀ hne,mul_one]
+
+lemma gaugePow {V B : E n → E d} {g : E n → ℂ} {z : E n}
+    (hv : DifferentiableAt ℝ V z) (hn : V z ≠ 0)
+    (hc : DifferentiableAt ℝ g z) (hne : g z ≠ 0)
+    (hb : ∀ᶠ w in 𝓝 z, B w = g w ^ m • V w) (u : E n) :
+    ((star (B z) ⬝ᵥ B z)⁻¹ • star (B z)) ⬝ᵥ fderiv ℝ B z u =
+      ((star (V z) ⬝ᵥ V z)⁻¹ • star (V z)) ⬝ᵥ fderiv ℝ V z u +
+      (m:ℂ) * ((g z)⁻¹ * fderiv ℝ g z u) := by
+  rw [gauge hv hn (hc.pow m) (pow_ne_zero m hne) hb,Pi.pow_apply,fderiv_pow _ hc,smul_apply,
+    smul_eq_mul,nsmul_eq_mul]
+  cases m with
+  | zero => simp
+  | succ k =>
+    rw [Nat.add_sub_cancel,pow_succ]
+    have : g z ^ k ≠ 0 := pow_ne_zero _ hne
+    field_simp
+
+lemma transformed {V : E n → E d} {T : E n → E n} {z : E n}
+    (hv : DifferentiableAt ℝ V (T z)) (ht : DifferentiableAt ℝ T z)
+    {α : E n → E n [⋀^Fin 1]→L[ℝ] ℂ}
+    (ha : ∀ z v, α z v = ((star (V z) ⬝ᵥ V z)⁻¹ • star (V z)) ⬝ᵥ fderiv ℝ V z (v 0))
+    (v : Fin 1 → E n) :
+    (α (T z)).compContinuousLinearMap (fderiv ℝ T z) v =
+      ((star ((V ∘ T) z) ⬝ᵥ (V ∘ T) z)⁻¹ • star ((V ∘ T) z)) ⬝ᵥ
+        fderiv ℝ (V ∘ T) z (v 0) := by
+  rw [ContinuousAlternatingMap.compContinuousLinearMap_apply,ha,fderiv_comp z hv ht]
+  rfl
+
+lemma pull_closed {T : E n → E n} {g : E n → ℂ} {z : E n}
+    {α β : E n → E n [⋀^Fin 1]→L[ℝ] ℂ}
+    (hT : ContDiffAt ℝ ∞ T z) (hg : ContDiffAt ℝ ∞ g z) (hn : g z ≠ 0)
+    (ha : ContDiffAt ℝ ∞ α z) (hb : ContDiffAt ℝ ∞ β (T z)) (a : ℂ)
+    (he : ∀ᶠ w in 𝓝 z, ∀ v, (β (T w)).compContinuousLinearMap (fderiv ℝ T w) v =
+      α w v + a * ((g w)⁻¹ * fderiv ℝ g w (v 0))) :
+    extDeriv α z = (extDeriv β (T z)).compContinuousLinearMap (fderiv ℝ T z) := by
+  obtain ⟨γ,hγ,hd⟩ := logDerivative g
+  obtain ⟨hc,hc'⟩ := hd z hg hn
+  have h : (fun w => (β (T w)).compContinuousLinearMap (fderiv ℝ T w)) =ᶠ[𝓝 z] α + a • γ := by
+    filter_upwards [he] with w hw
+    apply ContinuousAlternatingMap.ext
+    intro v
+    rw [hw,Pi.add_apply,Pi.smul_apply,ContinuousAlternatingMap.add_apply,
+      ContinuousAlternatingMap.smul_apply,hγ,smul_eq_mul]
+  rw [← extDeriv_pullback (hb.differentiableAt (by simp)) hT two_le]
+  have he' : extDeriv (fun w => (β (T w)).compContinuousLinearMap (fderiv ℝ T w)) z =
+      extDeriv (α + a • γ) z := by
+    unfold extDeriv
+    rw [h.fderiv_eq]
+  rw [he',extDeriv_add (ω₂ := a • γ) (ha.differentiableAt (by simp))
+    ((hc.const_smul a).differentiableAt (by simp)),d_scale hc,hc',smul_zero,add_zero]
+
+open Matrix in
+lemma projector {P : Mat d} {L : Matrix (Fin d) (Fin 1) ℂ}
+    (h : P.IsHermitian) (hi : P * P = P)
+    (hl : Function.Injective L.mulVec) (he : range L.mulVec = range P.mulVec) :
+    L.col 0 ≠ 0 ∧ P = vecMulVec (L.col 0) ((star (L.col 0) ⬝ᵥ L.col 0)⁻¹ • star (L.col 0)) := by
+  let V := L.col 0
+  have hv : V ≠ 0 := by
+    intro hz
+    have hn : Pi.single (0:Fin 1) (1:ℂ) = 0 := hl (by rw [mulVec_single_one,mulVec_zero];exact hz)
+    exact one_ne_zero (by simpa using congrFun hn 0 : (1:ℂ) = 0)
+  have hfix : P *ᵥ V = V := by
+    have hV : V ∈ range P.mulVec := by rw [← he];exact ⟨_,mulVec_single_one L 0⟩
+    obtain ⟨w,hw⟩ := hV
+    rw [← hw,mulVec_mulVec,hi]
+  have hleft : star V ᵥ* P = star V := by
+    have hz := congrArg star hfix
+    rwa [star_mulVec,h.eq] at hz
+  refine ⟨hv,?_⟩
+  ext i j
+  have hj : P.col j ∈ range L.mulVec := by rw [he];exact ⟨_,mulVec_single_one P j⟩
+  obtain ⟨w,hw⟩ := hj
+  have hcol : P.col j = w 0 • V := by
+    rw [← hw]
+    funext k
+    simp only [mulVec,dotProduct,Fin.sum_univ_one,Pi.smul_apply,V,col_apply,smul_eq_mul]
+    exact mul_comm _ _
+  have hd : star V ⬝ᵥ P.col j = star V j := congrFun hleft j
+  rw [hcol,dotProduct_smul,smul_eq_mul] at hd
+  change P.col j i = V i * ((star V ⬝ᵥ V)⁻¹ * star V j)
+  rw [hcol,Pi.smul_apply,smul_eq_mul,← hd,mul_comm (w 0) (star V ⬝ᵥ V),
+    inv_mul_cancel_left₀ (norm_ne hv),mul_comm]
+
+lemma scalar_change {A : Atlas n X} {G : Frames 1 X}
+    (hg : BundleData A G) {i j x : X} (hi : x ∈ (A i).source) (hj : x ∈ (A j).source) :
+    G i j x 0 0 ≠ 0 := by
+  have he := congrArg (fun M : Mat 1 => M 0 0) (hg.2.1 i j i x hi hj hi)
+  simp only [Matrix.mul_apply,Fin.sum_univ_one,hg.1 i x hi,Matrix.one_apply_eq] at he
+  exact right_ne_zero_of_mul_eq_one he
+
+variable {A : Atlas n X} {G : Frames 1 X}
+
+lemma projected_frames (ha : ComplexAtlas A) (hg : BundleData A G)
+    {P : X → Mat d} (hp : Projection A G P) :
+    ∃ V : X → E n → E d, (∀ i z, z ∈ (A i).target → ContDiffAt ℝ ∞ (V i) z ∧
+        V i z ≠ 0 ∧ P ((A i).symm z) =
+          Matrix.vecMulVec (V i z) ((star (V i z) ⬝ᵥ V i z)⁻¹ • star (V i z))) ∧
+      ∀ i j x, x ∈ (A i).source → x ∈ (A j).source →
+        V i (A i x) = G i j x 0 0 • V j (A j x) := by
+  obtain ⟨L,hL,_,htr,hP⟩ := hp
+  let V := fun i z => (L i z).col 0
+  have he (i j x : X) (hi : x ∈ (A i).source) (hj : x ∈ (A j).source) :
+      V i (A i x) = G i j x 0 0 • V j (A j x) := by
+    funext k
+    simp only [V,← htr i j x hi hj,Matrix.col_apply,Matrix.mul_apply,Fin.sum_univ_one,
+      Pi.smul_apply,smul_eq_mul,mul_comm]
+  refine ⟨V,fun i z hz => ⟨?_,?_⟩,he⟩
+  · exact contDiffAt_pi.mpr fun a => (hL i a 0).contDiffAt ((A i).open_target.mem_nhds hz)
+  let x := (A i).symm z
+  obtain ⟨hh,hi,hj,hk⟩ := hP x
+  obtain ⟨hn,het⟩ := projector hh hi hj hk
+  have hc := scalar_change hg ((A i).map_target hz) (ha.1 x)
+  have hv : V i z = G i x x 0 0 • V x (A x x) := by
+    simpa only [(A i).right_inv hz] using he i x _ ((A i).map_target hz) (ha.1 x)
+  rw [hv]
+  refine ⟨smul_ne_zero hc hn,?_⟩
+  rw [dual_transform _ hc,Matrix.smul_vecMulVec,Matrix.vecMulVec_smul,smul_inv_smul₀ hc]
+  exact het
+
+lemma sections (ha : ComplexAtlas A) (hg : Ample A G) :
+    ∃ m d : ℕ, ∃ S : X → E n → E d, 0 < m ∧
+      (∀ i z, z ∈ (A i).target → DifferentiableAt ℂ (S i) z ∧
+        ContDiffAt ℝ ∞ (S i) z ∧ S i z ≠ 0) ∧
+      (∀ i j x, x ∈ (A i).source → x ∈ (A j).source →
+        S j (A j x) = G i j x 0 0 ^ m • S i (A i x)) ∧
+      ∀ x u (a : ℂ), fderiv ℂ (S x) (A x x) u = a • S x (A x x) → u = 0 := by
+  obtain ⟨hG,m,d,F,hm,hF,htr,_,himm⟩ := hg
+  let e : E 1 := fun _ => 1
+  have he : e ≠ 0 := fun h => one_ne_zero (congrFun h 0)
+  let S := fun i z => F i (z,e)
+  have ht (i j x : X) (hi : x ∈ (A i).source) (hj : x ∈ (A j).source) :
+      S j (A j x) = G i j x 0 0 ^ m • S i (A i x) := by
+    unfold S
+    rw [htr i j x hi hj e,← (hF i (A i x) ((A i).map_source hi) e).2]
+    congr 2
+    funext k
+    have hk : k = 0 := Subsingleton.elim _ _
+    simp [Matrix.vecMul,dotProduct,e,hk]
+  have hd (i : X) (z : E n) (hz : z ∈ (A i).target) :
+      HasFDerivAt (S i) ((fderiv ℂ (F i) (z,e)).comp (ContinuousLinearMap.inl ℂ (E n) (E 1))) z :=
+    (hF i z hz e).1.hasFDerivAt.comp z (hasFDerivAt_prodMk_left z e)
+  refine ⟨m,d,S,hm,fun i z hz => ⟨(hd i z hz).differentiableAt,?_,?_⟩,ht,?_⟩
+  · apply HolomorphicSmooth.vector
+    filter_upwards [(A i).open_target.mem_nhds hz] with w hw
+    exact (hd i w hw).differentiableAt
+  · let x := (A i).symm z
+    have h := ht i x x ((A i).map_target hz) (ha.1 x)
+    rw [show A i x = z from (A i).right_inv hz] at h
+    intro hn
+    rw [hn,smul_zero] at h
+    exact (himm x e he).1 h
+  intro x u a h
+  rw [(hd x _ ((A x).map_source (ha.1 x))).fderiv] at h
+  exact ((himm x e he).2 (u,0) a h).1
+
+variable {A : Atlas n X} {G : Frames 1 X}
+
+lemma overlap (ha : ComplexAtlas A) (hg : BundleData A G)
+    {i j : X} {z : E n} (hz : z ∈ (A i).target) (hj : (A i).symm z ∈ (A j).source) :
+    let T := fun w => A j ((A i).symm w)
+    let g := fun w => G i j ((A i).symm w) 0 0
+    ContDiffAt ℝ ∞ T z ∧ ContDiffAt ℝ ∞ g z ∧ g z ≠ 0 ∧ T z ∈ (A j).target ∧
+      ∀ᶠ w in 𝓝 z, w ∈ (A i).target ∧ (A i).symm w ∈ (A j).source := by
+  have he := ((A i).open_target.eventually_mem hz).and
+    (((A i).continuousAt_symm hz).eventually ((A j).open_source.eventually_mem hj))
+  refine ⟨?_,?_,scalar_change hg ((A i).map_target hz) hj,(A j).map_source hj,he⟩
+  · apply HolomorphicSmooth.vector
+    filter_upwards [he] with w hw
+    simpa only [(A i).right_inv hw.1] using ha.2 i j _ ((A i).map_target hw.1) hw.2
+  apply HolomorphicSmooth.scalar
+  filter_upwards [he] with w hw
+  simpa only [(A i).right_inv hw.1] using hg.2.2 i j _ ((A i).map_target hw.1) hw.2 0 0
+
+lemma section_change (ha : ComplexAtlas A) (hg : BundleData A G)
+    {S : X → E n → E d} {β : Form n 1 X}
+    (hs : ∀ i z, z ∈ (A i).target → DifferentiableAt ℂ (S i) z ∧
+      ContDiffAt ℝ ∞ (S i) z ∧ S i z ≠ 0)
+    (ht : ∀ i j x, x ∈ (A i).source → x ∈ (A j).source →
+      S j (A j x) = G i j x 0 0 ^ m • S i (A i x))
+    (hb : ∀ i z v, β i z v = ((star (S i z) ⬝ᵥ S i z)⁻¹ • star (S i z)) ⬝ᵥ
+      fderiv ℝ (S i) z (v 0))
+    {i j : X} {z : E n} (hz : z ∈ (A i).target) (hj : (A i).symm z ∈ (A j).source) :
+    let T := fun w => A j ((A i).symm w)
+    let g := fun w => G i j ((A i).symm w) 0 0
+    ∀ v, (β j (T z)).compContinuousLinearMap (fderiv ℝ T z) v =
+      β i z v + (m:ℂ) * ((g z)⁻¹ * fderiv ℝ g z (v 0)) := by
+  let T := fun w => A j ((A i).symm w)
+  let g := fun w => G i j ((A i).symm w) 0 0
+  obtain ⟨hT,hg',hn,hZ,he⟩ := overlap ha hg hz hj
+  have h : ∀ᶠ w in 𝓝 z, (S j ∘ T) w = g w ^ m • S i w := by
+    filter_upwards [he] with w hw
+    simpa only [Function.comp_apply,T,g,(A i).right_inv hw.1] using ht i j _ ((A i).map_target hw.1) hw.2
+  intro T' g' v
+  rw [transformed ((hs j _ hZ).2.1.differentiableAt (by simp))
+    (hT.differentiableAt (by simp)) (hb j),hb]
+  exact gaugePow ((hs i z hz).2.1.differentiableAt (by simp)) (hs i z hz).2.2
+    (hg'.differentiableAt (by simp)) hn h _
+
+variable {A : Atlas n X} {G : Frames 1 X}
+
+lemma frame_change (ha : ComplexAtlas A) (hg : BundleData A G)
+    {V : X → E n → E d} {α : Form n 1 X}
+    (hv : ∀ i z, z ∈ (A i).target → ContDiffAt ℝ ∞ (V i) z ∧ V i z ≠ 0)
+    (ht : ∀ i j x, x ∈ (A i).source → x ∈ (A j).source →
+      V i (A i x) = G i j x 0 0 • V j (A j x))
+    (hb : ∀ i z v, α i z v = ((star (V i z) ⬝ᵥ V i z)⁻¹ • star (V i z)) ⬝ᵥ
+      fderiv ℝ (V i) z (v 0))
+    {i j : X} {z : E n} (hz : z ∈ (A i).target) (hj : (A i).symm z ∈ (A j).source) :
+    let T := fun w => A j ((A i).symm w)
+    let g := fun w => G i j ((A i).symm w) 0 0
+    ∀ v, α i z v = (α j (T z)).compContinuousLinearMap (fderiv ℝ T z) v +
+      (g z)⁻¹ * fderiv ℝ g z (v 0) := by
+  let T := fun w => A j ((A i).symm w)
+  let g := fun w => G i j ((A i).symm w) 0 0
+  obtain ⟨hT,hg',hn,hZ,he⟩ := overlap ha hg hz hj
+  have h : ∀ᶠ w in 𝓝 z, V i w = g w • (V j ∘ T) w := by
+    filter_upwards [he] with w hw
+    simpa only [Function.comp_apply,T,g,(A i).right_inv hw.1] using
+      ht i j _ ((A i).map_target hw.1) hw.2
+  intro T' g' v
+  have h₁ := (hv j _ hZ).1.differentiableAt (by simp)
+  have h₂ := hT.differentiableAt (by simp)
+  rw [transformed h₁ h₂ (hb j),hb]
+  exact gauge (h₁.comp z h₂) (hv j _ hZ).2 (hg'.differentiableAt (by simp)) hn h _
+
+lemma connection_data (A : Atlas n X) (V : X → E n → E d)
+    (hv : ∀ i z, z ∈ (A i).target → ContDiffAt ℝ ∞ (V i) z ∧ V i z ≠ 0) :
+    ∃ α : Form n 1 X, (∀ i z v, α i z v = ((star (V i z) ⬝ᵥ V i z)⁻¹ • star (V i z)) ⬝ᵥ
+      fderiv ℝ (V i) z (v 0)) ∧ ∀ i z, z ∈ (A i).target → ContDiffAt ℝ ∞ (α i) z := by
+  let W := fun i z => (star (V i z) ⬝ᵥ V i z)⁻¹ • star (V i z)
+  choose α hα using fun i => connection (V i) (W i)
+  refine ⟨α,hα,fun i z hz => ?_⟩
+  exact conn_smooth (hα i) (hv i z hz).1 (smooth_dual (hv i z hz).1 (hv i z hz).2 fun w => rfl)
+
+variable {A : Atlas n X} {G : Frames 1 X}
+
+lemma grassmann (ha : ComplexAtlas A) (hg : BundleData A G)
+    {P : X → Mat d} (hp : Projection A G P) :
+    ∃ α : Form n 1 X, (∀ i z, z ∈ (A i).target → ContDiffAt ℝ ∞ (α i) z) ∧
+    (∀ i j z, z ∈ (A i).target → (A i).symm z ∈ (A j).source →
+      let T := fun w => A j ((A i).symm w)
+      let g := fun w => G i j ((A i).symm w) 0 0
+      ∀ v, α i z v = (α j (T z)).compContinuousLinearMap (fderiv ℝ T z) v +
+        (g z)⁻¹ * fderiv ℝ g z (v 0)) ∧
+    ∀ x (v : Fin 2 → E n), chernForm A P 1 x v =
+      Complex.I / (2 * Real.pi : ℂ) * extDeriv (α x) (A x x) v := by
+  obtain ⟨V,hv,ht⟩ := projected_frames ha hg hp
+  have h (i : X) (z : E n) (hz : z ∈ (A i).target) :=
+    And.intro (hv i z hz).1 (hv i z hz).2.1
+  obtain ⟨α,hα,hs⟩ := connection_data A V h
+  refine ⟨α,hs,fun _ _ _ hz hj => frame_change ha hg h ht hα hz hj,fun x v => ?_⟩
+  have hz := (A x).map_source (ha.1 x)
+  let W := fun z => (star (V x z) ⬝ᵥ V x z)⁻¹ • star (V x z)
+  apply localChern (V := V x) (W := W) x (hα x) (h x _ hz).1
+    (smooth_dual (h x _ hz).1 (h x _ hz).2 (fun _ => rfl)) (ha.1 x)
+  · filter_upwards [(A x).open_target.mem_nhds hz] with w hw
+    exact (hv x w hw).2.2
+  filter_upwards [(A x).open_target.mem_nhds hz] with w hw
+  exact dual_one (h x w hw).2
+
+variable {A : Atlas n X} {G : Frames 1 X}
+
+lemma projective (ha : ComplexAtlas A) (hg : Ample A G) :
+    ∃ (m : ℕ) (β : Form n 1 X), 0 < m ∧
+    (∀ i z, z ∈ (A i).target → ContDiffAt ℝ ∞ (β i) z) ∧
+    (∀ i j z, z ∈ (A i).target → (A i).symm z ∈ (A j).source →
+      let T := fun w => A j ((A i).symm w)
+      let g := fun w => G i j ((A i).symm w) 0 0
+      ∀ v, (β j (T z)).compContinuousLinearMap (fderiv ℝ T z) v =
+        β i z v + (m:ℂ) * ((g z)⁻¹ * fderiv ℝ g z (v 0))) ∧
+    let c := -(Complex.I / (2 * Real.pi : ℂ)) / (m : ℂ)
+    ∀ x, ∀ v : Fin 2 → E n,
+      (c * extDeriv (β x) (A x x) v).im = 0 ∧
+      (∑ i, c * extDeriv (β x) (A x x) (Function.update v i (Complex.I • v i))) = 0 ∧
+      (LinearIndependent ℂ (fun i : Fin 1 => v (evenSlot i)) →
+        (∀ i : Fin 1, v (oddSlot i) = Complex.I • v (evenSlot i)) →
+        0 < (c * extDeriv (β x) (A x x) v).re) := by
+  obtain ⟨m,d,S,hm,hs,ht,hi⟩ := sections ha hg
+  obtain ⟨β,hβ,hc⟩ := connection_data A S (fun i z hz => (hs i z hz).2)
+  refine ⟨m,β,hm,hc,fun _ _ _ hz hj => section_change ha hg.1 hs ht hβ hz hj,?_⟩
+  intro c x
+  obtain ⟨hd,hC,hn⟩ := hs x _ ((A x).map_source (ha.1 x))
+  let W := fun z => (star (S x z) ⬝ᵥ S x z)⁻¹ • star (S x z)
+  obtain ⟨H,r,hH,hr,he⟩ := horizontal_form (V := S x) (W := W) (hβ x) hC hn
+    (fun _ => rfl) hd (hi x) hm
+  exact positive_test (g := c • extDeriv (β x) (A x x)) hH hr he
+
+lemma glue_derivative (ha : ComplexAtlas A) (hg : BundleData A G)
+    {β : Form n 1 X} (hb : ∀ i z, z ∈ (A i).target → ContDiffAt ℝ ∞ (β i) z)
+    (ht : ∀ i j z, z ∈ (A i).target → (A i).symm z ∈ (A j).source →
+      let T := fun w => A j ((A i).symm w)
+      let g := fun w => G i j ((A i).symm w) 0 0
+      ∀ v, (β j (T z)).compContinuousLinearMap (fderiv ℝ T z) v =
+        β i z v + (m:ℂ) * ((g z)⁻¹ * fderiv ℝ g z (v 0))) (c : ℂ) :
+    SmoothForm A (fun i => c • extDeriv (β i)) := by
+  refine ⟨fun i z hz => ((d_smooth (hb i z hz)).const_smul c).contDiffWithinAt,?_⟩
+  intro i j x hi hj
+  let T := fun w => A j ((A i).symm w)
+  let g := fun w => G i j ((A i).symm w) 0 0
+  have hz := (A i).map_source hi
+  obtain ⟨hT,hg',hn,hZ,he⟩ := overlap ha hg hz (j := j) (by rwa [(A i).left_inv hi])
+  have hd := pull_closed (T := T) (g := g) hT hg' hn (hb i _ hz) (hb j _ hZ) (m:ℂ)
+    (he.mono (fun w hw => ht i j w hw.1 hw.2))
+  rw [show T (A i x) = A j x by simp only [T,(A i).left_inv hi]] at hd
+  dsimp only
+  rw [Pi.smul_apply,Pi.smul_apply,hd]
+  rfl
+
+variable {A : Atlas n X} {G : Frames 1 X}
+
+theorem representative (ha : ComplexAtlas A) (hg : Ample A G)
+    {P : X → Mat d} (hp : Projection A G P) :
+    ∃ f : Form n 2 X, SmoothForm A f ∧
+      Exact A 2 (fun x v => f x (A x x) v - chernForm A P 1 x v) ∧
+      ∀ x, extDeriv (f x) (A x x) = 0 ∧
+        ∀ v : Fin 2 → E n, (f x (A x x) v).im = 0 ∧
+          (∑ i, f x (A x x) (Function.update v i (Complex.I • v i))) = 0 ∧
+          (LinearIndependent ℂ (fun i : Fin 1 => v (evenSlot i)) →
+            (∀ i : Fin 1, v (oddSlot i) = Complex.I • v (evenSlot i)) →
+            0 < (f x (A x x) v).re) := by
+  obtain ⟨α,hα,htα,he⟩ := grassmann ha hg.1 hp
+  obtain ⟨m,β,hm,hβ,htβ,hpos⟩ := projective ha hg
+  let k := Complex.I / (2 * Real.pi : ℂ)
+  let c := -k / (m:ℂ)
+  have hcm : c * (m:ℂ) = -k := div_mul_cancel₀ _ (by exact_mod_cast hm.ne')
+  let f : Form n 2 X := fun i => c • extDeriv (β i)
+  let b : Form n 1 X := fun i => c • β i + (-k) • α i
+  have hb : SmoothForm A b := by
+    refine ⟨fun i z hz => ?_,?_⟩
+    · exact (((hβ i z hz).const_smul c).add
+        ((hα i z hz).const_smul (-k))).contDiffWithinAt
+    intro i j x hi hj
+    have hz := (A i).map_source hi
+    have hj' : (A i).symm (A i x) ∈ (A j).source := by rwa [(A i).left_inv hi]
+    have h₁ := htα i j _ hz hj'
+    have h₂ := htβ i j _ hz hj'
+    simp only [(A i).left_inv hi] at h₁ h₂
+    apply ContinuousAlternatingMap.ext
+    intro v
+    simp only [b,Pi.add_apply,Pi.smul_apply,ContinuousAlternatingMap.add_apply,
+      ContinuousAlternatingMap.smul_apply,ContinuousAlternatingMap.compContinuousLinearMap_apply,
+      smul_eq_mul]
+    simp only [ContinuousAlternatingMap.compContinuousLinearMap_apply] at h₁ h₂
+    rw [h₁,h₂,mul_add c _ ((m:ℂ)*_),← mul_assoc c (m:ℂ),hcm]
+    ring
+  refine ⟨f,glue_derivative ha hg.1 hβ htβ c,?_,fun x => ⟨?_,hpos x⟩⟩
+  · refine ⟨b,hb,fun x v => ?_⟩
+    have hz := (A x).map_source (ha.1 x)
+    have h₁ : ContDiffAt ℝ ∞ (c • β x) (A x x) := (hβ x _ hz).const_smul c
+    have h₂ : ContDiffAt ℝ ∞ ((-k) • α x) (A x x) := (hα x _ hz).const_smul (-k)
+    unfold b f
+    rw [extDeriv_add (h₁.differentiableAt (by simp)) (h₂.differentiableAt (by simp)),
+      d_scale (hβ x _ hz),d_scale (hα x _ hz)]
+    simp only [Pi.smul_apply,ContinuousAlternatingMap.add_apply,ContinuousAlternatingMap.smul_apply,
+      smul_eq_mul,k,neg_mul,sub_eq_add_neg,he]
+  have h := hβ x _ ((A x).map_source (ha.1 x))
+  unfold f
+  rw [d_scale (d_smooth h),extDeriv_extDeriv_apply h two_le,smul_zero]
+
+theorem ample_line [T2Space X] [CompactSpace X] {A : Atlas n X} {G : Frames 1 X}
+    (ha : ComplexAtlas A) (hg : Ample A G) : PositiveRepresentative A G 1 := by
+  obtain ⟨d,P,hp⟩ := BundleProjection.exists_projection ha hg.1
+  obtain ⟨f,hf,he,ht⟩ := representative ha hg hp
+  exact ⟨d,P,f,hp,hf,he,ht⟩
+
+end LinePositive
+end
+
+/-!
+First Chern classes via determinant coordinates. Compute the derivative of det at one
+and deduce Jacobi's formula. The trace of the connection matrix transforms by the
+logarithmic derivative of the determinant. Thus holomorphic coordinates for a
+projective immersion by a power of the determinant line suffice in every rank.
+-/
+open OMA.S_mo_245543
+open Set Filter Topology Module LinePositive
+open scoped ContDiff Matrix ComplexConjugate
+noncomputable section
+namespace FirstChern
+variable {n r s d m : ℕ} {X : Type} [TopologicalSpace X]
+
+lemma moved (σ : Equiv.Perm (Fin r)) (hσ : σ ≠ 1) (i : Fin r) :
+    ∃ j ∈ Finset.univ.erase i, σ j ≠ j := by
+  by_contra! h
+  have he (j : Fin r) (hj : j ≠ i) : σ j = j :=
+    h j (Finset.mem_erase.mpr ⟨hj,Finset.mem_univ _⟩)
+  apply hσ
+  apply Equiv.ext
+  intro j
+  change σ j = j
+  by_cases hj : j = i
+  · subst j
+    by_contra hi
+    exact hi (σ.injective (he _ hi))
+  exact he _ hj
+
+lemma det_diff {𝕜 : Type} [NontriviallyNormedField 𝕜] [NormedAlgebra 𝕜 ℂ]
+    {B : E n → Mat r} {z : E n}
+    (h : ∀ i j, DifferentiableAt 𝕜 (fun w => B w i j) z) :
+    DifferentiableAt 𝕜 (fun w => (B w).det) z := by
+  simp only [Matrix.det_apply']
+  apply DifferentiableAt.fun_sum
+  intro σ _
+  exact (differentiableAt_const ((Equiv.Perm.sign σ).val : ℂ)).mul
+    (HasFDerivAt.finsetProd (fun i _ => (h (σ i) i).hasFDerivAt)).differentiableAt
+
+lemma det_at_id {B : E n → Mat r} {z : E n}
+    (h : ∀ i j, DifferentiableAt ℝ (fun w => B w i j) z) (he : B z = 1) (u : E n) :
+    fderiv ℝ (fun w => (B w).det) z u =
+      (Matrix.of fun i j => fderiv ℝ (fun w => B w i j) z u).trace := by
+  let f := fun (σ : Equiv.Perm (Fin r)) (w : E n) => ∏ i, B w (σ i) i
+  have hf (σ : Equiv.Perm (Fin r)) : DifferentiableAt ℝ (f σ) z :=
+    (HasFDerivAt.finsetProd (fun i _ => (h (σ i) i).hasFDerivAt)).differentiableAt
+  have hdet : (fun w => (B w).det) = fun w => ∑ σ, ((Equiv.Perm.sign σ).val : ℂ) • f σ w :=
+    funext fun w => Matrix.det_apply' _
+  rw [hdet,fderiv_fun_sum (A := fun σ w => ((Equiv.Perm.sign σ).val : ℂ) • f σ w)
+    (fun σ _ => (hf σ).const_smul ((Equiv.Perm.sign σ).val : ℂ)),sum_apply,Finset.sum_eq_single_of_mem 1 (Finset.mem_univ _)]
+  · simp only [map_one,Units.val_one,Int.cast_one,one_smul,f,Equiv.Perm.one_apply]
+    rw [fderiv_finsetProd (fun i _ => h i i),sum_apply]
+    simp [Matrix.trace,Matrix.diag_apply,he]
+  intro σ _ hσ
+  rw [fderiv_fun_const_smul (hf σ),smul_apply]
+  unfold f
+  rw [fderiv_finsetProd (fun i _ => h (σ i) i),sum_apply]
+  apply smul_eq_zero_of_right
+  apply Finset.sum_eq_zero
+  intro i _
+  obtain ⟨j,hj,hm⟩ := moved σ hσ i
+  rw [smul_apply,Finset.prod_eq_zero hj (by rw [he,Matrix.one_apply,if_neg hm]),zero_smul]
+
+lemma dMul {L : E n → Matrix (Fin d) (Fin r) ℂ} {M : E n → Matrix (Fin r) (Fin s) ℂ}
+    {z : E n} (hl : ∀ i j, DifferentiableAt ℝ (fun w => L w i j) z)
+    (hm : ∀ i j, DifferentiableAt ℝ (fun w => M w i j) z) (u : E n) :
+    (Matrix.of fun i j => fderiv ℝ (fun w => (L w * M w) i j) z u) =
+      L z * (Matrix.of fun i j => fderiv ℝ (fun w => M w i j) z u) +
+      (Matrix.of fun i j => fderiv ℝ (fun w => L w i j) z u) * M z := by
+  ext i j
+  simp only [Matrix.of_apply,Matrix.add_apply,Matrix.mul_apply]
+  rw [fderiv_fun_sum (A := fun k w => L w i k * M w k j)
+    (fun k _ => (hl i k).mul (hm k j)),sum_apply,← Finset.sum_add_distrib]
+  apply Finset.sum_congr rfl
+  intro k _
+  rw [fderiv_fun_mul (hl i k) (hm k j),add_apply,smul_apply,smul_apply,
+    smul_eq_mul,smul_eq_mul,mul_comm (M z k j)]
+
+lemma mulDiff {L : E n → Matrix (Fin d) (Fin r) ℂ} {M : E n → Matrix (Fin r) (Fin s) ℂ}
+    {z : E n} (hl : ∀ i j, DifferentiableAt ℝ (fun w => L w i j) z)
+    (hm : ∀ i j, DifferentiableAt ℝ (fun w => M w i j) z) (i : Fin d) (j : Fin s) :
+    DifferentiableAt ℝ (fun w => (L w * M w) i j) z := by
+  simp only [Matrix.mul_apply]
+  exact DifferentiableAt.fun_sum fun k _ => (hl i k).mul (hm k j)
+
+lemma dLeft (L : Matrix (Fin d) (Fin r) ℂ) {M : E n → Matrix (Fin r) (Fin s) ℂ}
+    {z : E n} (hm : ∀ i j, DifferentiableAt ℝ (fun w => M w i j) z) (u : E n) :
+    (Matrix.of fun i j => fderiv ℝ (fun w => (L * M w) i j) z u) =
+      L * (Matrix.of fun i j => fderiv ℝ (fun w => M w i j) z u) := by
+  simpa [show (Matrix.of fun (_ : Fin d) (_ : Fin r) => (0:ℂ)) = 0 from rfl] using
+    dMul (L := fun _ => L) (fun _ _ => differentiableAt_const _) hm u
+
+lemma jacobi {M : E n → Mat r} {z : E n} (hm : ∀ i j, DifferentiableAt ℝ (fun w => M w i j) z)
+    (B : Mat r) (hb : B * M z = 1) (u : E n) :
+    (M z).det⁻¹ * fderiv ℝ (fun w => (M w).det) z u =
+      (B * (Matrix.of fun i j => fderiv ℝ (fun w => M w i j) z u)).trace := by
+  have h : B.det = (M z).det⁻¹ := by
+    apply eq_inv_of_mul_eq_one_left
+    rw [← Matrix.det_mul,hb,Matrix.det_one]
+  have he := det_at_id (B := fun w => B * M w)
+    (mulDiff (L := fun _ => B) (fun _ _ => differentiableAt_const _) hm) hb u
+  have hd : (fun w => (B * M w).det) = fun w => B.det • (M w).det :=
+    funext fun w => Matrix.det_mul _ _
+  rw [hd,fderiv_fun_const_smul (det_diff hm),smul_apply,smul_eq_mul,h,dLeft B hm] at he
+  exact he
+
+open Matrix in
+lemma trace_product {L U T : Matrix (Fin d) (Fin r) ℂ}
+    {W R S : Matrix (Fin r) (Fin d) ℂ}
+    (h : W * L = 1) (hu : W * U + R * L = 0) :
+    let P := L * W
+    let A := L * R + U * W
+    let B := L * S + T * W
+    (P * (A * B) * P).trace = (R * T).trace + (W * U * (W * T)).trace := by
+  intro P A B
+  have ha : W * A = R + W * U * W := by
+    unfold A
+    rw [Matrix.mul_add,← Matrix.mul_assoc,h,Matrix.one_mul,Matrix.mul_assoc W U W]
+  have hae : W * A * L = 0 := by
+    rw [ha,Matrix.add_mul,Matrix.mul_assoc _ W L,h,Matrix.mul_one,add_comm,hu]
+  have hb : B * L = L * (S * L) + T := by
+    unfold B
+    rw [Matrix.add_mul,Matrix.mul_assoc,Matrix.mul_assoc,h,Matrix.mul_one]
+  have he : W * (A * B) * L = R * T + W * U * (W * T) := by
+    rw [← Matrix.mul_assoc W A,Matrix.mul_assoc _ B,hb,Matrix.mul_add,
+      ← Matrix.mul_assoc _ L,hae,Matrix.zero_mul,zero_add,ha,Matrix.add_mul,
+      Matrix.mul_assoc _ W T]
+  have hP : P * P = P := by
+    unfold P
+    rw [Matrix.mul_assoc,← Matrix.mul_assoc W,h,Matrix.one_mul]
+  rw [Matrix.trace_mul_cycle,hP,show P = L * W from rfl,Matrix.mul_assoc L,
+    Matrix.trace_mul_comm L,he,Matrix.trace_add]
+
+open Matrix in
+lemma trace_commutator {L U T : Matrix (Fin d) (Fin r) ℂ}
+    {W R S : Matrix (Fin r) (Fin d) ℂ}
+    (h : W * L = 1) (hu : W * U + R * L = 0) (ht : W * T + S * L = 0) :
+    let P := L * W
+    let A := L * R + U * W
+    let B := L * S + T * W
+    (P * (A * B - B * A) * P).trace = (R * T).trace - (S * U).trace := by
+  dsimp only
+  rw [Matrix.mul_sub,Matrix.sub_mul,trace_sub,trace_product (T := T) (S := S) h hu,
+    trace_product (T := U) (S := R) h ht,trace_mul_comm (W * U) (W * T)]
+  abel
+
+lemma exterior_sum {f : Fin r → E n → E n [⋀^Fin 1]→L[ℝ] ℂ} {z : E n}
+    (hf : ∀ i, ContDiffAt ℝ ∞ (f i) z) (t : Finset (Fin r)) :
+    extDeriv (∑ i ∈ t, f i) z = ∑ i ∈ t,extDeriv (f i) z := by
+  induction t using Finset.induction_on with
+  | empty =>
+    rw [Finset.sum_empty, Finset.sum_empty]
+    change extDeriv (fun _ => (0 : E n [⋀^Fin 1]→L[ℝ] ℂ)) z = 0
+    simp [extDeriv]
+    apply ContinuousAlternatingMap.ext
+    intro v
+    rw [ContinuousAlternatingMap.alternatizeUncurryFin_apply]
+    exact Finset.sum_eq_zero fun _ _ => smul_zero _
+  | @insert j t hj ih =>
+    have hd : DifferentiableAt ℝ (∑ i ∈ t,f i) z :=
+      DifferentiableAt.sum (fun i _ => (hf i).differentiableAt (by simp))
+    rw [Finset.sum_insert hj, Finset.sum_insert hj,extDeriv_add
+      ((hf j).differentiableAt (by simp)) hd,ih]
+
+lemma coordinate (V : E n → E d) {z : E n} (hv : DifferentiableAt ℝ V z) (u : E n)
+    (k : Fin d) : fderiv ℝ (fun w => V w k) z u = fderiv ℝ V z u k := by
+  rw [fderiv_apply hv]
+  rfl
+
+lemma traceForm (L : E n → Matrix (Fin d) (Fin r) ℂ) (W : E n → Matrix (Fin r) (Fin d) ℂ) :
+    ∃ α : E n → E n [⋀^Fin 1]→L[ℝ] ℂ, ∀ z,
+    (∀ i j, ContDiffAt ℝ ∞ (fun w => L w i j) z) →
+    (∀ i j, ContDiffAt ℝ ∞ (fun w => W w i j) z) →
+    let D := fun u : E n => Matrix.of fun i j => fderiv ℝ (fun w => L w i j) z u
+    let B := fun u : E n => Matrix.of fun i j => fderiv ℝ (fun w => W w i j) z u
+    ContDiffAt ℝ ∞ α z ∧
+    (∀ v, α z v = (W z * D (v 0)).trace) ∧
+    ∀ v, extDeriv α z v = (B (v 0) * D (v 1)).trace - (B (v 1) * D (v 0)).trace := by
+  let F := fun (i : Fin r) (w : E n) (j : Fin d) => L w j i
+  let G := fun (i : Fin r) (w : E n) (j : Fin d) => W w i j
+  choose a ha using fun i => connection (F i) (G i)
+  refine ⟨∑ i,a i,?_⟩
+  intro z hl hw D B
+  have hf (i : Fin r) : ContDiffAt ℝ ∞ (F i) z := contDiffAt_pi.mpr (fun j => hl j i)
+  have hg (i : Fin r) : ContDiffAt ℝ ∞ (G i) z := contDiffAt_pi.mpr (fun j => hw i j)
+  have hs (i : Fin r) := conn_smooth (ha i) (hf i) (hg i)
+  have hd (u : E n) (i : Fin r) (j : Fin d) : D u j i = fderiv ℝ (F i) z u j :=
+    coordinate _ ((hf i).differentiableAt (by simp)) _ _
+  have hb (u : E n) (i : Fin r) (j : Fin d) : B u i j = fderiv ℝ (G i) z u j :=
+    coordinate _ ((hg i).differentiableAt (by simp)) _ _
+  refine ⟨?_,?_,?_⟩
+  · rw [show (∑ i,a i) = fun z => ∑ i,a i z by funext z;rw [Finset.sum_apply]]
+    exact ContDiffAt.sum (fun i _ => hs i)
+  · intro v
+    simp only [Finset.sum_apply,ContinuousAlternatingMap.sum_apply,ha,Matrix.trace,
+      Matrix.diag_apply,Matrix.mul_apply,hd,dotProduct,G]
+  · intro v
+    rw [exterior_sum hs,ContinuousAlternatingMap.sum_apply,Matrix.trace,Matrix.trace,
+      ← Finset.sum_sub_distrib]
+    apply Finset.sum_congr rfl
+    intro i _
+    rw [dConn (ha i) (hf i) (hg i)]
+    simp only [Matrix.diag_apply,Matrix.mul_apply,hd,hb,dotProduct]
+
+lemma dcongr {M N : E n → Matrix (Fin d) (Fin r) ℂ}
+    {z : E n} (h : ∀ᶠ w in 𝓝 z, M w = N w) (u : E n) :
+    (Matrix.of fun i j => fderiv ℝ (fun w => M w i j) z u) =
+      (Matrix.of fun i j => fderiv ℝ (fun w => N w i j) z u) := by
+  ext i j
+  have he : (fun w => M w i j) =ᶠ[𝓝 z] fun w => N w i j :=
+    h.mono fun w hw => congrArg (fun B => B i j) hw
+  rw [Matrix.of_apply,Matrix.of_apply,he.fderiv_eq]
+
+lemma commutator_formula {L : E n → Matrix (Fin d) (Fin r) ℂ}
+    {W : E n → Matrix (Fin r) (Fin d) ℂ} {P : E n → Mat d}
+    {z : E n} (hl : ∀ i j, DifferentiableAt ℝ (fun w => L w i j) z)
+    (hw : ∀ i j, DifferentiableAt ℝ (fun w => W w i j) z)
+    (hi : ∀ᶠ w in 𝓝 z, W w * L w = 1)
+    (hp : ∀ᶠ w in 𝓝 z, P w = L w * W w) (u v : E n) :
+    let D := fun t : E n => Matrix.of fun i j => fderiv ℝ (fun w => L w i j) z t
+    let B := fun t : E n => Matrix.of fun i j => fderiv ℝ (fun w => W w i j) z t
+    let C := fun t : E n => Matrix.of fun i j => fderiv ℝ (fun w => P w i j) z t
+    (P z * (C u * C v - C v * C u) * P z).trace =
+      (B u * D v).trace - (B v * D u).trace := by
+  intro D B C
+  have he (t : E n) : C t = L z * B t + D t * W z :=
+    (dcongr (N := fun w => L w * W w) hp t).trans (dMul hl hw t)
+  have hh (t : E n) : W z * D t + B t * L z = 0 := by
+    have h' := dcongr (M := fun w => W w * L w) (N := fun _ => 1) hi t
+    rw [dMul hw hl] at h'
+    simpa [B,D,show (Matrix.of fun (_ _ : Fin r) => (0:ℂ)) = 0 from rfl] using h'
+  rw [he,he,hp.self_of_nhds]
+  exact trace_commutator hi.self_of_nhds (hh _) (hh _)
+
+lemma local_trace {A : Atlas n X} {P : X → Mat d} (x : X)
+    {L : E n → Matrix (Fin d) (Fin r) ℂ} {W : E n → Matrix (Fin r) (Fin d) ℂ}
+    {α : E n → E n [⋀^Fin 1]→L[ℝ] ℂ} (hx : x ∈ (A x).source)
+    (hl : ∀ i j, DifferentiableAt ℝ (fun w => L w i j) (A x x))
+    (hw : ∀ i j, DifferentiableAt ℝ (fun w => W w i j) (A x x))
+    (hi : ∀ᶠ w in 𝓝 (A x x), W w * L w = 1)
+    (hp : ∀ᶠ w in 𝓝 (A x x), P ((A x).symm w) = L w * W w)
+    (hα :
+      let D := fun t : E n => Matrix.of fun i j => fderiv ℝ (fun w => L w i j) (A x x) t
+      let B := fun t : E n => Matrix.of fun i j => fderiv ℝ (fun w => W w i j) (A x x) t
+      ∀ v, extDeriv α (A x x) v = (B (v 0) * D (v 1)).trace - (B (v 1) * D (v 0)).trace)
+    (v : Fin 2 → E n) :
+    chernForm A P 1 x v = Complex.I / (2 * Real.pi : ℂ) * extDeriv α (A x x) v := by
+  have he : curvature A P x (v 1) (v 0) = -curvature A P x (v 0) (v 1) := by
+    unfold curvature
+    dsimp only
+    rw [← smul_neg,← Matrix.neg_mul,← Matrix.mul_neg,neg_sub]
+  rw [chernForm_one,he,Matrix.trace_neg,sub_neg_eq_add,← two_mul,mul_div_cancel_left₀ _
+    (by norm_num : (2:ℂ) ≠ 0)]
+  have ht := commutator_formula (P := fun w => P ((A x).symm w)) hl hw hi hp (v 0) (v 1)
+  simp only [(A x).left_inv hx] at ht
+  unfold curvature
+  dsimp only
+  rw [Matrix.trace_smul,smul_eq_mul,ht,hα]
+
+lemma gauge_trace {L M : E n → Matrix (Fin d) (Fin r) ℂ} {g : E n → Mat r} {z : E n}
+    {W B : Matrix (Fin r) (Fin d) ℂ}
+    (hl : ∀ᶠ w in 𝓝 z, L w = M w * g w)
+    (hm : ∀ i j, DifferentiableAt ℝ (fun w => M w i j) z)
+    (hg : ∀ i j, DifferentiableAt ℝ (fun w => g w i j) z)
+    (hw : W * L z = 1) (hb : B * M z = 1) (hp : L z * W = M z * B) (u : E n) :
+    (W * (Matrix.of fun i j => fderiv ℝ (fun w => L w i j) z u)).trace =
+      (B * (Matrix.of fun i j => fderiv ℝ (fun w => M w i j) z u)).trace +
+      (g z).det⁻¹ * fderiv ℝ (fun w => (g w).det) z u := by
+  have h := hl.self_of_nhds
+  have he : W * M z * g z = 1 := by rw [Matrix.mul_assoc,← h,hw]
+  have h' : g z * W = B := by
+    calc
+      _ = B * L z * W := by rw [h,← Matrix.mul_assoc B,hb,Matrix.one_mul]
+      _ = B := by rw [Matrix.mul_assoc,hp,← Matrix.mul_assoc,hb,Matrix.one_mul]
+  rw [jacobi hg _ he u,dcongr (N := fun w => M w * g w) hl u,dMul hm hg u,
+    Matrix.mul_add,Matrix.trace_add,← Matrix.mul_assoc W (M z),add_comm,
+    ← Matrix.mul_assoc W _ (g z),Matrix.trace_mul_cycle W _ (g z),h']
+
+open BundleProjection
+
+lemma recover {P : Mat d} {M : Matrix (Fin d) (Fin r) ℂ}
+    (h : P.IsHermitian) (hi : P * P = P) (hm : Function.Injective M.mulVec)
+    (he : range M.mulVec = range P.mulVec) : P = M * (Mᴴ * M)⁻¹ * Mᴴ := by
+  let Q := M * (Mᴴ * M)⁻¹ * Mᴴ
+  have hmul {B C : Mat d} (hs : B * B = B) (hr : range B.mulVec = range C.mulVec) :
+      B * C = C := by
+    apply Matrix.ext_of_mulVec_single
+    intro j
+    rw [← Matrix.mulVec_mulVec]
+    obtain ⟨v,hv⟩ := (show C.mulVec (Pi.single j 1) ∈ range B.mulVec from
+      hr.symm ▸ mem_range_self _)
+    rw [← hv,Matrix.mulVec_mulVec,hs]
+  have hr : range P.mulVec = range Q.mulVec := he.symm.trans (sameRange M hm)
+  have h₁ := hmul hi hr
+  have h₂ := congrArg Matrix.conjTranspose (hmul (idem M hm) hr.symm)
+  rw [Matrix.conjTranspose_mul,h.eq,(hermitian M).eq] at h₂
+  exact h₂.symm.trans h₁
+
+variable {A : Atlas n X} {G : Frames r X}
+
+lemma frameData (ha : ComplexAtlas A) (hg : BundleData A G)
+    {P : X → Mat d} (hp : Projection A G P) :
+    ∃ (L : X → E n → Matrix (Fin d) (Fin r) ℂ)
+      (W : X → E n → Matrix (Fin r) (Fin d) ℂ),
+      (∀ i z, z ∈ (A i).target →
+        (∀ a b, ContDiffAt ℝ ∞ (fun w => L i w a b) z) ∧
+        (∀ a b, ContDiffAt ℝ ∞ (fun w => W i w a b) z) ∧
+        W i z * L i z = 1 ∧ P ((A i).symm z) = L i z * W i z) ∧
+      ∀ i j x, x ∈ (A i).source → x ∈ (A j).source →
+        L j (A j x) * G i j x = L i (A i x) := by
+  obtain ⟨L,hL,_,htr,hP⟩ := hp
+  let W := fun i z => ((L i z)ᴴ * L i z)⁻¹ * (L i z)ᴴ
+  have hinj (i x : X) (hi : x ∈ (A i).source) :
+      Function.Injective (L i (A i x)).mulVec := by
+    intro u v he
+    have h : (G i x x).mulVec u = (G i x x).mulVec v := by
+      apply (hP x).2.2.1
+      rw [Matrix.mulVec_mulVec,Matrix.mulVec_mulVec,htr i x x hi (ha.1 x),he]
+    have he' := congrArg (G x i x).mulVec h
+    rwa [Matrix.mulVec_mulVec,Matrix.mulVec_mulVec,hg.2.1 i x i x hi (ha.1 x) hi,
+      hg.1 i x hi,Matrix.one_mulVec,Matrix.one_mulVec] at he'
+  have hn (i : X) (z : E n) (hz : z ∈ (A i).target) : Function.Injective (L i z).mulVec := by
+    simpa only [(A i).right_inv hz] using hinj i _ ((A i).map_target hz)
+  refine ⟨L,W,?_,htr⟩
+  intro i z hz
+  have hh := (A i).open_target.mem_nhds hz
+  refine ⟨fun a b => (hL i a b).contDiffAt hh,?_,?_,?_⟩
+  · have hT : ∀ a b, ContDiffOn ℝ ∞ (fun w => (L i w)ᴴ a b) (A i).target := fun a b =>
+      (starL' ℝ : ℂ ≃L[ℝ] ℂ).contDiff.comp_contDiffOn (hL i b a)
+    have hinv := invSmooth (B := fun w => (L i w)ᴴ * L i w)
+      (mulSmooth hT (hL i)) (fun w hw => gram _ (hn i w hw))
+    intro a b
+    exact (mulSmooth (L := fun w => ((L i w)ᴴ * L i w)⁻¹) (B := fun w => (L i w)ᴴ)
+      hinv hT a b).contDiffAt hh
+  · unfold W
+    rw [Matrix.mul_assoc,Matrix.nonsing_inv_mul _ (gram _ (hn i z hz))]
+  let x := (A i).symm z
+  have hi : x ∈ (A i).source := (A i).map_target hz
+  obtain ⟨h₁,h₂,h₃,h₄⟩ := hP x
+  have he := invariant _ _ h₃ (hinj i x hi)
+    (htr i x x hi (ha.1 x)) (htr x i x (ha.1 x) hi)
+  rw [show A i x = z from (A i).right_inv hz] at he
+  exact (recover h₁ h₂ h₃ h₄).trans (he.trans (Matrix.mul_assoc _ _ _))
+
+variable {A : Atlas n X} {G : Frames r X}
+
+lemma detBundle (hg : BundleData A G) {H : Frames 1 X}
+    (he : ∀ i j x, H i j x 0 0 = (G i j x).det) : BundleData A H := by
+  refine ⟨?_,?_,?_⟩
+  · intro i x hi
+    ext a b
+    have ha : a = 0 := Subsingleton.elim _ _
+    have hb : b = 0 := Subsingleton.elim _ _
+    rw [ha,hb,he,hg.1 i _ hi,Matrix.det_one,Matrix.one_apply_eq]
+  · intro i j k x hi hj hk
+    ext a b
+    have ha : a = 0 := Subsingleton.elim _ _
+    have hb : b = 0 := Subsingleton.elim _ _
+    rw [Matrix.mul_apply,Fin.sum_univ_one,ha,hb,he,he,he,
+      ← Matrix.det_mul,hg.2.1 i j k x hi hj hk]
+  intro i j x hi hj a b
+  have ha : a = 0 := Subsingleton.elim _ _
+  have hb : b = 0 := Subsingleton.elim _ _
+  simp only [ha,hb,he]
+  exact det_diff (B := fun w => G i j ((A i).symm w)) (hg.2.2 i j x hi hj)
+
+lemma detConnection (ha : ComplexAtlas A) (hg : BundleData A G)
+    {P : X → Mat d} (hp : Projection A G P) :
+    ∃ α : Form n 1 X, (∀ i z, z ∈ (A i).target → ContDiffAt ℝ ∞ (α i) z) ∧
+    (∀ i j z, z ∈ (A i).target → (A i).symm z ∈ (A j).source →
+      let T := fun w => A j ((A i).symm w)
+      let g := fun w => (G i j ((A i).symm w)).det
+      ∀ v, α i z v = (α j (T z)).compContinuousLinearMap (fderiv ℝ T z) v +
+        (g z)⁻¹ * fderiv ℝ g z (v 0)) ∧
+    ∀ x (v : Fin 2 → E n), chernForm A P 1 x v =
+      Complex.I / (2 * Real.pi : ℂ) * extDeriv (α x) (A x x) v := by
+  obtain ⟨L,W,h,htr⟩ := frameData ha hg hp
+  choose α hα using fun i => traceForm (L i) (W i)
+  have he (i : X) (z : E n) (hz : z ∈ (A i).target) :=
+    hα i z (h i z hz).1 (h i z hz).2.1
+  refine ⟨α,fun i z hz => (he i z hz).1,?_,?_⟩
+  · intro i j z hz hj T
+    let x := (A i).symm z
+    have hi := (A i).map_target hz
+    have ht : DifferentiableAt ℝ T z := by
+      simpa only [(A i).right_inv hz] using (ha.2 i j _ hi hj).restrictScalars ℝ
+    have ht' : T z ∈ (A j).target := (A j).map_source hj
+    let M := L j ∘ T
+    let g := fun w => G i j ((A i).symm w)
+    have ho : ∀ᶠ w in 𝓝 z, L i w = M w * g w := by
+      filter_upwards [(A i).open_target.mem_nhds hz,((A i).continuousAt_symm hz).eventually
+        ((A j).open_source.eventually_mem hj)] with w hw hw'
+      simpa only [M,T,g,Function.comp_apply,(A i).right_inv hw] using
+        (htr i j _ ((A i).map_target hw) hw').symm
+    have hd (a b) := ((h j _ ht').1 a b).differentiableAt (by simp)
+    have hm (a b) : DifferentiableAt ℝ (fun w => M w a b) z := (hd a b).comp z ht
+    have hh (a b) : DifferentiableAt ℝ (fun w => g w a b) z := by
+      simpa only [g,(A i).right_inv hz] using (hg.2.2 i j _ hi hj a b).restrictScalars ℝ
+    have hP : L i z * W i z = M z * W j (T z) := by
+      rw [← (h i z hz).2.2.2,show M z = L j (T z) from rfl,← (h j _ ht').2.2.2]
+      simp only [T,(A j).left_inv hj]
+    intro g' v
+    rw [(he i _ hz).2.1,ContinuousAlternatingMap.compContinuousLinearMap_apply,(he j _ ht').2.1]
+    have hT := gauge_trace (M := M) (g := g) ho hm hh
+      (h i z hz).2.2.1 (h j _ ht').2.2.1 hP (v 0)
+    have hD (a b) : fderiv ℝ (fun w => M w a b) z (v 0) =
+        fderiv ℝ (fun w => L j w a b) (T z) (fderiv ℝ T z (v 0)) := by
+      change fderiv ℝ ((fun w => L j w a b) ∘ T) z (v 0) = _
+      rw [fderiv_comp z (hd a b) ht]
+      rfl
+    simp only [hD] at hT
+    exact hT
+  intro x v
+  have hz := (A x).map_source (ha.1 x)
+  apply local_trace (L := L x) (W := W x) x (ha.1 x)
+    (fun a b => ((h x _ hz).1 a b).differentiableAt (by simp))
+    (fun a b => ((h x _ hz).2.1 a b).differentiableAt (by simp)) _ _ (he x _ hz).2.2
+  · filter_upwards [(A x).open_target.mem_nhds hz] with w hw using (h x w hw).2.2.1
+  filter_upwards [(A x).open_target.mem_nhds hz] with w hw using (h x w hw).2.2.2
+
+variable {A : Atlas n X}
+
+lemma line_coordinates {G : Frames 1 X} (hg : BundleData A G)
+    {S : X → E n → E d} (hm : 0 < m)
+    (hs : ∀ i z, z ∈ (A i).target → DifferentiableAt ℂ (S i) z ∧ S i z ≠ 0)
+    (ht : ∀ i j x, x ∈ (A i).source → x ∈ (A j).source →
+      S j (A j x) = G i j x 0 0 ^ m • S i (A i x))
+    (hi : ∀ x u (a : ℂ), fderiv ℂ (S x) (A x x) u = a • S x (A x x) → u = 0)
+    (ha : ComplexAtlas A) :
+    ∃ (m : ℕ) (β : Form n 1 X), 0 < m ∧
+    (∀ i z, z ∈ (A i).target → ContDiffAt ℝ ∞ (β i) z) ∧
+    (∀ i j z, z ∈ (A i).target → (A i).symm z ∈ (A j).source →
+      let T := fun w => A j ((A i).symm w)
+      let g := fun w => G i j ((A i).symm w) 0 0
+      ∀ v, (β j (T z)).compContinuousLinearMap (fderiv ℝ T z) v =
+        β i z v + (m:ℂ) * ((g z)⁻¹ * fderiv ℝ g z (v 0))) ∧
+    let c := -(Complex.I / (2 * Real.pi : ℂ)) / (m : ℂ)
+    ∀ x, ∀ v : Fin 2 → E n,
+      (c * extDeriv (β x) (A x x) v).im = 0 ∧
+      (∑ i, c * extDeriv (β x) (A x x) (Function.update v i (Complex.I • v i))) = 0 ∧
+      (LinearIndependent ℂ (fun i : Fin 1 => v (evenSlot i)) →
+        (∀ i : Fin 1, v (oddSlot i) = Complex.I • v (evenSlot i)) →
+        0 < (c * extDeriv (β x) (A x x) v).re) := by
+  have hs' (i : X) (z : E n) (hz : z ∈ (A i).target) : DifferentiableAt ℂ (S i) z ∧
+      ContDiffAt ℝ ∞ (S i) z ∧ S i z ≠ 0 := by
+    refine ⟨(hs i z hz).1,HolomorphicSmooth.vector ?_,(hs i z hz).2⟩
+    filter_upwards [(A i).open_target.mem_nhds hz] with w hw using (hs i w hw).1
+  obtain ⟨β,hβ,hc⟩ := connection_data A S (fun i z hz => (hs' i z hz).2)
+  refine ⟨m,β,hm,hc,fun _ _ _ hz hj => section_change ha hg hs' ht hβ hz hj,?_⟩
+  intro c x
+  obtain ⟨hd,hC,hn⟩ := hs' x _ ((A x).map_source (ha.1 x))
+  let W := fun z => (star (S x z) ⬝ᵥ S x z)⁻¹ • star (S x z)
+  obtain ⟨H,r,hH,hr,he⟩ := horizontal_form (V := S x) (W := W) (hβ x) hC hn
+    (fun _ => rfl) hd (hi x) hm
+  exact positive_test (g := c • extDeriv (β x) (A x x)) hH hr he
+
+theorem positive_of_det [CompactSpace X] [T2Space X] {G : Frames r X}
+    (ha : ComplexAtlas A) (hg : BundleData A G)
+    {S : X → E n → E d} (hm : 0 < m)
+    (hs : ∀ i z, z ∈ (A i).target → DifferentiableAt ℂ (S i) z ∧ S i z ≠ 0)
+    (ht : ∀ i j x, x ∈ (A i).source → x ∈ (A j).source →
+      S j (A j x) = (G i j x).det ^ m • S i (A i x))
+    (hi : ∀ x u (a : ℂ), fderiv ℂ (S x) (A x x) u = a • S x (A x x) → u = 0) :
+    PositiveRepresentative A G 1 := by
+  obtain ⟨N,P,hp⟩ := BundleProjection.exists_projection ha hg
+  let H : Frames 1 X := fun i j x => Matrix.of fun _ _ => (G i j x).det
+  have hh : BundleData A H := detBundle hg (fun _ _ _ => rfl)
+  obtain ⟨α,hα,htα,he⟩ := detConnection ha hg hp
+  obtain ⟨m,β,hm,hβ,htβ,hpos⟩ := line_coordinates hh hm hs ht hi ha
+  let k := Complex.I / (2 * Real.pi : ℂ)
+  let c := -k / (m:ℂ)
+  have hcm : c * (m:ℂ) = -k := div_mul_cancel₀ _ (by exact_mod_cast hm.ne')
+  let f : Form n 2 X := fun i => c • extDeriv (β i)
+  let b : Form n 1 X := fun i => c • β i + (-k) • α i
+  have hb : SmoothForm A b := by
+    refine ⟨fun i z hz => ?_,?_⟩
+    · exact (((hβ i z hz).const_smul c).add
+        ((hα i z hz).const_smul (-k))).contDiffWithinAt
+    intro i j x hi hj
+    have hz := (A i).map_source hi
+    have hj' : (A i).symm (A i x) ∈ (A j).source := by rwa [(A i).left_inv hi]
+    have h₁ := htα i j _ hz hj'
+    have h₂ := htβ i j _ hz hj'
+    simp only [(A i).left_inv hi] at h₁
+    simp only [H,Matrix.of_apply,(A i).left_inv hi] at h₂
+    apply ContinuousAlternatingMap.ext
+    intro v
+    simp only [b,Pi.add_apply,Pi.smul_apply,ContinuousAlternatingMap.add_apply,
+      ContinuousAlternatingMap.smul_apply,ContinuousAlternatingMap.compContinuousLinearMap_apply,
+      smul_eq_mul]
+    simp only [ContinuousAlternatingMap.compContinuousLinearMap_apply] at h₁ h₂
+    rw [h₁,h₂,mul_add c _ ((m:ℂ)*_),← mul_assoc c (m:ℂ),hcm]
+    ring
+  refine ⟨N,P,f,hp,glue_derivative ha hh hβ htβ c,?_,fun x => ⟨?_,hpos x⟩⟩
+  · refine ⟨b,hb,fun x v => ?_⟩
+    have hz := (A x).map_source (ha.1 x)
+    have h₁ : ContDiffAt ℝ ∞ (c • β x) (A x x) := (hβ x _ hz).const_smul c
+    have h₂ : ContDiffAt ℝ ∞ ((-k) • α x) (A x x) := (hα x _ hz).const_smul (-k)
+    unfold b f
+    rw [extDeriv_add (h₁.differentiableAt (by simp)) (h₂.differentiableAt (by simp)),
+      d_scale (hβ x _ hz),d_scale (hα x _ hz)]
+    simp only [Pi.smul_apply,ContinuousAlternatingMap.add_apply,ContinuousAlternatingMap.smul_apply,
+      smul_eq_mul,k,neg_mul,sub_eq_add_neg,he]
+  have h := hβ x _ ((A x).map_source (ha.1 x))
+  unfold f
+  rw [d_scale (d_smooth h),extDeriv_extDeriv_apply h two_le,smul_zero]
+
+end FirstChern
+end
